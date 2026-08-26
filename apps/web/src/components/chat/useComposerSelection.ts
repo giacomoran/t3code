@@ -1,16 +1,16 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import { RuntimeMode } from "@t3tools/contracts/providerPolicy";
-import type { ServerProvider } from "@t3tools/contracts/server";
-import type { UnifiedSettings } from "@t3tools/contracts/settings";
+import type { UnifiedSettings, ModelProfile } from "@t3tools/contracts/settings";
 import { createModelSelection, normalizeSelectionOptions } from "@t3tools/shared/model";
 import { useMessages } from "gt-react";
 import type { Dispatch } from "react";
 import type { ComposerThreadTarget, DraftSessionState } from "../../composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { deriveThreadStructureRuntime } from "@t3tools/client-runtime/state/thread-execution";
 import { type SetStateAction } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -251,6 +251,31 @@ export function useComposerSelection(input: ComposerSelectionInput) {
     if (options?.focusComposer !== false) scheduleComposerFocus();
   };
   const onProviderModelSelectStable = useStableCallback(onProviderModelSelect);
+  /**
+   * Apply a saved profile: the model *and* every trait in one write.
+   *
+   * Model changes route through `onProviderModelSelect` so the provider lock,
+   * continuation-group and started-thread guards all still apply; the traits
+   * then land with `replaceOptions` because a profile is a complete snapshot,
+   * not a partial edit — a profile with no traits must clear the ones the
+   * previous setup left behind rather than inherit them.
+   */
+  const onApplyModelProfile = (profile: ModelProfile) => {
+    if (!activeThread) return;
+    onProviderModelSelect(profile.instanceId, profile.model);
+    const threadRef = scopeThreadRef(activeThread.environmentId, activeThread.id);
+    setComposerDraftModelSelection(
+      threadRef,
+      {
+        instanceId: profile.instanceId,
+        model: profile.model,
+        ...(profile.options ? { options: profile.options } : {}),
+      },
+      { replaceOptions: true },
+    );
+    scheduleComposerFocus();
+  };
+  const onApplyModelProfileStable = useStableCallback(onApplyModelProfile);
   const onEnvModeChange = (mode: DraftThreadEnvMode) => {
     if (multipleModelSelections !== null) return;
     cancelHeldComposerSend(composerTargetKey(composerDraftTarget));
@@ -297,6 +322,7 @@ export function useComposerSelection(input: ComposerSelectionInput) {
   return {
     getModelDisabledReason,
     handleRuntimeModeChangeStable,
+    onApplyModelProfileStable,
     onEnvModeChangeStable,
     onProviderModelSelectStable,
     onStartFromOriginChange,

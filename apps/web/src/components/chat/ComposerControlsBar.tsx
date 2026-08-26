@@ -11,12 +11,15 @@ import {
   ComposerModelPicker,
   type RuntimeModeOption,
 } from "./ComposerFooterControls";
+import { ModelProfilesBar } from "./ModelProfilesBar";
+import { updateClientSettings } from "../../hooks/useSettings";
+import { addModelProfile, createModelProfile, removeModelProfile } from "../../modelProfiles";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ModelProfile, EffortDisplay } from "@t3tools/contracts/settings";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { ServerProvider } from "@t3tools/contracts/server";
-import type { EffortDisplay } from "@t3tools/contracts/settings";
 import { cn } from "~/lib/utils";
 import { resolveComposerTraitsInput } from "./composerProviderState";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
@@ -66,6 +69,8 @@ export function ComposerControlsBar(props: {
   providerSetupInstanceId: ProviderInstanceId | undefined;
   onOpenProviderSetup: ChatComposerProps["onOpenProviderSetup"];
   onAddProvider: (() => void) | undefined;
+  modelProfiles: ReadonlyArray<ModelProfile>;
+  onApplyModelProfile: ChatComposerProps["onApplyModelProfile"];
   providerCatalogPending: boolean;
   isSendBusy: boolean;
   multipleModelsEnabled: boolean;
@@ -111,6 +116,8 @@ export function ComposerControlsBar(props: {
     providerSetupInstanceId,
     onOpenProviderSetup,
     onAddProvider,
+    modelProfiles,
+    onApplyModelProfile,
     providerCatalogPending,
     isSendBusy,
     multipleModelsEnabled,
@@ -182,6 +189,24 @@ export function ComposerControlsBar(props: {
         },
       ]
     : [];
+  // Model profiles are client-scoped, so they persist straight to client
+  // settings; only applying one needs the view's thread routing.
+  const modelProfileSelection = {
+    instanceId: selectedInstanceId,
+    model: selectedModel,
+    options: composerModelOptions?.[selectedInstanceId],
+  };
+  const handleSaveModelProfile = (name: string) => {
+    updateClientSettings({
+      modelProfiles: addModelProfile(
+        modelProfiles,
+        createModelProfile(name, modelProfileSelection),
+      ),
+    });
+  };
+  const handleDeleteModelProfile = (id: string) => {
+    updateClientSettings({ modelProfiles: removeModelProfile(modelProfiles, id) });
+  };
   // Its own element, so typing (which rebuilds the controls around it) leaves it cached.
   const composerModelPicker = (
     <ComposerModelPicker
@@ -266,6 +291,15 @@ export function ComposerControlsBar(props: {
   ) : (
     <>
       {composerModelPicker}
+
+      <ModelProfilesBar
+        profiles={modelProfiles}
+        selection={modelProfileSelection}
+        disabled={isSendBusy}
+        onApply={onApplyModelProfile}
+        onSave={handleSaveModelProfile}
+        onDelete={handleDeleteModelProfile}
+      />
 
       <>
         {restingBlockDefs.map((def, index) => {
