@@ -102,7 +102,6 @@ import {
   type RememberedTimelinePosition,
   rememberTimelinePosition,
 } from "./timelineScrollAnchoring";
-import { AssistantSelectionToolbar } from "./AssistantSelectionToolbar";
 import type { AssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
 import type { ShortcutMatchContext } from "~/keybindings";
 import { type AssistantCitationRequest } from "./AssistantCitationSource";
@@ -279,6 +278,10 @@ interface MessagesTimelineProps {
   onRespondToApproval?: TimelineRowSharedState["onRespondToApproval"];
   citationRequest?: AssistantCitationRequest | null;
   citationHistory?: CitedHistory;
+  /**
+   * Unused: this fork does not show the cite-selection button. Kept so callers
+   * upstream keep compiling without a change here.
+   */
   onCiteAssistantText?: (
     citation: AssistantCitation,
     sourceAnchor?: AssistantCitationSourceAnchor,
@@ -428,9 +431,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
   onRespondToApproval,
   citationRequest = null,
   citationHistory = CITED_HISTORY_LOADING,
-  onCiteAssistantText,
-  getShortcutContext,
-  onAskAssistantTextInSideChat,
   onReplyToResponse,
   isWorking,
   syncing = false,
@@ -1901,20 +1901,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
             // Scopes the find ::highlight rules in index.css to a timeline that is searching.
             data-thread-find-highlights={findActive ? "" : undefined}
           >
-            {(onCiteAssistantText || onAskAssistantTextInSideChat || readFromHere) &&
-            citationThreadRef ? (
-              <AssistantSelectionToolbar
-                isWorking={isWorking}
-                viewport={timelineViewportElement}
-                threadRef={citationThreadRef}
-                {...(onCiteAssistantText ? { onCite: onCiteAssistantText } : {})}
-                {...(getShortcutContext ? { getShortcutContext } : {})}
-                {...(onAskAssistantTextInSideChat
-                  ? { onAskInSideChat: onAskAssistantTextInSideChat }
-                  : {})}
-                {...(readFromHere ? { readFromHere } : {})}
-              />
-            ) : null}
             <LegendList<MessagesTimelineRow>
               ref={setTimelineList}
               data={rows}
