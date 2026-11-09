@@ -1518,6 +1518,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly onNewThreadOnBranch: (thread: EnvironmentThreadShell) => void;
   readonly onRenameThread: (thread: EnvironmentThreadShell) => void;
   readonly onRegenerateThreadTitle: (thread: EnvironmentThreadShell) => void;
+  readonly onSetThreadNotificationsMuted: (thread: EnvironmentThreadShell, muted: boolean) => void;
+  readonly notificationMutingSupported: boolean;
   readonly onSettleThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
   readonly onSnoozeThread: (thread: EnvironmentThreadShell, snoozedUntil: string) => void;
   readonly onUnsnoozeThread: (thread: EnvironmentThreadShell) => void;
@@ -1569,6 +1571,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     onDeleteThread,
     onRenameThread,
     onRegenerateThreadTitle,
+    onSetThreadNotificationsMuted,
     onNewThreadOnBranch,
     onSettleThread,
     onSnoozeThread,
@@ -1790,6 +1793,10 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const handleMoveUp = useCallback(() => onMoveThread?.(thread, "up"), [onMoveThread, thread]);
   const handleMoveDown = useCallback(() => onMoveThread?.(thread, "down"), [onMoveThread, thread]);
   const handleArchive = useCallback(() => onArchiveThread(thread), [onArchiveThread, thread]);
+  const handleToggleNotifications = useCallback(
+    () => onSetThreadNotificationsMuted(thread, thread.notificationsMuted !== true),
+    [onSetThreadNotificationsMuted, thread],
+  );
 
   const canUnsettle = variant === "slim";
   // The gate's only time-dependent edge is the queued-turn grace window, so its
@@ -1957,6 +1964,18 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       ...(canMarkUnread
         ? [{ id: "mark-unread", title: gt`Mark unread`, image: "envelope.badge" }]
         : []),
+      ...(props.notificationMutingSupported
+        ? [
+            {
+              id: "toggle-notifications",
+              title:
+                thread.notificationsMuted === true
+                  ? gt`Unmute notifications`
+                  : gt`Mute notifications`,
+              image: thread.notificationsMuted === true ? "bell" : "bell.slash",
+            } satisfies MenuAction,
+          ]
+        : []),
       ...buildThreadTitleRegenerationMenuItems(
         {
           supported: props.titleRegenerationSupported,
@@ -1965,7 +1984,15 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         m,
       ),
     ],
-    [canMarkUnread, gt, m, props.titleRegenerationSupported, isRegeneratingTitle],
+    [
+      canMarkUnread,
+      gt,
+      m,
+      props.titleRegenerationSupported,
+      props.notificationMutingSupported,
+      thread.notificationsMuted,
+      isRegeneratingTitle,
+    ],
   );
   const menuActions = useMemo<MenuAction[]>(() => {
     const localized = (action: UnresolvedMenuAction): MenuAction => ({
@@ -2164,6 +2191,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       if (nativeEvent.event === "archive") handleArchive();
       if (nativeEvent.event === "rename") handleRename();
       if (nativeEvent.event === "regenerate-title") handleRegenerateTitle();
+      if (nativeEvent.event === "toggle-notifications") handleToggleNotifications();
       if (nativeEvent.event === "turn-into-project") void turnThreadIntoProject(thread);
       if (nativeEvent.event === "mark-unread") {
         void markThreadUnread({
@@ -2243,6 +2271,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       handleArchive,
       handleDelete,
       handleRegenerateTitle,
+      handleToggleNotifications,
       handleRename,
       handleMoveDown,
       handleMoveUp,
@@ -2426,7 +2455,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   };
   const showsError =
     (rawStatus === "failed" || rawStatus === "limited") && Boolean(thread.runtime?.lastError);
-  const hasTopTrailing = Boolean(props.hasQueuedMessages || pinnedRow || hostPressure);
+  const hasTopTrailing = Boolean(
+    thread.notificationsMuted === true || props.hasQueuedMessages || pinnedRow || hostPressure,
+  );
   const statusNode = pendingSync ? (
     <Text className={cn("text-xs", rowItemContent.tone.time)}>{pendingLabel}</Text>
   ) : showsWoke ? (
@@ -2517,6 +2548,19 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       topTrailing={
         hasTopTrailing ? (
           <>
+            {thread.notificationsMuted === true ? (
+              <SymbolView
+                name="bell.slash"
+                accessibilityLabel={gt`Notifications muted`}
+                size={12}
+                tintColorClassName={
+                  selected
+                    ? selectedThreadRowColors.mutedIconTintClassName
+                    : rowAppearance.mutedIconTintClassName
+                }
+                type="monochrome"
+              />
+            ) : null}
             {props.hasQueuedMessages ? <QueuedMessageIcon selected={selected} /> : null}
             {pinnedRow ? (
               <SymbolView
