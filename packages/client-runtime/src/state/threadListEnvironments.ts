@@ -19,6 +19,7 @@ interface ListEnvironment {
   readonly machineKind: EnvironmentMachineKind;
   readonly threadAutoSettleOptOut: boolean;
   readonly threadNotificationMuting: boolean;
+  readonly threadSnoozeUntilSettled: boolean;
   readonly snoozePresets: ServerConfig["settings"]["snoozePresets"];
 }
 
@@ -98,6 +99,8 @@ function selectEnvironment(
   const threadAutoSettleOptOut = config.environment.capabilities.threadAutoSettleOptOut === true;
   const threadNotificationMuting =
     config.environment.capabilities.threadNotificationMuting === true;
+  const threadSnoozeUntilSettled =
+    config.environment.capabilities.threadSnoozeUntilSettled === true;
   const snoozePresets =
     prior !== undefined && sameSnoozePresets(prior.snoozePresets, config.settings.snoozePresets)
       ? prior.snoozePresets
@@ -109,6 +112,7 @@ function selectEnvironment(
     machineKind,
     threadAutoSettleOptOut,
     threadNotificationMuting,
+    threadSnoozeUntilSettled,
     snoozePresets,
   };
 }
@@ -121,6 +125,7 @@ interface ThreadListEnvironments {
   readonly pinningEnvironmentIds: Set<EnvironmentId>;
   readonly autoSettleOptOutEnvironmentIds: Set<EnvironmentId>;
   readonly notificationMutingEnvironmentIds: Set<EnvironmentId>;
+  readonly snoozeUntilSettledEnvironmentIds: Set<EnvironmentId>;
   readonly pinReorderEnvironmentIds: Set<EnvironmentId>;
   readonly activeReorderEnvironmentIds: Set<EnvironmentId>;
   readonly titleRegenerationEnvironmentIds: Set<EnvironmentId>;
@@ -137,6 +142,7 @@ function collectEnvironments(
   const nextLoadedEnvironmentIds = new Set<EnvironmentId>();
   const nextAutoSettleOptOutEnvironmentIds = new Set<EnvironmentId>();
   const nextNotificationMutingEnvironmentIds = new Set<EnvironmentId>();
+  const nextSnoozeUntilSettledEnvironmentIds = new Set<EnvironmentId>();
   const nextReorderableEnvironmentIds = new Set<EnvironmentId>();
   const nextSnoozePresetsByEnvironmentId = new Map<
     EnvironmentId,
@@ -149,6 +155,7 @@ function collectEnvironments(
       machineKind,
       threadAutoSettleOptOut,
       threadNotificationMuting,
+      threadSnoozeUntilSettled,
       isConnected,
       snoozePresets,
     },
@@ -159,6 +166,7 @@ function collectEnvironments(
     nextLoadedEnvironmentIds.add(id);
     if (threadAutoSettleOptOut) nextAutoSettleOptOutEnvironmentIds.add(id);
     if (threadNotificationMuting) nextNotificationMutingEnvironmentIds.add(id);
+    if (threadSnoozeUntilSettled) nextSnoozeUntilSettledEnvironmentIds.add(id);
     if (isConnected) nextReorderableEnvironmentIds.add(id);
   }
   const providersByEnvironmentId =
@@ -184,6 +192,11 @@ function collectEnvironments(
     sameSet(previous.notificationMutingEnvironmentIds, nextNotificationMutingEnvironmentIds)
       ? previous.notificationMutingEnvironmentIds
       : nextNotificationMutingEnvironmentIds;
+  const snoozeUntilSettledEnvironmentIds =
+    previous !== undefined &&
+    sameSet(previous.snoozeUntilSettledEnvironmentIds, nextSnoozeUntilSettledEnvironmentIds)
+      ? previous.snoozeUntilSettledEnvironmentIds
+      : nextSnoozeUntilSettledEnvironmentIds;
   const reorderableEnvironmentIds =
     previous !== undefined &&
     sameSet(previous.pinReorderEnvironmentIds, nextReorderableEnvironmentIds)
@@ -201,6 +214,7 @@ function collectEnvironments(
     loadedEnvironmentIds === previous.settlementEnvironmentIds &&
     autoSettleOptOutEnvironmentIds === previous.autoSettleOptOutEnvironmentIds &&
     notificationMutingEnvironmentIds === previous.notificationMutingEnvironmentIds &&
+    snoozeUntilSettledEnvironmentIds === previous.snoozeUntilSettledEnvironmentIds &&
     reorderableEnvironmentIds === previous.pinReorderEnvironmentIds &&
     snoozePresetsByEnvironmentId === previous.snoozePresetsByEnvironmentId
   ) {
@@ -214,6 +228,7 @@ function collectEnvironments(
     pinningEnvironmentIds: loadedEnvironmentIds,
     autoSettleOptOutEnvironmentIds,
     notificationMutingEnvironmentIds,
+    snoozeUntilSettledEnvironmentIds,
     pinReorderEnvironmentIds: reorderableEnvironmentIds,
     activeReorderEnvironmentIds: reorderableEnvironmentIds,
     titleRegenerationEnvironmentIds: loadedEnvironmentIds,
@@ -242,7 +257,8 @@ export function createThreadListEnvironmentsAtom(
         prior.isConnected === selected.isConnected &&
         prior.snoozePresets === selected.snoozePresets &&
         prior.threadAutoSettleOptOut === selected.threadAutoSettleOptOut &&
-        prior.threadNotificationMuting === selected.threadNotificationMuting;
+        prior.threadNotificationMuting === selected.threadNotificationMuting &&
+        prior.threadSnoozeUntilSettled === selected.threadSnoozeUntilSettled;
       next.set(id, selected);
       if (!unchanged) changed = true;
     }

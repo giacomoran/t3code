@@ -1,3 +1,4 @@
+import { resolveSnoozePresets } from "@t3tools/client-runtime/state/thread-settled";
 import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-search";
 import {
   areAllVisibleThreadsSelected,
@@ -46,6 +47,8 @@ import {
   buildThreadListV2ListItems,
   getThreadListV2OrderedSection,
   layoutThreadListV2RowMenuActions,
+  resolveThreadListV2SnoozeMenuActions,
+  resolveThreadListV2SnoozeMenuSelection,
   resolveThreadListV2RowStatus,
   resolveThreadListV2Status,
   resolveThreadListV2WokeAt,
@@ -66,6 +69,37 @@ function makeThread(
 }
 
 const NOW = "2026-06-02T00:00:00.000Z";
+
+describe("resolveThreadListV2SnoozeMenuSelection", () => {
+  it("routes Custom and Until threads settle to their pickers", () => {
+    const select = (event: string) =>
+      resolveThreadListV2SnoozeMenuSelection({
+        event,
+        displayedPresets: [],
+        now: new Date(2026, 4, 8, 10),
+        presets: undefined,
+      })._tag;
+
+    expect(select("snooze:custom")).toBe("custom");
+    expect(select("snooze:until-settled")).toBe("until-settled");
+    expect(select("archive")).toBe("not-snooze");
+  });
+});
+
+describe("resolveThreadListV2SnoozeMenuActions", () => {
+  it("offers Until threads settle after Custom only where the server supports it", () => {
+    const presets = resolveSnoozePresets(new Date(2026, 4, 8, 10), {
+      presets: [{ kind: "after", minutes: 60 }],
+    });
+    const ids = (untilSettledSupported: boolean) =>
+      resolveThreadListV2SnoozeMenuActions({ presets, untilSettledSupported }).map(
+        (action) => action.id,
+      );
+
+    expect(ids(true)).toEqual(["snooze:after:60", "snooze:custom", "snooze:until-settled"]);
+    expect(ids(false)).toEqual(["snooze:after:60", "snooze:custom"]);
+  });
+});
 
 describe("layoutThreadListV2RowMenuActions", () => {
   const actions = (...ids: string[]): MenuAction[] => ids.map((id) => ({ id, title: id }));

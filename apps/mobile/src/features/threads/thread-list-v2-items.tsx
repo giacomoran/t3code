@@ -12,6 +12,7 @@ import {
 } from "./thread-list-v2-row-appearance";
 import { RowPressable } from "../../components/ui/RowPressable";
 import { CustomSnoozeSheet } from "./CustomSnoozeSheet";
+import { requestSnoozeUntilSettled } from "./snooze-until-settled-request";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { threadArrangementOpenAtom } from "../../state/thread-order";
 import { threadEnvironment } from "../../state/threads";
@@ -28,10 +29,11 @@ import {
   resolveThreadWorkingStartedAt,
   workingDurationShownMs,
 } from "@t3tools/client-runtime/state/models";
-import { type EnvironmentId, type EnvironmentMachineKind } from "@t3tools/contracts";
+import { type EnvironmentId, type EnvironmentMachineKind, type ThreadId } from "@t3tools/contracts";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { canSnooze, type SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
+import { snoozeUntilSettledPhrase } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
 import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-status";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import type { MenuAction } from "@react-native-menu/menu";
@@ -96,6 +98,7 @@ import {
   THREAD_LIST_V2_SETTLED_PAGE_COUNT,
   threadListV2ShowMoreAccessibilityLabel,
   resolveThreadListV2SnoozeGateExpiryMs,
+  resolveThreadListV2SnoozeMenuActions,
   resolveThreadListV2SnoozeMenuSelection,
   resolveThreadListV2SnoozePresets,
   threadHasUnseenCompletion,
@@ -248,7 +251,12 @@ export function threadRowStatusLabel(
 }
 
 export type ThreadRowStatusValue =
-  | { readonly kind: "woke"; readonly onDismiss: () => void }
+  | {
+      readonly kind: "woke";
+      readonly onDismiss: () => void;
+      /** Replaces "Woke", e.g. with what a wait on other threads ended on. */
+      readonly label?: string | null;
+    }
   | {
       readonly kind: "run";
       readonly label: StatusLabel;
@@ -290,7 +298,7 @@ export function ThreadRowStatus(props: {
             selected ? selectedThreadRowColors.foregroundClassName : "text-warning-foreground",
           )}
         >
-          {gt({ context: "thread came back from snooze" })`Woke`}
+          {value.label ?? gt({ context: "thread came back from snooze" })`Woke`}
         </Text>
       </Pressable>
     );
@@ -1073,7 +1081,9 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   readonly snoozed?: boolean;
   readonly pinned?: boolean;
   readonly wokeAt: string | null;
+  readonly wokeLabel: string | null;
   readonly snoozeWakeLabelText?: string;
+  readonly snoozeWaitingThreadCount?: number;
   readonly timeLabel: string;
   readonly snoozePresetMinute: string | undefined;
   readonly resolvedSnoozePresets: ReadonlyArray<SnoozePreset> | undefined;
@@ -1105,7 +1115,11 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   readonly onSetThreadNotificationsMuted: (thread: EnvironmentThreadShell, muted: boolean) => void;
   readonly notificationMutingSupported: boolean;
   readonly onSettleThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
-  readonly onSnoozeThread: (thread: EnvironmentThreadShell, snoozedUntil: string) => void;
+  readonly onSnoozeThread: (
+    thread: EnvironmentThreadShell,
+    snoozedUntil: string,
+    untilSettledThreadIds?: ReadonlyArray<ThreadId>,
+  ) => void;
   readonly onUnsnoozeThread: (thread: EnvironmentThreadShell) => void;
   readonly onUnsettleThread: (thread: EnvironmentThreadShell) => void;
   readonly onArchiveThread: (thread: EnvironmentThreadShell) => void;
@@ -1114,6 +1128,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   readonly onSetThreadAutoSettle: (thread: EnvironmentThreadShell, enabled: boolean) => void;
   readonly settlementSupported: boolean;
   readonly snoozeSupported: boolean;
+  readonly snoozeUntilSettledSupported: boolean;
   readonly snoozePresets: ReadonlyArray<SnoozePresetSetting> | undefined;
   readonly pinningSupported: boolean;
   readonly autoSettleOptOutSupported: boolean;
@@ -1256,9 +1271,15 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       title: thread.title,
       variant,
       woke: !pendingSync && showsWoke,
+      wokeLabel: props.wokeLabel,
       statusLabel: pendingSync ? undefined : (statusLabel?.label ?? undefined),
       timeLabel,
-      snoozeWakeLabel: snoozedRow && !pendingSync ? snoozeWakeLabelText : undefined,
+      snoozeWakeLabel:
+        !snoozedRow || pendingSync
+          ? undefined
+          : props.snoozeWaitingThreadCount !== undefined
+            ? `Snoozed ${snoozeUntilSettledPhrase(props.snoozeWaitingThreadCount)}`
+            : snoozeWakeLabelText,
       providerNameLabel,
       hasQueuedMessages: props.hasQueuedMessages === true,
       regeneratingTitle: isRegeneratingTitle,
@@ -1343,6 +1364,14 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
     (snoozedUntil: string) => onSnoozeThread(thread, snoozedUntil),
     [onSnoozeThread, thread],
   );
+  const handleSnoozeUntilSettled = useCallback(() => {
+    void requestSnoozeUntilSettled({
+      environmentId: thread.environmentId,
+      excludeThreadIds: [thread.id],
+    }).then((choice) => {
+      if (choice !== null) onSnoozeThread(thread, choice.snoozedUntil, choice.threadIds);
+    });
+  }, [onSnoozeThread, thread]);
   const handleUnsnooze = useCallback(() => onUnsnoozeThread(thread), [onUnsnoozeThread, thread]);
   const handleUnsettle = useCallback(() => onUnsettleThread(thread), [onUnsettleThread, thread]);
   const handlePin = useCallback(() => onPinThread(thread), [onPinThread, thread]);
@@ -1388,15 +1417,15 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
           m,
         );
   const snoozePresetActions = useMemo<MenuAction[]>(
-    () => [
-      ...snoozePresets.map((preset) => ({
-        id: `snooze:${preset.id}`,
-        title: preset.label,
-        subtitle: preset.whenLabel,
-      })),
-      { id: "snooze:custom", title: gt({ context: "custom snooze time" })`Custom…` },
-    ],
-    [gt, snoozePresets],
+    () =>
+      resolveThreadListV2SnoozeMenuActions(
+        {
+          presets: snoozePresets,
+          untilSettledSupported: props.snoozeUntilSettledSupported,
+        },
+        m,
+      ),
+    [m, snoozePresets, props.snoozeUntilSettledSupported],
   );
   const reorderMenuItems = useMemo<MenuAction[]>(
     () =>
@@ -1723,16 +1752,14 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
         });
       }
       if (nativeEvent.event === "delete") handleDelete();
-      if (nativeEvent.event === "snooze:custom") {
-        setCustomSnoozeOpen(true);
-        return;
-      }
       const snoozeSelection = resolveThreadListV2SnoozeMenuSelection({
         event: nativeEvent.event,
         displayedPresets: snoozePresets,
         now: new Date(),
         presets: props.snoozePresets,
       });
+      if (snoozeSelection._tag === "custom") setCustomSnoozeOpen(true);
+      if (snoozeSelection._tag === "until-settled") handleSnoozeUntilSettled();
       if (snoozeSelection._tag === "selected") {
         handleSnooze(snoozeSelection.preset.snoozedUntil);
       } else if (snoozeSelection._tag === "expired") {
@@ -1759,6 +1786,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       handlePin,
       handleSettle,
       handleSnooze,
+      handleSnoozeUntilSettled,
       handleSetAutoSettle,
       handleUnpin,
       handleUnsettle,
@@ -1903,7 +1931,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
     <ThreadRowStatus
       environmentId={thread.environmentId}
       selected={selected}
-      value={{ kind: "woke", onDismiss: handleAcknowledgeWoke }}
+      value={{ kind: "woke", onDismiss: handleAcknowledgeWoke, label: props.wokeLabel }}
     />
   ) : statusEntry ? (
     <ThreadRowStatus
@@ -2248,6 +2276,29 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
             ) : (
               statusNode
             )
+          ) : !pendingSync && snoozedRow && props.snoozeWaitingThreadCount !== undefined ? (
+            <View className="flex-row items-center gap-1">
+              <SymbolView
+                name="hourglass"
+                size={12}
+                tintColorClassName={
+                  selected
+                    ? selectedThreadRowColors.mutedIconTintClassName
+                    : rowAppearance.mutedIconTintClassName
+                }
+                type="monochrome"
+              />
+              <Text
+                className={cn(
+                  "font-mono text-sm tabular-nums",
+                  selected
+                    ? selectedThreadRowColors.mutedForegroundClassName
+                    : rowAppearance.mutedForegroundClassName,
+                )}
+              >
+                {props.snoozeWaitingThreadCount}
+              </Text>
+            </View>
           ) : !pendingSync && snoozedRow && snoozeWakeLabelText !== undefined ? (
             <View className="flex-row items-center gap-1">
               <SymbolView

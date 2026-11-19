@@ -10,6 +10,8 @@ type UndoNotice = {
   readonly action: "Settled" | "Snoozed" | "Unpinned";
   readonly count?: number;
   readonly sequence?: number;
+  /** Replaces "<action> thread", such as "Snoozed until 2 threads settle". */
+  readonly message?: string;
   readonly claim: ThreadUndoClaim;
   readonly undo: () => Promise<void>;
 };

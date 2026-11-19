@@ -1,3 +1,4 @@
+import type { ThreadId } from "@t3tools/contracts";
 import { effectiveSnoozed, type ThreadSnoozeShell } from "./threadSettled.ts";
 
 // Shared across hook instances so sidebar, header and menu actions invalidate each other.
@@ -50,7 +51,11 @@ export type ThreadUndoStep =
   /** `orderKey: null` restores a pin saved without a manual order; omitted pins at the top. */
   | { readonly action: "pin"; readonly orderKey?: string | null }
   | { readonly action: "reorderActive"; readonly orderKey: string }
-  | { readonly action: "snooze"; readonly snoozedUntil: string };
+  | {
+      readonly action: "snooze";
+      readonly snoozedUntil: string;
+      readonly untilSettledThreadIds?: ReadonlyArray<ThreadId>;
+    };
 
 export type ThreadUndoPlan = readonly [ThreadUndoStep, ...ThreadUndoStep[]];
 
@@ -59,6 +64,7 @@ export type ThreadUndoSource = {
   readonly pinOrderKey?: string | null;
   readonly activeOrderKey?: string | null;
   readonly unsettledAt?: string | null;
+  readonly snoozeUntilSettledThreadIds?: ReadonlyArray<ThreadId> | null;
 } & Partial<ThreadSnoozeShell>;
 
 export function planThreadUndo(
@@ -80,18 +86,26 @@ export function planThreadUndo(
     )
       ? thread.snoozedUntil
       : null;
+  const untilSettledThreadIds = thread?.snoozeUntilSettledThreadIds ?? [];
+  const snooze =
+    snoozedUntil != null
+      ? [
+          {
+            action: "snooze" as const,
+            snoozedUntil,
+            ...(untilSettledThreadIds.length > 0 ? { untilSettledThreadIds } : {}),
+          },
+        ]
+      : [];
   if (action === "snooze") {
-    if (snoozedUntil != null) {
-      return [{ action: "snooze", snoozedUntil }];
-    }
-    return [{ action: "unsnooze" }];
+    const [restore] = snooze;
+    return restore !== undefined ? [restore] : [{ action: "unsnooze" }];
   }
   const pin: ThreadUndoStep = {
     action: "pin",
     ...(thread != null ? { orderKey: thread.pinOrderKey ?? null } : {}),
   };
   // Pinning clears snooze on the server; restore it after restoring pin placement.
-  const snooze = snoozedUntil != null ? [{ action: "snooze" as const, snoozedUntil }] : [];
   if (action === "unpin") return [pin, ...snooze];
   // Settling clears a manual active position; pinned threads are placed by their pin instead.
   const placement: ThreadUndoStep[] =
@@ -140,10 +154,15 @@ export function restoresAfterDeviceCancel(
   return step.action === "snooze" && current?.snoozedUntil !== step.snoozedUntil;
 }
 
+/**
+ * Runs an undo plan step by step. `isThreadDone` reads the client's shells (see
+ * `isSnoozeDependencyDone`) for a restored wait on threads.
+ */
 export async function executeThreadUndo<Result>(
   plan: ThreadUndoPlan,
   execute: (step: ThreadUndoStep) => Promise<Result>,
   succeeded: (result: Result) => boolean,
+  isThreadDone: (threadId: ThreadId) => boolean,
 ): Promise<Result> {
   let result = await execute(plan[0]);
   for (const step of plan.slice(1)) {
@@ -151,6 +170,10 @@ export async function executeThreadUndo<Result>(
     // A snooze can expire before Undo runs, and the server rejects an expired restore.
     // @effect-diagnostics-next-line globalDate:off
     if (step.action === "snooze" && Date.parse(step.snoozedUntil) <= Date.now()) continue;
+    // It also rejects a wait whose threads all finished meanwhile; that wait has ended too.
+    if (step.action === "snooze" && step.untilSettledThreadIds?.every(isThreadDone) === true) {
+      continue;
+    }
     result = await execute(step);
   }
   return result;

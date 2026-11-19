@@ -26,6 +26,8 @@ import {
 } from "../../state/entities";
 import { MissingWorkspaceCard } from "./ThreadWorkspaceSheet";
 import type { useMissingWorkspace } from "./useThreadWorkspace";
+import { useSnoozeUntilSettledStates } from "../../state/snooze-until-settled";
+import { presentThreadSnoozeUntilSettled } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
 import { UsageLimitRecoveryCard } from "./UsageLimitRecoveryCard";
 import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
 import { ThreadHandoffCard } from "./ThreadHandoffCard";
@@ -742,6 +744,14 @@ function ThreadDetailBody(
     lastVisitedAt: props.selectedThread.lastVisitedAt,
     latestRunCompletedAt: props.selectedThread.latestRun?.completedAt ?? null,
   });
+  const snoozeUntilSettledStates = useSnoozeUntilSettledStates(
+    props.selectedThread.environmentId,
+    props.selectedThread.snoozeUntilSettledThreadIds,
+  );
+  const snoozeUntilSettled = presentThreadSnoozeUntilSettled(props.selectedThread, {
+    now: lifecycleNow,
+    threadById: (threadId) => snoozeUntilSettledStates.get(threadId),
+  });
   const runStatusAction = async (action: "stop" | "wake" | "unsettle" | "dismiss") => {
     const permitted =
       action === "wake" || action === "unsettle" ? canTriageThread : props.canOperateThread;
@@ -876,12 +886,14 @@ function ThreadDetailBody(
       key: "lifecycle",
       icon: settled && !lifecycleSnoozed ? "checkmark.circle" : "alarm",
       label: lifecycleSnoozed
-        ? wake === null
-          ? gt({ context: "thread state" })`Snoozed`
-          : gt`Snoozed, ${{ time: wake }} left`
+        ? snoozeUntilSettled.waitingPhrase !== null
+          ? `Snoozed ${snoozeUntilSettled.waitingPhrase}`
+          : wake === null
+            ? gt({ context: "thread state" })`Snoozed`
+            : gt`Snoozed, ${{ time: wake }} left`
         : settled
           ? gt({ context: "thread state" })`Settled`
-          : gt`Woke from snooze`,
+          : (snoozeUntilSettled.wokeLabel ?? gt`Woke from snooze`),
       action: {
         label: statusPending
           ? lifecycleSnoozed
