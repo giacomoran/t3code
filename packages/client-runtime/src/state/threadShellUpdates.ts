@@ -49,6 +49,8 @@ export const settle: ThreadShellUpdate = (thread, now, accepted) =>
         pinOrderKey: null,
         snoozedAt: null,
         snoozedUntil: null,
+        snoozeUntilSettledThreadIds: null,
+        snoozeUntilSettledLinkedThreads: null,
       };
 
 export const unsettle =
@@ -68,7 +70,12 @@ export const unsettle =
   });
 
 export const snooze =
-  (input: Pick<SnoozeThreadInput, "snoozedUntil">): ThreadShellUpdate =>
+  (
+    input: Pick<
+      SnoozeThreadInput,
+      "snoozedUntil" | "untilSettledThreadIds" | "untilSettledLinkedThreads"
+    >,
+  ): ThreadShellUpdate =>
   (thread, now, accepted) =>
     (!accepted &&
       ((thread.pendingRuntimeRequest !== null &&
@@ -80,12 +87,16 @@ export const snooze =
           ...thread,
           snoozedUntil: DateTime.makeUnsafe(input.snoozedUntil),
           snoozedAt: now,
+          snoozeUntilSettledThreadIds: input.untilSettledThreadIds ?? null,
+          snoozeUntilSettledLinkedThreads: input.untilSettledLinkedThreads ?? null,
         };
 
 export const unsnooze: ThreadShellUpdate = (thread) => ({
   ...thread,
   snoozedUntil: null,
   snoozedAt: null,
+  snoozeUntilSettledThreadIds: null,
+  snoozeUntilSettledLinkedThreads: null,
 });
 
 export const setAutoSettle =
@@ -106,6 +117,8 @@ export const pin =
       : {}),
     snoozedUntil: null,
     snoozedAt: null,
+    snoozeUntilSettledThreadIds: null,
+    snoozeUntilSettledLinkedThreads: null,
   });
 
 export const unpin: ThreadShellUpdate = (thread) => ({

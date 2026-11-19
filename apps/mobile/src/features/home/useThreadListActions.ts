@@ -6,6 +6,12 @@ import { getThreadListOrderedSection } from "@t3tools/client-runtime/state/threa
 import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import { showThreadUndoNotice } from "./thread-undo-notice";
 import { canSnooze } from "@t3tools/client-runtime/state/thread-settled";
+import {
+  isSnoozeDependencyDone,
+  snoozedUntilSettledLabel,
+  snoozeUntilSettledCount,
+  type SnoozeUntilSettledLists,
+} from "@t3tools/client-runtime/state/thread-snooze-until-settled";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import * as Cause from "effect/Cause";
 import * as Haptics from "expo-haptics";
@@ -280,7 +286,11 @@ export function useThreadListActions(): {
   readonly archiveThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
   readonly confirmDeleteThread: (thread: EnvironmentThreadShell) => void;
   readonly settleThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
-  readonly snoozeThread: (thread: EnvironmentThreadShell, snoozedUntil: string) => Promise<boolean>;
+  readonly snoozeThread: (
+    thread: EnvironmentThreadShell,
+    snoozedUntil: string,
+    untilSettled?: SnoozeUntilSettledLists,
+  ) => Promise<boolean>;
   readonly unsnoozeThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
   readonly unsettleThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
   readonly pinThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
@@ -342,13 +352,16 @@ export function useThreadListActions(): {
   const notificationMutingInFlightThreadKeys = useRef(new Set<string>());
 
   const setThreadNotificationsMuted = async (thread: EnvironmentThreadShell, muted: boolean) => {
-    const failureTitle = "Could not change thread notifications";
+    const failureTitle = m(msg("Could not change thread notifications"));
     if (!checkThreadOperationPermission(thread, failureTitle)) return false;
     if (
       appAtomRegistry.get(environmentServerConfigsAtom).get(thread.environmentId)?.environment
         .capabilities.threadNotificationMuting !== true
     ) {
-      Dialog.alert(failureTitle, "Update this environment's server to mute thread notifications.");
+      Dialog.alert(
+        failureTitle,
+        m(msg("Update this environment's server to mute thread notifications.")),
+      );
       return false;
     }
     const key = scopedThreadKey(thread.environmentId, thread.id);
@@ -361,7 +374,7 @@ export function useThreadListActions(): {
     }).finally(() => notificationMutingInFlightThreadKeys.current.delete(key));
     if (result._tag === "Failure") {
       const error = Cause.squash(result.cause);
-      Dialog.alert(failureTitle, error instanceof Error ? error.message : "Try again.");
+      Dialog.alert(failureTitle, error instanceof Error ? error.message : m(msg("Try again.")));
       return false;
     }
     return true;
@@ -418,7 +431,16 @@ export function useThreadListActions(): {
             const result = await ThreadUndo.restoreSnooze(plan, step, () =>
               snoozeMutation({
                 environmentId: thread.environmentId,
-                input: { threadId: thread.id, snoozedUntil: step.snoozedUntil },
+                input: {
+                  threadId: thread.id,
+                  snoozedUntil: step.snoozedUntil,
+                  ...(step.untilSettledThreadIds === undefined
+                    ? {}
+                    : { untilSettledThreadIds: step.untilSettledThreadIds }),
+                  ...(step.untilSettledLinkedThreads === undefined
+                    ? {}
+                    : { untilSettledLinkedThreads: step.untilSettledLinkedThreads }),
+                },
               }),
             );
             if (result === "wake") return unsnoozeThread(thread);
@@ -438,6 +460,12 @@ export function useThreadListActions(): {
         }
       },
       (result) => result,
+      (threadId) =>
+        isSnoozeDependencyDone(
+          appAtomRegistry
+            .get(environmentThreadShells.threadShellsAtom)
+            .find((row) => row.id === threadId && row.environmentId === thread.environmentId),
+        ),
     );
   };
   const offerUndo = (
@@ -446,9 +474,11 @@ export function useThreadListActions(): {
     claim: ReturnType<typeof ThreadUndo.begin>,
     plan: ThreadUndo.ThreadUndoPlan,
     sequence: number,
+    message?: string,
   ) =>
     showThreadUndoNotice({
       action,
+      ...(message === undefined ? {} : { message }),
       sequence,
       claim,
       undo: async () => {
@@ -525,8 +555,16 @@ export function useThreadListActions(): {
     }
     return succeeded;
   };
-  const snoozeThread = async (thread: EnvironmentThreadShell, snoozedUntil: string) => {
-    if (!checkThreadOperationPermission(m, thread, m(msg("Could not snooze thread")), true)) {
+  const snoozeThread = async (
+    thread: EnvironmentThreadShell,
+    snoozedUntil: string,
+    untilSettled: SnoozeUntilSettledLists = {},
+  ) => {
+    const { untilSettledThreadIds, untilSettledLinkedThreads } = untilSettled;
+    const untilSettledCount = snoozeUntilSettledCount(untilSettled);
+    // A wait on threads is never queued offline, so it needs the operate grant itself.
+    const triage = untilSettledCount === 0;
+    if (!checkThreadOperationPermission(m, thread, m(msg("Could not snooze thread")), triage)) {
       return false;
     }
     const key = scopedThreadKey(thread.environmentId, thread.id);
@@ -543,6 +581,20 @@ export function useThreadListActions(): {
               "This environment's server does not support snoozing yet. Update the server to use Snooze.",
             ),
           ),
+        );
+        return false;
+      }
+      const capabilities = appAtomRegistry
+        .get(environmentServerConfigsAtom)
+        .get(thread.environmentId)?.environment.capabilities;
+      if (
+        (untilSettledCount > 0 && capabilities?.threadSnoozeUntilSettled !== true) ||
+        (untilSettledLinkedThreads !== undefined &&
+          capabilities?.threadSnoozeUntilSettledLinked !== true)
+      ) {
+        Dialog.alert(
+          m(msg("Could not snooze thread")),
+          m(msg("Update this environment's server to snooze until threads settle.")),
         );
         return false;
       }
@@ -575,6 +627,8 @@ export function useThreadListActions(): {
             input: {
               threadId: thread.id,
               snoozedUntil,
+              ...(untilSettledThreadIds === undefined ? {} : { untilSettledThreadIds }),
+              ...(untilSettledLinkedThreads === undefined ? {} : { untilSettledLinkedThreads }),
             },
           }),
         (result) => result._tag === "Success",
@@ -590,7 +644,14 @@ export function useThreadListActions(): {
         );
         return false;
       }
-      offerUndo(thread, "Snoozed", claim, plan, sequence);
+      offerUndo(
+        thread,
+        "Snoozed",
+        claim,
+        plan,
+        sequence,
+        untilSettledCount === 0 ? undefined : snoozedUntilSettledLabel(untilSettledCount, m),
+      );
       return true;
     })().finally(() => {
       snoozeInFlightThreadKeys.current.delete(key);
@@ -1788,8 +1849,12 @@ export function useThreadListActions(): {
     settleThread: useStableCallback((thread: EnvironmentThreadShell) =>
       settleThread(liveThread(thread)),
     ),
-    snoozeThread: useStableCallback((thread: EnvironmentThreadShell, snoozedUntil: string) =>
-      snoozeThread(liveThread(thread), snoozedUntil),
+    snoozeThread: useStableCallback(
+      (
+        thread: EnvironmentThreadShell,
+        snoozedUntil: string,
+        untilSettled?: SnoozeUntilSettledLists,
+      ) => snoozeThread(liveThread(thread), snoozedUntil, untilSettled),
     ),
     unsnoozeThread: useStableCallback((thread: EnvironmentThreadShell) =>
       unsnoozeThread(liveThread(thread)),

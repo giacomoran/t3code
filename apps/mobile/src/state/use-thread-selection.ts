@@ -115,6 +115,7 @@ function threadDetailToShell(projection: ThreadStructure | null) {
     pinOrderKey: thread.pinOrderKey,
     snoozedUntil: thread.snoozedUntil ?? null,
     snoozedAt: thread.snoozedAt ?? null,
+    snoozeUntilSettledThreadIds: thread.snoozeUntilSettledThreadIds ?? null,
     deletedAt: thread.deletedAt,
   } satisfies Parameters<typeof presentThreadShell>[1];
 }

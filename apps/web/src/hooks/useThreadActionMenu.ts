@@ -7,6 +7,7 @@ import {
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { requestCustomSnooze } from "../components/customSnoozeDialogStore";
+import { requestSnoozeUntilSettled } from "../components/snoozeUntilSettledDialogStore";
 import { openGuestShareDialog } from "../components/chat/guestShareDialogState";
 import {
   type AtomCommandResult,
@@ -22,7 +23,11 @@ import type { ContextMenuSource } from "@t3tools/contracts/ipc";
 import { useRouter } from "@tanstack/react-router";
 import { type M, useMessages, msg } from "gt-react";
 
-import { pickSnoozePreset, resolveSnoozePresets } from "../components/Sidebar.snooze";
+import {
+  pickSnoozePreset,
+  resolveSnoozePresets,
+  type SnoozeChoice,
+} from "../components/Sidebar.snooze";
 import {
   buildThreadActionMenuItems,
   canMarkLatestRunUnread,
@@ -49,6 +54,7 @@ import {
   readEnvironmentSupportsAutoSettleOptOut,
   readProjects,
   readEnvironmentSupportsNotificationMuting,
+  readEnvironmentSupportsSnoozeUntilSettled,
   readThreadShell,
 } from "../state/entities";
 import { usePrimaryEnvironmentId } from "../state/environments";
@@ -147,6 +153,7 @@ export function useThreadActionMenu(input: {
       pinning: configLoaded,
       titleRegeneration: configLoaded,
       notificationMuting: readEnvironmentSupportsNotificationMuting(threadRef.environmentId),
+      snoozeUntilSettled: readEnvironmentSupportsSnoozeUntilSettled(threadRef.environmentId),
     };
     const isRegeneratingTitle = thread.titleRegeneration != null;
     const snoozePresets = resolveSnoozePresets(now, timestampFormat, threadRef.environmentId, m);
@@ -201,18 +208,23 @@ export function useThreadActionMenu(input: {
         return;
       }
       if (action.startsWith("snooze:")) {
-        const preset =
+        const preset: SnoozeChoice | null | undefined =
           action === "snooze:custom"
             ? await requestCustomSnooze()
-            : pickSnoozePreset(
-                snoozePresets,
-                action.slice("snooze:".length),
-                timestampFormat,
-                threadRef.environmentId,
-                m,
-              );
+            : action === "snooze:until-settled"
+              ? await requestSnoozeUntilSettled({
+                  environmentId: threadRef.environmentId,
+                  excludeThreadIds: [threadRef.threadId],
+                })
+              : pickSnoozePreset(
+                  snoozePresets,
+                  action.slice("snooze:".length),
+                  timestampFormat,
+                  threadRef.environmentId,
+                  m,
+                );
         if (!preset || snoozeAndAdvance(threadRef, preset)) return;
-        const result = await snoozeThread(threadRef, preset.snoozedUntil);
+        const result = await snoozeThread(threadRef, preset.snoozedUntil, preset);
         if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
           failureToast(m(msg("Failed to snooze thread")), squashAtomCommandFailure(result), m);
         }
@@ -346,7 +358,7 @@ export function useThreadActionMenu(input: {
           return;
         case "mute-notifications":
         case "unmute-notifications":
-          await reportFailure("Failed to update thread notifications", () =>
+          await reportFailure(m(msg("Failed to update thread notifications")), () =>
             updateThreadMetadata({
               environmentId: threadRef.environmentId,
               input: {

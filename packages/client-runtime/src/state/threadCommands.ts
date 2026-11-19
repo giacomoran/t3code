@@ -419,6 +419,19 @@ export function createThreadEnvironmentAtoms<R, E>(
         ),
     };
   };
+  const queuedSnooze = optimistic.queueWhenOffline(commands.snooze, (input) => ({
+    type: "snooze" as const,
+    snoozedUntil: input.snoozedUntil,
+  }));
+  // A queued entry cannot carry the threads a snooze waits on, so that snooze is sent only online.
+  const snoozeQueuedWhenOffline: typeof commands.snooze = {
+    label: commands.snooze.label,
+    run: (registry, target) =>
+      (target.input.untilSettledThreadIds?.length || target.input.untilSettledLinkedThreads?.length
+        ? commands.snooze
+        : queuedSnooze
+      ).run(registry, target),
+  };
   const disconnectedAtom = Atom.family((environmentId: EnvironmentId) =>
     Atom.make((get) => {
       const connection = AsyncResult.getOrElse(
@@ -474,13 +487,7 @@ export function createThreadEnvironmentAtoms<R, E>(
       optimistic.wrap(commands.unsettle, ThreadShellUpdates.unsettle),
       "settle",
     ),
-    snooze: optimistic.wrap(
-      optimistic.queueWhenOffline(commands.snooze, (input) => ({
-        type: "snooze" as const,
-        snoozedUntil: input.snoozedUntil,
-      })),
-      ThreadShellUpdates.snooze,
-    ),
+    snooze: optimistic.wrap(snoozeQueuedWhenOffline, ThreadShellUpdates.snooze),
     unsnooze: optimistic.cancelQueued(
       optimistic.wrap(commands.unsnooze, () => ThreadShellUpdates.unsnooze),
       "snooze",

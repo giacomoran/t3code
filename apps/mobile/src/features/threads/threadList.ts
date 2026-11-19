@@ -1,3 +1,4 @@
+import type { MenuAction } from "@react-native-menu/menu";
 import {
   THREAD_LIST_SETTLED_PAGE_COUNT,
   type ThreadListRowItem as SharedThreadListRowItem,
@@ -73,6 +74,8 @@ export function threadListRowAccessibilityLabel(
     readonly title: string;
     readonly variant: ThreadListVariant;
     readonly woke: boolean;
+    /** Replaces "Woke" when the wake has a reason, such as "Threads settled". */
+    readonly wokeLabel?: string | null;
     readonly statusLabel: string | undefined;
     readonly timeLabel: string;
     readonly snoozeWakeLabel: string | undefined;
@@ -87,7 +90,7 @@ export function threadListRowAccessibilityLabel(
     input.variant === "slim"
       ? (input.snoozeWakeLabel ?? input.timeLabel)
       : input.woke
-        ? resolve(msg({ context: "thread came back from snooze" })`Woke`)
+        ? (input.wokeLabel ?? resolve(msg({ context: "thread came back from snooze" })`Woke`))
         : (input.statusLabel ?? input.timeLabel);
   // Leaves out empty parts, such as a ready row's time label while its Done is hidden.
   return [

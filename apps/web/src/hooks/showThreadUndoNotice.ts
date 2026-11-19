@@ -21,6 +21,8 @@ type UndoResult =
 
 type UndoOptions = {
   action: "Settled" | "Snoozed" | "Unpinned" | "Archived" | "Discarded";
+  /** A snooze until threads settle: how many it waits on. */
+  untilSettledCount?: number;
   undo: () => Promise<UndoResult>;
   failureTitle: string;
   claim: ReturnType<typeof ThreadUndo.begin>;
@@ -29,6 +31,7 @@ type UndoOptions = {
 
 type UndoNotice = {
   action: UndoOptions["action"];
+  untilSettledCount?: number;
   count: number;
   undo: () => Promise<void>;
 };
@@ -121,11 +124,28 @@ const UNDONE = {
     )}`,
 } satisfies Record<UndoOptions["action"], (values: { count: number }) => string | Msg>;
 
+const SNOOZED_UNTIL_SETTLED_SUMMARY = ({ count, waiting }: { count: number; waiting: number }) =>
+  msg`Snoozed ${plural(
+    { count },
+    {
+      one: part`${{ count }} thread`,
+      other: part`${{ count }} threads`,
+    },
+  )} until ${plural(
+    { waiting },
+    {
+      one: part`${{ waiting }} thread settles`,
+      other: part`${{ waiting }} threads settle`,
+    },
+  )}`;
+
 function threadUndoNoticeSummary(
-  notice: Pick<UndoNotice, "action" | "count">,
+  notice: Pick<UndoNotice, "action" | "untilSettledCount" | "count">,
   m: MessageResolver,
 ): string {
-  return m(SUMMARY[notice.action]({ count: notice.count }));
+  return notice.untilSettledCount === undefined
+    ? m(SUMMARY[notice.action]({ count: notice.count }))
+    : m(SNOOZED_UNTIL_SETTLED_SUMMARY({ count: notice.count, waiting: notice.untilSettledCount }));
 }
 
 /** Components pass `useMessages()` so the label follows a language switch. */
@@ -191,11 +211,15 @@ function refreshNotice() {
   const group: UndoOptions[] = [];
   for (let index = liveUndos.length - 1; index >= 0; index--) {
     const entry = liveUndos[index]!;
-    if (entry.action !== latest.action) break;
+    if (entry.action !== latest.action || entry.untilSettledCount !== latest.untilSettledCount)
+      break;
     group.push(entry);
   }
   setNotice({
     action: latest.action,
+    ...(latest.untilSettledCount === undefined
+      ? {}
+      : { untilSettledCount: latest.untilSettledCount }),
     count: group.length,
     undo: async () => {
       const current = group.filter((entry) => liveUndos.includes(entry) && entry.claim.isCurrent());

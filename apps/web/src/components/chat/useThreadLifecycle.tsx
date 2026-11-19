@@ -69,7 +69,16 @@ import { threadTitlesRead } from "../../state/orchestration";
 import { linkedThreadRouteParams } from "../../linkedThreadSurface";
 import { threadEnvironment } from "../../state/threads";
 import { vcsEnvironment } from "../../state/vcs";
-import { useChildThreadInputs, readThreadShell, waitForThreadShell } from "../../state/entities";
+import {
+  useChildThreadInputs,
+  readThreadShell,
+  useSnoozeUntilSettledShells,
+  waitForThreadShell,
+} from "../../state/entities";
+import {
+  presentSnoozeUntilSettled,
+  snoozeUntilSettledStatusLabel,
+} from "../snoozeUntilSettled.logic";
 import { serverEnvironment } from "../../state/server";
 import { environmentShell } from "../../state/shell";
 import {
@@ -247,6 +256,20 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     activeThreadShell !== null && serverConfigLoaded
       ? threadWokeAt(activeThreadShell, { now: snoozeClock })
       : null;
+  const snoozeUntilSettledShells = useSnoozeUntilSettledShells(
+    (activeThreadShell?.snoozeUntilSettledThreadIds ?? []).length > 0 ||
+      (activeThreadShell?.snoozeUntilSettledLinkedThreads ?? []).length > 0
+      ? activeThreadRef
+      : null,
+  );
+  const activeThreadSnoozeUntilSettled =
+    activeThreadShell === null
+      ? null
+      : presentSnoozeUntilSettled(activeThreadShell, {
+          now: snoozeClock,
+          shells: snoozeUntilSettledShells,
+          resolve: messages,
+        });
   const markThreadVisited = useMarkThreadVisited();
   const acknowledgeActiveThreadWoke = () => {
     if (activeThreadRef === null || activeThreadWokeAt === null) return;
@@ -722,12 +745,22 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
   const settledAt = activeThreadShell?.settledAt ?? null;
   const threadStatusLine = activeThreadSnoozed ? (
     limitRecoveryHoldsSnooze ? null : (
+      activeThreadSnoozeUntilSettled?.waitingCount != null ? (
+        <ThreadStatusLine
+          icon={<AlarmClockIcon />}
+          label={snoozeUntilSettledStatusLabel(activeThreadSnoozeUntilSettled, messages)}
+          actionLabel={isUnsnoozing ? gt`Waking...` : gt`Wake now`}
+          actionDisabled={!canTriageThread || isUnsnoozing}
+          onAction={() => void handleUnsnoozeActiveThreadStable()}
+        />
+      ) : (
       <SnoozedThreadStatusLine
         snoozedUntil={snoozedUntil}
         isUnsnoozing={isUnsnoozing}
         actionDisabled={!canTriageThread || isUnsnoozing}
         onAction={() => void handleUnsnoozeActiveThreadStable()}
       />
+      )
     )
   ) : activeThreadSettled ? (
     <SettledThreadStatusLine
@@ -739,7 +772,11 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
   ) : activeThreadWokeVisible ? (
     <ThreadStatusLine
       icon={<AlarmClockIcon />}
-      label={gt`Woke from snooze`}
+      label={
+        activeThreadSnoozeUntilSettled?.wokeLabel
+          ? gt`Woke from snooze: threads settled`
+          : gt`Woke from snooze`
+      }
       actionLabel={gt`Dismiss`}
       onAction={acknowledgeActiveThreadWokeStable}
     />

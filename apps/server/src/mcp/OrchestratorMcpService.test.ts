@@ -4673,7 +4673,10 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService thread list", (it) => {
       ...shell("thread:a-awake", "project:a", false),
       title: "Re\u0301sume\u0301 parser fix",
     },
-    shell("thread:b-snoozed", "project:b", true, true, true),
+    {
+      ...shell("thread:b-snoozed", "project:b", true, true, true),
+      snoozeUntilSettledThreadIds: [ThreadId.make("thread:a-awake")],
+    },
     {
       ...shell("thread:a-awaiting-command", "project:a", false),
       activityRunStatus: null,
@@ -4810,6 +4813,10 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService thread list", (it) => {
       assert.deepStrictEqual(
         listed.threads.map((thread) => thread.pinned),
         [false, true],
+      );
+      assert.deepStrictEqual(
+        listed.threads.map((thread) => thread.snoozeUntilSettledThreadIds),
+        [undefined, [ThreadId.make("thread:a-awake")]],
       );
       assert.deepStrictEqual(
         listed.threads.map((thread) => [thread.blockedOnThreadWait, thread.pendingBackgroundTasks]),

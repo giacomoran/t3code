@@ -21,6 +21,7 @@ import {
 import { RowPressable } from "../../components/ui/RowPressable";
 import { ThreadJumpHintBadge } from "../keyboard/ThreadJumpHintBadge";
 import { CustomSnoozeSheet } from "./CustomSnoozeSheet";
+import { requestSnoozeUntilSettled } from "./snooze-until-settled-request";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { threadArrangementOpenAtom } from "../../state/thread-order";
 import { staleThreadRowEnvironmentIdsAtom, threadEnvironment } from "../../state/threads";
@@ -48,6 +49,10 @@ import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime"
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { canMarkThreadUnread } from "@t3tools/client-runtime/state/thread-selection";
 import { canSnooze, type SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
+import {
+  snoozedUntilSettledLabel,
+  type SnoozeUntilSettledLists,
+} from "@t3tools/client-runtime/state/thread-snooze-until-settled";
 import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-status";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import type { MenuAction } from "@react-native-menu/menu";
@@ -322,7 +327,12 @@ export function threadRowStatusLabel(
 }
 
 export type ThreadRowStatusValue =
-  | { readonly kind: "woke"; readonly onDismiss: () => void }
+  | {
+      readonly kind: "woke";
+      readonly onDismiss: () => void;
+      /** Replaces "Woke", e.g. with what a wait on other threads ended on. */
+      readonly label?: string | null;
+    }
   | {
       readonly kind: "run";
       readonly label: StatusLabel;
@@ -364,7 +374,7 @@ export function ThreadRowStatus(props: {
             selected ? selectedThreadRowColors.foregroundClassName : "text-adaptive-sky-600-400",
           )}
         >
-          {gt({ context: "thread came back from snooze" })`Woke`}
+          {value.label ?? gt({ context: "thread came back from snooze" })`Woke`}
         </Text>
       </Pressable>
     );
@@ -1485,7 +1495,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly snoozed?: boolean;
   readonly pinned?: boolean;
   readonly wokeAt: string | null;
+  readonly wokeLabel: string | null;
   readonly snoozeWakeLabelText?: string;
+  readonly snoozeWaitingThreadCount?: number;
   readonly timeLabel: string;
   /** The list's minute when this row last rendered; the row resolves later minutes itself. */
   readonly snoozePresetMinute: string | undefined;
@@ -1521,7 +1533,11 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly onSetThreadNotificationsMuted: (thread: EnvironmentThreadShell, muted: boolean) => void;
   readonly notificationMutingSupported: boolean;
   readonly onSettleThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
-  readonly onSnoozeThread: (thread: EnvironmentThreadShell, snoozedUntil: string) => void;
+  readonly onSnoozeThread: (
+    thread: EnvironmentThreadShell,
+    snoozedUntil: string,
+    untilSettled?: SnoozeUntilSettledLists,
+  ) => void;
   readonly onUnsnoozeThread: (thread: EnvironmentThreadShell) => void;
   readonly onUnsettleThread: (thread: EnvironmentThreadShell) => void;
   readonly onArchiveThread: (thread: EnvironmentThreadShell) => void;
@@ -1530,6 +1546,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly onSetThreadAutoSettle: (thread: EnvironmentThreadShell, enabled: boolean) => void;
   readonly settlementSupported: boolean;
   readonly snoozeSupported: boolean;
+  readonly snoozeUntilSettledSupported: boolean;
   readonly snoozePresets: ReadonlyArray<SnoozePresetSetting> | undefined;
   readonly pinningSupported: boolean;
   readonly autoSettleOptOutSupported: boolean;
@@ -1688,9 +1705,15 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       title: thread.title,
       variant,
       woke: !pendingSync && showsWoke,
+      wokeLabel: props.wokeLabel,
       statusLabel: pendingSync ? undefined : (statusLabel?.label ?? undefined),
       timeLabel,
-      snoozeWakeLabel: snoozedRow && !pendingSync ? snoozeWakeLabelText : undefined,
+      snoozeWakeLabel:
+        !snoozedRow || pendingSync
+          ? undefined
+          : props.snoozeWaitingThreadCount !== undefined
+            ? snoozedUntilSettledLabel(props.snoozeWaitingThreadCount, m)
+            : snoozeWakeLabelText,
       providerNameLabel,
       hasQueuedMessages: props.hasQueuedMessages === true,
       regeneratingTitle: isRegeneratingTitle,
@@ -1782,6 +1805,14 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     (snoozedUntil: string) => onSnoozeThread(thread, snoozedUntil),
     [onSnoozeThread, thread],
   );
+  const handleSnoozeUntilSettled = useCallback(() => {
+    void requestSnoozeUntilSettled({
+      environmentId: thread.environmentId,
+      excludeThreadIds: [thread.id],
+    }).then((choice) => {
+      if (choice !== null) onSnoozeThread(thread, choice.snoozedUntil, choice.untilSettled);
+    });
+  }, [onSnoozeThread, thread]);
   const handleUnsnooze = useCallback(() => onUnsnoozeThread(thread), [onUnsnoozeThread, thread]);
   const handleUnsettle = useCallback(() => onUnsettleThread(thread), [onUnsettleThread, thread]);
   const handlePin = useCallback(() => onPinThread(thread), [onPinThread, thread]);
@@ -1850,8 +1881,11 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         subtitle: preset.whenLabel,
       })),
       { id: "snooze:custom", title: gt({ context: "custom snooze time" })`Custom…`, subtitle: "" },
+      ...(props.snoozeUntilSettledSupported
+        ? [{ id: "snooze:until-settled", title: gt`Until threads settle…`, subtitle: "" }]
+        : []),
     ],
-    [gt],
+    [gt, props.snoozeUntilSettledSupported],
   );
   const snoozePresetActions = useMemo(
     () => snoozeMenuItems(snoozePresets),
@@ -2245,6 +2279,10 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         setCustomSnoozeOpen(true);
         return;
       }
+      if (nativeEvent.event === "snooze:until-settled") {
+        handleSnoozeUntilSettled();
+        return;
+      }
       const snoozeSelection = resolveThreadListSnoozeMenuSelection({
         event: nativeEvent.event,
         displayedPresets,
@@ -2278,6 +2316,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       handlePin,
       handleSettle,
       handleSnooze,
+      handleSnoozeUntilSettled,
       handleSetAutoSettle,
       handleUnpin,
       handleUnsettle,
@@ -2464,7 +2503,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     <ThreadRowStatus
       environmentId={thread.environmentId}
       selected={selected}
-      value={{ kind: "woke", onDismiss: handleAcknowledgeWoke }}
+      value={{ kind: "woke", onDismiss: handleAcknowledgeWoke, label: props.wokeLabel }}
     />
   ) : statusEntry ? (
     <ThreadRowStatus
@@ -2861,6 +2900,29 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             ) : (
               statusNode
             )
+          ) : !pendingSync && snoozedRow && props.snoozeWaitingThreadCount !== undefined ? (
+            <View className="flex-row items-center gap-1">
+              <SymbolView
+                name="hourglass"
+                size={12}
+                tintColorClassName={
+                  selected
+                    ? selectedThreadRowColors.mutedIconTintClassName
+                    : rowAppearance.mutedIconTintClassName
+                }
+                type="monochrome"
+              />
+              <Text
+                className={cn(
+                  "font-mono text-sm tabular-nums",
+                  selected
+                    ? selectedThreadRowColors.mutedForegroundClassName
+                    : rowAppearance.mutedForegroundClassName,
+                )}
+              >
+                {props.snoozeWaitingThreadCount}
+              </Text>
+            </View>
           ) : !pendingSync && snoozedRow && snoozeWakeLabelText !== undefined ? (
             <View className="flex-row items-center gap-1">
               <SymbolView

@@ -32,12 +32,14 @@ import {
   OrchestrationSearchThreadsInput,
   OrchestrationThreadSearchMatch,
 } from "@t3tools/contracts/threadSearch";
+import { ScopedThreadRef, THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS } from "@t3tools/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
 import * as McpSchema from "effect/ai/McpSchema";
 import * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";
 
+import * as PeerForwarding from "../../../peer/PeerForwarding.ts";
 import * as ThreadSearch from "../../../orchestration-v2/ThreadSearch.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import * as ScheduledTaskService from "../../../scheduledTasks/ScheduledTaskService.ts";
@@ -46,7 +48,7 @@ import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
 const ThreadOrganizeTool = Tool.make("t3_thread_organize", {
   description:
-    "Pin, snooze, settle, archive, or mark a thread unread. Omit `threadId` for this thread, `snoozedUntil` to never wake. This thread settles or archives at turn end; a failed turn or queued message cancels it.",
+    "Pin, snooze, settle, archive, or mark a thread unread. Omit `threadId` for this thread. `snooze` without `snoozedUntil` never wakes, unless it waits on threads: `untilSettledThreadIds` here, `untilSettledLinkedThreads` in linked environments (see t3_environment_links). Then it wakes once all of them are settled, archived, or deleted, or at `snoozedUntil` (default and at most 30 days out). This thread settles or archives at turn end; a failed turn or queued message cancels it.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
     threadId: Schema.optional(ThreadId),
@@ -62,6 +64,14 @@ const ThreadOrganizeTool = Tool.make("t3_thread_organize", {
       "mark_unread",
     ]),
     snoozedUntil: Schema.optional(IsoDateTime),
+    untilSettledThreadIds: Schema.optional(
+      Schema.Array(ThreadId).check(Schema.isMaxLength(THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS)),
+    ),
+    untilSettledLinkedThreads: Schema.optional(
+      Schema.Array(ScopedThreadRef).check(
+        Schema.isMaxLength(THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS),
+      ),
+    ),
   }),
   success: Schema.Union([
     OrchestrationV2DispatchCommandResult,
@@ -74,6 +84,8 @@ const ThreadOrganizeTool = Tool.make("t3_thread_organize", {
     McpInvocationContext.McpInvocationContext,
     ThreadManagementService.ThreadManagementService,
     SecureRandom.SecureRandom,
+    // Reads the threads a snooze waits on in linked environments.
+    PeerForwarding.PeerForwarding,
   ],
 })
   .annotate(Tool.Title, "Organize a thread")

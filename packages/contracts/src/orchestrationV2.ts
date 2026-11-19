@@ -52,6 +52,7 @@ import {
 import { AuthMcpClientAccess } from "./auth.ts";
 import { AssetImageDimensions } from "./assets.ts";
 import { ChatAttachment } from "./chatAttachment.ts";
+import { ScopedThreadRef } from "./environment.ts";
 import { ThreadGuestShare } from "./guestShare.ts";
 import { StoredThreadTags, ThreadTag } from "./threadTags.ts";
 import { ThreadTitleRegenerationOutcome } from "./threadTitle.ts";
@@ -610,6 +611,11 @@ export const sameThreadGroup = (
   b: ThreadGroup | null | undefined,
 ) => a?.id === b?.id && a?.name === b?.name && iconKey(a?.icon) === iconKey(b?.icon);
 
+/** Most threads one "until threads settle" snooze may wait on, here and in linked environments. */
+export const THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS = 50;
+/** An "until threads settle" snooze also wakes after this long, in case they never settle. */
+export const THREAD_SNOOZE_UNTIL_SETTLED_CAP_MS = 30 * 24 * 60 * 60 * 1000;
+
 export const OrchestrationV2AppThread = Schema.Struct({
   ...OrchestrationV2CreationFields,
   id: ThreadId,
@@ -662,6 +668,10 @@ export const OrchestrationV2AppThread = Schema.Struct({
   unsettledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   snoozedUntil: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   snoozedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
+  /** Threads this snooze waits on; absent or null for a plain time snooze. */
+  snoozeUntilSettledThreadIds: Schema.optional(Schema.NullOr(Schema.Array(ThreadId))),
+  /** Threads in linked environments this snooze also waits on; absent or null for none. */
+  snoozeUntilSettledLinkedThreads: Schema.optional(Schema.NullOr(Schema.Array(ScopedThreadRef))),
   lastSnoozeWakeAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   limitRecovery: Schema.optional(Schema.NullOr(OrchestrationV2LimitRecovery)),
   guestShare: Schema.optional(Schema.NullOr(ThreadGuestShare)),
@@ -2886,6 +2896,8 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   unsettledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   snoozedUntil: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   snoozedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
+  snoozeUntilSettledThreadIds: Schema.optional(Schema.NullOr(Schema.Array(ThreadId))),
+  snoozeUntilSettledLinkedThreads: Schema.optional(Schema.NullOr(Schema.Array(ScopedThreadRef))),
   limitRecovery: Schema.optional(Schema.NullOr(OrchestrationV2LimitRecovery)),
   pinnedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   autoSettleDisabledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
@@ -2978,6 +2990,10 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   unsettledAt: OrchestrationV2ThreadShell.fields.unsettledAt,
   snoozedUntil: OrchestrationV2ThreadShell.fields.snoozedUntil,
   snoozedAt: OrchestrationV2ThreadShell.fields.snoozedAt,
+  snoozeUntilSettledThreadIds: OrchestrationV2ThreadShell.fields.snoozeUntilSettledThreadIds,
+  snoozeUntilSettledLinkedThreads:
+    OrchestrationV2ThreadShell.fields.snoozeUntilSettledLinkedThreads,
+  notificationsMuted: OrchestrationV2ThreadShell.fields.notificationsMuted,
   limitRecovery: OrchestrationV2ThreadShell.fields.limitRecovery,
   pinnedAt: OrchestrationV2ThreadShell.fields.pinnedAt,
   autoSettleDisabledAt: OrchestrationV2ThreadShell.fields.autoSettleDisabledAt,
@@ -3771,12 +3787,29 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     snoozedUntil: IsoDateTime,
+    // Wake early once every listed thread is settled, archived, or deleted; snoozedUntil caps the wait.
+    untilSettledThreadIds: Schema.optional(
+      Schema.Array(ThreadId).check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS),
+      ),
+    ),
+    // Threads in environments this one links to; the cap counts both lists together.
+    untilSettledLinkedThreads: Schema.optional(
+      Schema.Array(ScopedThreadRef).check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS),
+      ),
+    ),
   }),
   Schema.Struct({
     type: Schema.Literal("thread.unsnooze"),
     commandId: CommandId,
     threadId: ThreadId,
-    reason: Schema.Literal("user"),
+    // Only the server sends "threads_settled", when every thread a snooze waits on has settled.
+    reason: Schema.Literals(["user", "threads_settled"]),
+    // With "threads_settled": the snoozedAt of the snooze the server checked, so a newer one stays.
+    snoozedAt: Schema.optional(IsoDateTime),
   }),
   Schema.Struct({
     type: Schema.Literal("thread.auto-settle.set"),

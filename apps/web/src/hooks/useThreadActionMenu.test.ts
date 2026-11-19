@@ -45,6 +45,9 @@ vi.mock("../components/ThreadGroupDialog", () => ({
   ungrouped: vi.fn(),
   useSetThreadGroups: () => vi.fn(),
 }));
+vi.mock("../components/SnoozeUntilSettledDialog", () => ({
+  requestSnoozeUntilSettled: vi.fn(),
+}));
 vi.mock("react", () => ({
   useCallback: (callback: unknown) => callback,
   useMemo: (factory: () => unknown) => factory(),
@@ -62,6 +65,7 @@ vi.mock("../state/entities", () => ({
   readEnvironmentServerConfigLoaded: () => true,
   readEnvironmentSupportsAutoSettleOptOut: () => true,
   readEnvironmentSupportsNotificationMuting: () => true,
+  readEnvironmentSupportsSnoozeUntilSettled: () => true,
   readThreadShell: () => ({
     id: "thread",
     environmentId: "secondary",
