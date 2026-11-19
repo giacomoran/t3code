@@ -135,6 +135,7 @@ export interface ThreadActionMenuState {
     readonly pinning: boolean;
     readonly titleRegeneration: boolean;
     readonly notificationMuting: boolean;
+    readonly snoozeUntilSettled: boolean;
   };
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
   /** Guest links need their own grant, so the caller checks it instead of `canOperate`. */
@@ -199,7 +200,8 @@ export function isThreadTriageAction(action: string): boolean {
     action === "unsettle" ||
     action === "snooze" ||
     action === "unsnooze" ||
-    action.startsWith("snooze:")
+    // A wait on threads is never queued offline (see threadCommands.ts).
+    (action.startsWith("snooze:") && action !== "snooze:until-settled")
   );
 }
 
@@ -273,6 +275,7 @@ function withShortcutDetails(
 
 function snoozeChildren(
   presets: ReadonlyArray<SnoozePreset>,
+  untilSettled: boolean,
   resolve: MessageResolver,
 ): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
   return [
@@ -286,6 +289,7 @@ function snoozeChildren(
       label: resolve(msg("Custom…")),
       separatorBefore: presets.length > 0,
     },
+    ...(untilSettled ? [{ id: "snooze:until-settled" as const, label: "Until threads settle…" }] : []),
   ];
 }
 
@@ -398,7 +402,11 @@ export function buildSidebarThreadMenuItems(
                 id: "snooze" as const,
                 label: resolve(msg({ context: "verb, snooze the thread" })`Snooze`),
                 disabled: !state.canSnoozeNow,
-                children: snoozeChildren(state.snoozePresets, resolve),
+                children: snoozeChildren(
+                  state.snoozePresets,
+                  state.supports.snoozeUntilSettled,
+                  resolve,
+                ),
               },
         ]
       : []),
@@ -598,7 +606,11 @@ export function buildThreadActionMenuItems(
                 label: resolve(msg({ context: "verb, snooze the thread" })`Snooze`),
                 icon: "clock",
                 disabled: !state.canSnoozeNow,
-                children: snoozeChildren(state.snoozePresets, resolve),
+                children: snoozeChildren(
+                  state.snoozePresets,
+                  state.supports.snoozeUntilSettled,
+                  resolve,
+                ),
               },
         ]
       : []),
