@@ -55,6 +55,20 @@ const SHORT_SUMMARY = {
       },
     )}`,
 };
+const SNOOZED_UNTIL_SETTLED = ({ count, waiting }: { count: number; waiting: number }) =>
+  msg`${plural(
+    { count },
+    {
+      "=1": "Snoozed",
+      other: part`Snoozed ${{ count }}`,
+    },
+  )} until ${plural(
+    { waiting },
+    {
+      one: part`${{ waiting }} thread settles`,
+      other: part`${{ waiting }} threads settle`,
+    },
+  )},`;
 
 /** Fills the free space in the sidebar footer's utility row, so it never moves or covers the list. */
 export function SidebarThreadUndoNotice() {
@@ -62,11 +76,11 @@ export function SidebarThreadUndoNotice() {
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const m = useMessages();
   // Short enough to fit beside the utility icons; screen readers hear the full summary.
-  const actionSummary = notice ? m(SHORT_SUMMARY[notice.action]({ count: notice.count })) : null;
-  const summary =
-    actionSummary !== null && notice?.detail !== undefined
-      ? `${actionSummary} ${notice.detail}`
-      : actionSummary;
+  const summary = !notice
+    ? null
+    : notice.untilSettledCount === undefined
+      ? m(SHORT_SUMMARY[notice.action]({ count: notice.count }))
+      : m(SNOOZED_UNTIL_SETTLED({ count: notice.count, waiting: notice.untilSettledCount }));
 
   // Keeps the last text on screen while it fades out, then unmounts on transitionend.
   const [shownSummary, setShownSummary] = useState(summary);
