@@ -297,7 +297,9 @@ function snoozeChildren(
       label: resolve(msg("Custom…")),
       separatorBefore: presets.length > 0,
     },
-    ...(untilSettled ? [{ id: "snooze:until-settled" as const, label: "Until threads settle…" }] : []),
+    ...(untilSettled
+      ? [{ id: "snooze:until-settled" as const, label: resolve(msg("Until threads settle…")) }]
+      : []),
   ];
 }
 
