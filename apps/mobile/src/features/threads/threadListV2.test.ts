@@ -42,6 +42,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import { makeRawThreadShell, makeThreadShellFixture } from "../../test-fixtures";
 import { threadJumpTarget } from "../keyboard/threadKeyboardShortcuts";
+import { m } from "../../i18n/messages";
 import {
   buildThreadListV2Items,
   buildThreadListV2ListItems,

@@ -33,7 +33,7 @@ import { type EnvironmentId, type EnvironmentMachineKind, type ThreadId } from "
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { canSnooze, type SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
-import { snoozeUntilSettledPhrase } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
+import { snoozedUntilSettledLabel } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
 import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-status";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import type { MenuAction } from "@react-native-menu/menu";
@@ -1278,7 +1278,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
         !snoozedRow || pendingSync
           ? undefined
           : props.snoozeWaitingThreadCount !== undefined
-            ? `Snoozed ${snoozeUntilSettledPhrase(props.snoozeWaitingThreadCount)}`
+            ? snoozedUntilSettledLabel(props.snoozeWaitingThreadCount, m)
             : snoozeWakeLabelText,
       providerNameLabel,
       hasQueuedMessages: props.hasQueuedMessages === true,

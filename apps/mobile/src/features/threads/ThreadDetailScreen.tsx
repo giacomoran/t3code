@@ -27,7 +27,10 @@ import {
 import { MissingWorkspaceCard } from "./ThreadWorkspaceSheet";
 import type { useMissingWorkspace } from "./useThreadWorkspace";
 import { useSnoozeUntilSettledStates } from "../../state/snooze-until-settled";
-import { presentThreadSnoozeUntilSettled } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
+import {
+  presentThreadSnoozeUntilSettled,
+  snoozedUntilSettledLabel,
+} from "@t3tools/client-runtime/state/thread-snooze-until-settled";
 import { UsageLimitRecoveryCard } from "./UsageLimitRecoveryCard";
 import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
 import { ThreadHandoffCard } from "./ThreadHandoffCard";
@@ -751,6 +754,7 @@ function ThreadDetailBody(
   const snoozeUntilSettled = presentThreadSnoozeUntilSettled(props.selectedThread, {
     now: lifecycleNow,
     threadById: (threadId) => snoozeUntilSettledStates.get(threadId),
+    resolve: messages,
   });
   const runStatusAction = async (action: "stop" | "wake" | "unsettle" | "dismiss") => {
     const permitted =
@@ -886,8 +890,8 @@ function ThreadDetailBody(
       key: "lifecycle",
       icon: settled && !lifecycleSnoozed ? "checkmark.circle" : "alarm",
       label: lifecycleSnoozed
-        ? snoozeUntilSettled.waitingPhrase !== null
-          ? `Snoozed ${snoozeUntilSettled.waitingPhrase}`
+        ? snoozeUntilSettled.waitingCount !== null
+          ? snoozedUntilSettledLabel(snoozeUntilSettled.waitingCount, messages)
           : wake === null
             ? gt({ context: "thread state" })`Snoozed`
             : gt`Snoozed, ${{ time: wake }} left`
