@@ -116,6 +116,7 @@ function threadDetailToShell(projection: ThreadStructure | null) {
     snoozedUntil: thread.snoozedUntil ?? null,
     snoozedAt: thread.snoozedAt ?? null,
     snoozeUntilSettledThreadIds: thread.snoozeUntilSettledThreadIds ?? null,
+    snoozeUntilSettledLinkedThreads: thread.snoozeUntilSettledLinkedThreads ?? null,
     deletedAt: thread.deletedAt,
   } satisfies Parameters<typeof presentThreadShell>[1];
 }

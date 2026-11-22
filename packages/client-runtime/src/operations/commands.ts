@@ -1,3 +1,4 @@
+import { type ScopedThreadRef } from "@t3tools/contracts";
 import { msg } from "gt-i18n";
 import { translatableMessage } from "../errors/translatable.ts";
 import { remapComposerContextAttachments } from "@t3tools/shared/composerContextReferences";
@@ -137,6 +138,8 @@ export interface SnoozeThreadInput extends ThreadCommandInput {
   readonly snoozedUntil: string;
   /** Wake early once all of these threads settle; `snoozedUntil` caps the wait. */
   readonly untilSettledThreadIds?: ReadonlyArray<ThreadId>;
+  /** Threads in environments this one links to, which must settle too. */
+  readonly untilSettledLinkedThreads?: ReadonlyArray<ScopedThreadRef>;
 }
 
 export interface UnsnoozeThreadInput extends ThreadCommandInput {
@@ -771,6 +774,9 @@ export const snoozeThread = Effect.fn("EnvironmentCommands.snoozeThread")(functi
     ...(input.untilSettledThreadIds === undefined
       ? {}
       : { untilSettledThreadIds: input.untilSettledThreadIds }),
+    ...(input.untilSettledLinkedThreads === undefined
+      ? {}
+      : { untilSettledLinkedThreads: input.untilSettledLinkedThreads }),
   });
 });
 

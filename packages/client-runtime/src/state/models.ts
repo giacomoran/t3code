@@ -1,3 +1,4 @@
+import { ScopedThreadRef } from "@t3tools/contracts";
 import {
   backgroundWorkHoldsCompletion,
   backgroundWorkNeedsUserAction,
@@ -259,6 +260,8 @@ export interface EnvironmentThreadShell {
   readonly snoozedAt: string | null;
   /** Threads the snooze waits on to settle; absent or null for a time snooze. */
   readonly snoozeUntilSettledThreadIds?: ReadonlyArray<ThreadId> | null;
+  /** Threads in linked environments the snooze also waits on. */
+  readonly snoozeUntilSettledLinkedThreads?: ReadonlyArray<ScopedThreadRef> | null;
   readonly limitRecovery?:
     | import("@t3tools/contracts/orchestrationV2").OrchestrationV2LimitRecovery
     | null;
@@ -453,6 +456,7 @@ export function presentThreadShell(
     snoozedUntil: nullableIso(thread.snoozedUntil ?? null),
     snoozedAt: nullableIso(thread.snoozedAt ?? null),
     snoozeUntilSettledThreadIds: thread.snoozeUntilSettledThreadIds ?? null,
+    snoozeUntilSettledLinkedThreads: thread.snoozeUntilSettledLinkedThreads ?? null,
     limitRecovery: thread.limitRecovery ?? null,
     pinnedAt: nullableIso(thread.pinnedAt ?? null),
     autoSettleDisabledAt: nullableIso(thread.autoSettleDisabledAt ?? null),

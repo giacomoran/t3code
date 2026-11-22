@@ -49,6 +49,7 @@ import {
   type OrchestrationV2ThreadHandoff,
   isProviderNativeSubagentThread,
 } from "./orchestrationV2.ts";
+import { ScopedThreadRef } from "./environment.ts";
 import {
   ProviderOptionSelection,
   ProviderOptionSelections,
@@ -504,6 +505,8 @@ export const OrchestratorMcpThreadListItem = Schema.Struct({
   snoozedUntil: Schema.NullOr(IsoDateTime),
   /** Threads the snooze waits on to settle; absent for a time snooze and from older environments. */
   snoozeUntilSettledThreadIds: Schema.optional(Schema.Array(ThreadId)),
+  /** Threads in linked environments the snooze waits on; absent when there are none. */
+  snoozeUntilSettledLinkedThreads: Schema.optional(Schema.Array(ScopedThreadRef)),
   /** Absent from linked environments that predate it. */
   pinned: Schema.optional(Schema.Boolean),
   group: Schema.optional(ThreadGroup),
@@ -620,6 +623,8 @@ export const OrchestratorMcpThreadDetail = Schema.Struct({
   snoozedUntil: Schema.NullOr(IsoDateTime),
   /** Threads the snooze waits on to settle; absent for a time snooze and from older environments. */
   snoozeUntilSettledThreadIds: Schema.optional(Schema.Array(ThreadId)),
+  /** Threads in linked environments the snooze waits on; absent when there are none. */
+  snoozeUntilSettledLinkedThreads: Schema.optional(Schema.Array(ScopedThreadRef)),
   /** Absent from linked environments that predate it. */
   pinned: Schema.optional(Schema.Boolean),
   group: Schema.optional(ThreadGroup),

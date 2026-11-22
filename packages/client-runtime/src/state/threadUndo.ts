@@ -2,6 +2,7 @@ import * as Cause from "effect/Cause";
 import type * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { ThreadId } from "@t3tools/contracts";
 
+import type { ScopedThreadRef, ThreadId } from "@t3tools/contracts";
 import { effectiveSnoozed, type ThreadSnoozeShell } from "./threadSettled.ts";
 
 // Shared across hook instances so sidebar, header and menu actions invalidate each other.
@@ -58,6 +59,7 @@ export type ThreadUndoStep =
       readonly action: "snooze";
       readonly snoozedUntil: string;
       readonly untilSettledThreadIds?: ReadonlyArray<ThreadId>;
+      readonly untilSettledLinkedThreads?: ReadonlyArray<ScopedThreadRef>;
     };
 
 export type ThreadUndoPlan = readonly [ThreadUndoStep, ...ThreadUndoStep[]];
@@ -68,6 +70,7 @@ export type ThreadUndoSource = {
   readonly activeOrderKey?: string | null;
   readonly unsettledAt?: string | null;
   readonly snoozeUntilSettledThreadIds?: ReadonlyArray<ThreadId> | null;
+  readonly snoozeUntilSettledLinkedThreads?: ReadonlyArray<ScopedThreadRef> | null;
 } & Partial<ThreadSnoozeShell>;
 
 export function planThreadUndo(
@@ -90,6 +93,7 @@ export function planThreadUndo(
       ? thread.snoozedUntil
       : null;
   const untilSettledThreadIds = thread?.snoozeUntilSettledThreadIds ?? [];
+  const untilSettledLinkedThreads = thread?.snoozeUntilSettledLinkedThreads ?? [];
   const snooze =
     snoozedUntil != null
       ? [
@@ -97,6 +101,7 @@ export function planThreadUndo(
             action: "snooze" as const,
             snoozedUntil,
             ...(untilSettledThreadIds.length > 0 ? { untilSettledThreadIds } : {}),
+            ...(untilSettledLinkedThreads.length > 0 ? { untilSettledLinkedThreads } : {}),
           },
         ]
       : [];
@@ -190,8 +195,13 @@ export async function executeThreadUndo<Result>(
   let result = await execute(plan[0]);
   for (const step of plan.slice(1)) {
     if (!succeeded(result)) return result;
-    // The server rejects a restored wait whose threads all finished meanwhile; that wait has ended.
-    if (step.action === "snooze" && step.untilSettledThreadIds?.every(isThreadDone) === true) {
+    // The server rejects a restored wait whose threads here all finished meanwhile; that wait has
+    // ended. One on linked threads is restored: the server cannot check those, and its worker wakes it.
+    if (
+      step.action === "snooze" &&
+      step.untilSettledLinkedThreads === undefined &&
+      step.untilSettledThreadIds?.every(isThreadDone) === true
+    ) {
       continue;
     }
     result = await execute(step);
