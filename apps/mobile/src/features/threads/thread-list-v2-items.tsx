@@ -35,7 +35,10 @@ import { type EnvironmentId, type EnvironmentMachineKind, type ThreadId } from "
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { canSnooze, type SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
-import { snoozedUntilSettledLabel } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
+import {
+  snoozedUntilSettledLabel,
+  type SnoozeUntilSettledLists,
+} from "@t3tools/client-runtime/state/thread-snooze-until-settled";
 import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-status";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import type { MenuAction } from "@react-native-menu/menu";
@@ -1123,7 +1126,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   readonly onSnoozeThread: (
     thread: EnvironmentThreadShell,
     snoozedUntil: string,
-    untilSettledThreadIds?: ReadonlyArray<ThreadId>,
+    untilSettled?: SnoozeUntilSettledLists,
   ) => void;
   readonly onUnsnoozeThread: (thread: EnvironmentThreadShell) => void;
   readonly onUnsettleThread: (thread: EnvironmentThreadShell) => void;
@@ -1385,7 +1388,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       environmentId: thread.environmentId,
       excludeThreadIds: [thread.id],
     }).then((choice) => {
-      if (choice !== null) onSnoozeThread(thread, choice.snoozedUntil, choice.threadIds);
+      if (choice !== null) onSnoozeThread(thread, choice.snoozedUntil, choice.untilSettled);
     });
   }, [onSnoozeThread, thread]);
   const handleUnsnooze = useCallback(() => onUnsnoozeThread(thread), [onUnsnoozeThread, thread]);
