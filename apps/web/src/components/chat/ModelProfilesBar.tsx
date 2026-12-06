@@ -100,7 +100,7 @@ export const ModelProfilesBar = memo(function ModelProfilesBar({
               </>
             ) : (
               <span className={cn("max-w-40 truncate", activeProfile && "text-foreground")}>
-                {activeProfile?.name ?? gt("Profiles")}
+                {activeProfile?.name ?? gt`Profiles`}
               </span>
             )}
           </ComposerControl>
@@ -141,7 +141,7 @@ export const ModelProfilesBar = memo(function ModelProfilesBar({
                       size="icon"
                       variant="ghost"
                       className="size-6 shrink-0"
-                      aria-label={gt("Delete {name}", { name: profile.name })}
+                      aria-label={gt`Delete ${{ name: profile.name }}`}
                       onClick={() => onDelete(profile.id)}
                     >
                       <Trash2Icon aria-hidden="true" className="size-3.5" />
@@ -188,9 +188,7 @@ export const ModelProfilesBar = memo(function ModelProfilesBar({
             </div>
             {isFull ? (
               <p className="px-1.5 text-2xs text-muted-foreground">
-                {gt("{max} profiles is the limit. Delete one to add another.", {
-                  max: MAX_MODEL_PROFILES,
-                })}
+                {gt`${{ max: MAX_MODEL_PROFILES }} profiles is the limit. Delete one to add another.`}
               </p>
             ) : null}
           </div>
