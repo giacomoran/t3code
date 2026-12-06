@@ -331,19 +331,6 @@
   "79be67c8885af022": "Połącz ponownie",
   "d3525873a1d4f72a": "Nowa karta",
   "25ac3bfd75b701a9": ["Nowe urządzenie zalogowało się do ", ["environment"]],
-  "eafabd7f251f7a5b": [
-    "Nowe urządzenie zalogowało się do ",
-    [
-      "count",
-      "plural",
-      {
-        "few": [["count"], " środowisk"],
-        "many": [["count"], " środowisk"],
-        "one": [["count"], " środowiska"],
-        "other": [["count"], " środowiska"]
-      }
-    ]
-  ],
   "dc169b011b0738a6": [
     ["device"],
     " połączyło się przez ",
@@ -364,27 +351,6 @@
     " przez ",
     ["product"],
     ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na tym komputerze."
-  ],
-  "264a434905bff2fe": [
-    ["device"],
-    " połączyło się przez ",
-    ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "few": ["Połączono ", ["count"], " urządzenia"],
-        "many": ["Połączono ", ["count"], " urządzeń"],
-        "one": ["Połączono ", ["count"], " urządzenie"],
-        "other": ["Połączono ", ["count"], " urządzeń"]
-      }
-    ],
-    " przez ",
-    ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
   ],
   "1b724aa461039271": "Odmów",
   "24cb27df6ff1c9fc": "Zatwierdź",
@@ -8909,6 +8875,30 @@
       }
     ]
   ],
+  "eeeab5ece6a726e1": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "b98e87c21895d3ef": [
+    "Snooze until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "5ebdc1e387c8ccc2": "Threads settled",
+  "1ea83462df52ce8d": ["A snooze can wait on up to ", ["max"], " threads."],
   "435de8cfdaf4f8f6": [
     [
       "total",
@@ -12031,6 +12021,40 @@
   "607d719bf7cd6933": ["Włącz ", ["environment"]],
   "a35685d9ad9de747": "Wczytywanie połączonych środowisk chmurowych.",
   "91ca3ba7b2f9d6b6": "Brak dodatkowych połączonych środowisk chmurowych.",
+  "eafabd7f251f7a5b": [
+    "Nowe urządzenie zalogowało się do ",
+    [
+      "count",
+      "plural",
+      {
+        "few": [["count"], " środowisk"],
+        "many": [["count"], " środowisk"],
+        "one": [["count"], " środowiska"],
+        "other": [["count"], " środowiska"]
+      }
+    ]
+  ],
+  "264a434905bff2fe": [
+    ["device"],
+    " połączyło się przez ",
+    ["product"],
+    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
+  ],
+  "6d9f3fb9c7f97392": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Połączono ", ["count"], " urządzenia"],
+        "many": ["Połączono ", ["count"], " urządzeń"],
+        "one": ["Połączono ", ["count"], " urządzenie"],
+        "other": ["Połączono ", ["count"], " urządzeń"]
+      }
+    ],
+    " przez ",
+    ["product"],
+    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
+  ],
   "30da3cd3e5597bc9": "Co spróbować",
   "561f8e3097bf9636": ["Zwiń szczegóły ", ["environment"]],
   "e3bd74271920fc48": ["Rozwiń szczegóły ", ["environment"]],
@@ -12268,6 +12292,11 @@
   "002002033d8524aa": ["“", ["title"], "” zostanie usunięty."],
   "1abf6226cbbaa6cb": "Odrzuć",
   "12a912f709be37d3": "Nie udało się usunąć oczekującego zadania.",
+  "e446130705cc8598": "Could not change thread notifications",
+  "9f617365d289944d": "Update this environment's server to mute thread notifications.",
+  "4ec5b3394ef2574e": "Update this environment's server to snooze until threads settle.",
+  "ec7b0cdfbad3781b": "Ostatnie wyszukiwania",
+  "864ca44018ff0359": "Wyczyść historię wyszukiwania",
   "6a66deb361123960": "Wysyłanie komentarza",
   "75a44bdd14d5f8f2": "Komentarz",
   "77a81425efc4d055": "Odbiorcy komentarza",
@@ -13613,6 +13642,20 @@
   ],
   "3c7d6219554ab7dc": "Za dużo załączników.",
   "7a107d22578ec4fd": ["odwołanie do ", ["label"], " w ", ["source"]],
+  "44b37b5c333f72d9": "Snooze until threads settle",
+  "d10eb6b2ec804b97": "Wakes when every picked thread settles",
+  "3d4100a88648be13": [["count"], " selected"],
+  "e0a155731ae2ce7f": "Cancel snooze until threads settle",
+  "0aba4df9c994146d": "Search titles, projects, and messages",
+  "77b412babfa42110": "All machines",
+  "085fe97dcaedce43": "Filter threads by machine",
+  "91c3d8fd90228ab3": ["Show ", ["status"], " threads"],
+  "23010467b6ed0fb1": ["Remove ", ["title"]],
+  "0260198015dd4abb": "Nothing to wait on",
+  "86d3b3d2b95e8091": "Every other thread is already settled or archived.",
+  "984280652399655f": "Every other thread here is already settled or archived.",
+  "bafa99f9e99089bd": "Try another search or filter.",
+  "08f88db5893fa577": "Pick threads to wait on",
   "6de8e51516a62beb": ["Zatrzymywanie workflow ", ["label"]],
   "008cfd4cecc13fd4": ["Zatrzymaj workflow ", ["label"]],
   "c601a451642efad7": ["Zatrzymywanie agenta ", ["label"]],
@@ -13935,10 +13978,17 @@
   "432b9348e3be0d06": "Serwer nie mógł przygotować triage.",
   "d709f5b9ca38b7d9": "Wysyłanie…",
   "55122b5dbc32e6d1": "Wykrywanie dostawców nie powiodło się.",
+  "682e28f7474e6999": "All",
+  "a64bf8a49e0b84ca": "Działające",
+  "969c6dfdfacd5f51": "Needs attention",
+  "6a77d9517e0a9989": "Idle",
+  "5e5411c273feed29": [["elapsed"], " ago"],
   "346e42415ac6d374": "Wcześniejsze wyjście niewyświetlone",
   "fcbb0fb807f28ffe": "Pokaż konto dostawcy",
   "ee1504893044fff8": "Maksymalizuj wątek",
   "97ef817cf428fd96": "Zamknij wątek",
+  "a7c7e020c4e22e3b": "Konfigurowanie",
+  "9842880493c5d4b3": "Oczekujące",
   "d6b473a058bd2034": [
     [
       "count",
@@ -14001,6 +14051,8 @@
     ]
   ],
   "44cce1ae2a0c6181": "Uporządkuj wątki…",
+  "83f4910b9deaae96": "Unmute notifications",
+  "b9d2f18d8979851f": "Mute notifications",
   "76381aba1fa60acd": "Spróbuj skopiować ten wątek ponownie.",
   "3f2c947ba5cd21d9": "Otwiera wątek. Przesuń w lewo, aby zarchiwizować.",
   "efa198520bc8e843": "Otwiera wątek. Przesuń w lewo, aby zarchiwizować lub uśpić.",
@@ -14011,6 +14063,7 @@
   "612d4933262f05d8": "Otwiera wątek. Przesuń w lewo, aby dokończyć.",
   "b24786c2d168ef2b": "Otwiera wątek. Przesuń w lewo, aby dokończyć lub uśpić.",
   "898d04352debc06e": "Otwiera wątek",
+  "837e0e4d41c94621": "Notifications muted",
   "a94f4f487f873c7c": "Szkic",
   "79e1c2414afe8ab5": "Wyśle po ponownym połączeniu",
   "b0ee53f27b5d15c8": ["Nowy wątek na ", ["branch"]],
@@ -14063,6 +14116,7 @@
   "b93a0fc300745519": "Nie udało się zsynchronizować wiadomości",
   "31bba4f1e8eedc76": "Synchronizowanie wiadomości…",
   "df4264a13829e7f0": "Ładowanie wiadomości…",
+  "f399a84eaa63dc6a": "Until threads settle…",
   "ed12ae36a17a12b7": [
     [
       "count",
@@ -14990,5 +15044,6 @@
   "ee904ce2d9eb12e8": "Nie udało się wczytać tego obrazu.",
   "3b4425712658dc07": "Zezwól aplikacji T3 Code na dodawanie zdjęć w Ustawieniach.",
   "9cbfb8fc9be6b579": ["Obserwowanie pull requestów ", ["references"]],
-  "8aa9ad39cfb09049": "Relay ogranicza aktualizacje aktywności agenta z tego środowiska."
+  "8aa9ad39cfb09049": "Relay ogranicza aktualizacje aktywności agenta z tego środowiska.",
+  "8d545d54c0a9e950": "Ukrywa polecenia, edycje i wyszukiwania uruchamiane przez agentów. Ukryj udane zachowuje niepowodzenia. Zen pokazuje tylko końcowe odpowiedzi. Zatwierdzenia, pytania i błędy są zawsze widoczne."
 }

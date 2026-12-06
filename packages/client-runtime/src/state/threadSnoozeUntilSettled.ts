@@ -6,8 +6,7 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 import { foldSearchQuery, scoreThreadSearch } from "@t3tools/shared/paletteSearch";
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, part, plural, type M } from "gt-i18n";
 
 import type { EnvironmentThreadShell } from "./models.ts";
 import { threadSearchSubject, type ThreadSearchShell } from "./threadSearch.ts";
@@ -18,30 +17,31 @@ import {
   type ThreadSnoozeShell,
 } from "./threadSettled.ts";
 import { toSortableTimestamp } from "./threadSort.ts";
+import type { ThreadListStatus } from "./threadStatus.ts";
 
 /** "Snoozed until 2 threads settle": a snooze waiting on `count` threads. */
-export function snoozedUntilSettledLabel(
-  count: number,
-  resolve: MFunctionType = mFallback,
-): string {
+export function snoozedUntilSettledLabel(count: number, resolve: M = mFallback): string {
   return resolve(
-    msg(
-      "Snoozed until {count, plural, one {{count} thread settles} other {{count} threads settle}}",
+    msg`Snoozed until ${plural(
       { count },
-    ),
+      {
+        one: part`${{ count }} thread settles`,
+        other: part`${{ count }} threads settle`,
+      },
+    )}`,
   );
 }
 
 /** "Snooze until 2 threads settle": the picker's confirm button. */
-export function snoozeUntilSettledActionLabel(
-  count: number,
-  resolve: MFunctionType = mFallback,
-): string {
+export function snoozeUntilSettledActionLabel(count: number, resolve: M = mFallback): string {
   return resolve(
-    msg(
-      "Snooze until {count, plural, one {{count} thread settles} other {{count} threads settle}}",
+    msg`Snooze until ${plural(
       { count },
-    ),
+      {
+        one: part`${{ count }} thread settles`,
+        other: part`${{ count }} threads settle`,
+      },
+    )}`,
   );
 }
 
@@ -159,7 +159,7 @@ export function presentThreadSnoozeUntilSettled(
   options: {
     readonly now: string;
     readonly dependencyOf: (ref: ScopedThreadRef) => SnoozeDependency;
-    readonly resolve?: MFunctionType;
+    readonly resolve?: M;
   },
 ): ThreadSnoozeUntilSettledPresentation {
   const dependencies = snoozeUntilSettledDependencies(shell);
@@ -189,7 +189,7 @@ export function presentThreadSnoozeUntilSettled(
     waitingCount: null,
     wokeLabel: wokeOnThreadsSettled
       ? (options.resolve ?? mFallback)(
-          msg("Threads settled", { $context: "why a snoozed thread woke" }),
+          msg({ context: "why a snoozed thread woke" })`Threads settled`,
         )
       : null,
   };
@@ -220,11 +220,9 @@ export function toggleSnoozeUntilSettledSelection(
 }
 
 /** Shown once the picks reach the limit. */
-export function snoozeUntilSettledLimitHint(resolve: MFunctionType = mFallback): string {
+export function snoozeUntilSettledLimitHint(resolve: M = mFallback): string {
   return resolve(
-    msg("A snooze can wait on up to {max} threads.", {
-      max: THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS,
-    }),
+    msg`A snooze can wait on up to ${{ max: THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS }} threads.`,
   );
 }
 
@@ -232,19 +230,7 @@ export function snoozeUntilSettledLimitHint(resolve: MFunctionType = mFallback):
 export type SnoozeCandidateStatus = "working" | "attention" | "idle";
 export type SnoozeCandidateStatusFilter = "all" | SnoozeCandidateStatus;
 
-/** Web's `SidebarThreadStatus` and mobile's `ThreadListV2Status` share these values. */
-export type ThreadRowStatus =
-  | "approval"
-  | "input"
-  | "request"
-  | "preparing"
-  | "working"
-  | "waiting"
-  | "failed"
-  | "limited"
-  | "ready";
-
-export function snoozeCandidateStatus(rowStatus: ThreadRowStatus): SnoozeCandidateStatus {
+export function snoozeCandidateStatus(rowStatus: ThreadListStatus): SnoozeCandidateStatus {
   switch (rowStatus) {
     case "preparing":
     case "working":
@@ -256,6 +242,9 @@ export function snoozeCandidateStatus(rowStatus: ThreadRowStatus): SnoozeCandida
     case "failed":
     case "limited":
       return "attention";
+    case "connecting":
+    case "reconnecting":
+    case "offline":
     case "ready":
       return "idle";
   }

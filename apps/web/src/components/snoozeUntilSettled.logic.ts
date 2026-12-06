@@ -13,7 +13,7 @@ import {
   type ScopedProjectRef,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, part, plural } from "gt-react";
 
 import { m, type MessageResolver } from "../i18n/messages";
 
@@ -202,9 +202,12 @@ export function snoozeUntilSettledStatusLabel(
   return titles.length === 0
     ? snoozedUntilSettledLabel(state.waitingCount, resolve)
     : resolve(
-        msg(
-          "Snoozed until {count, plural, one {{count} thread settles} other {{count} threads settle}}: {titles}",
-          { count: state.waitingCount, titles: titles.join(", ") },
-        ),
+        msg`Snoozed until ${plural(
+          { count: state.waitingCount },
+          {
+            one: part`${{ count: state.waitingCount }} thread settles`,
+            other: part`${{ count: state.waitingCount }} threads settle`,
+          },
+        )}: ${{ titles: titles.join(", ") }}`,
       );
 }

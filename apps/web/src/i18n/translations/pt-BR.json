@@ -3785,6 +3785,30 @@
       }
     ]
   ],
+  "eeeab5ece6a726e1": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "b98e87c21895d3ef": [
+    "Snooze until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "5ebdc1e387c8ccc2": "Threads settled",
+  "1ea83462df52ce8d": ["A snooze can wait on up to ", ["max"], " threads."],
   "435de8cfdaf4f8f6": [
     [
       "total",
@@ -7859,8 +7883,12 @@
   "4155b76a259950e4": ["Concluir (", ["count"], ")"],
   "09c559484f1464e3": ["Adiar (", ["count"], ")"],
   "bc5ec5a92e253965": "Personalizado…",
+  "f399a84eaa63dc6a": "Until threads settle…",
   "0dd9c50df357f591": ["Marcar como não lida (", ["count"], ")"],
+  "590947fbce89e3e2": ["Mute notifications (", ["count"], ")"],
+  "291f4ea77256067b": ["Unmute notifications (", ["count"], ")"],
   "fc5b2a4b55f5fcc0": ["Excluir (", ["count"], ")"],
+  "333535013f2b0af5": "Failed to update thread notifications",
   "0deb66c028bd202e": [
     [
       "count",
@@ -7952,6 +7980,49 @@
       "v": "v"
     }
   ],
+  "682e28f7474e6999": "All",
+  "a64bf8a49e0b84ca": "Trabalhando",
+  "969c6dfdfacd5f51": "Precisa de atenção",
+  "6a77d9517e0a9989": "Idle",
+  "6a542babe388694b": "No other open threads to wait on.",
+  "60763cd79b59d2f5": "No other open threads in this environment to wait on.",
+  "02158996aa76f7f1": "Pesquisando…",
+  "28daa83c1a4633c7": "No threads match.",
+  "44b37b5c333f72d9": "Snooze until threads settle",
+  "1cf91f54ef0970f9": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "This thread returns",
+        "other": ["These ", ["count"], " threads return"]
+      }
+    ],
+    " to your inbox once every thread you pick is settled, archived, or deleted, or after 30 days."
+  ],
+  "8b479a8cc85ec5d8": "Pesquisar threads",
+  "751bbebfc77e6cd9": "Search titles, projects, and messages…",
+  "77b412babfa42110": "All machines",
+  "4a60f0faf05b4ef1": "Machine",
+  "2ae162803828606a": "Status",
+  "1acdb7607e8b714c": "Picked threads",
+  "23010467b6ed0fb1": ["Remove ", ["title"]],
+  "32cac5a6b7f84915": "Snooze",
+  "d8d47fece90bab40": {
+    "t": "span",
+    "i": 1,
+    "c": "Navigate"
+  },
+  "be71bcc75a531eda": {
+    "t": "span",
+    "i": 1,
+    "c": "Pick"
+  },
+  "a868534018a892fd": {
+    "t": "span",
+    "i": 1,
+    "c": "Snooze"
+  },
   "5a1318ba39deca58": [
     {
       "i": 1,
@@ -7980,7 +8051,6 @@
   "5bbac0e5afeec779": "Thread atual",
   "1f5e04895bb5ed00": ["Thread, ", ["title"]],
   "91dd9851247de1ac": "este ambiente",
-  "02158996aa76f7f1": "Pesquisando…",
   "4fb8f22ba6bb3b31": "Falha na pesquisa",
   "06bdcfa05cbfd906": "Escolha uma thread",
   "113f80410a1d881b": "Pesquisar threads ou projetos...",
@@ -8605,6 +8675,19 @@
   "7c785ec68fc205f5": "Salvando…",
   "374caa799474ba78": "Salvar alterações",
   "e075244ca816ebf6": "Salvar ação",
+  "c008f44fde52d858": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ],
+    ": ",
+    ["titles"]
+  ],
   "8775bd380b7c0af6": ["Dar ao ", ["appName"], " acesso a ", ["owner"]],
   "2705d52ee06ccf36": [
     "Ele não está instalado lá, então as solicitações ao GitHub para ",
@@ -8628,6 +8711,8 @@
   "3c857a9759c68dc6": "Gerando novamente…",
   "a63790d180d14271": "Gerar título novamente",
   "9d28d58651b90271": "Marcar como não lida",
+  "83f4910b9deaae96": "Unmute notifications",
+  "b9d2f18d8979851f": "Mute notifications",
   "37217296b2d03faf": "Mover para projeto…",
   "73b1134b02efda15": "Continuar em outra máquina…",
   "c3f232dde5df8094": "Mostrar todos os projetos",
@@ -8831,6 +8916,26 @@
       {
         "one": [["count"], " rascunho"],
         "other": [["count"], " rascunhos"]
+      }
+    ]
+  ],
+  "2b781a6a8d7ca149": [
+    "Snoozed ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ],
+    " until ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " thread settles"],
+        "other": [["waiting"], " threads settle"]
       }
     ]
   ],
@@ -10170,6 +10275,15 @@
   "c4c0a9a5a182aa6b": [["label"], ": não está pronto."],
   "c77fb2068a5a56ec": "Provedores",
   "3b205a1c17c06fbd": "Favoritos",
+  "c1686e1830394685": "Profiles",
+  "d810ec7c6078968a": ["Excluir ", ["name"]],
+  "6a0a949f6440b78b": [["max"], " profiles is the limit. Delete one to add another."],
+  "10edef6b24da23f0": {
+    "t": "span",
+    "i": 1,
+    "c": "Save profile"
+  },
+  "c8c3d88c97a0c352": "Save current setup",
   "d567966a45ff32be": "Trabalho de subagentes",
   "4740c38b2edd194d": "Somente leitura. Estes subagentes não aceitam mensagens.",
   "5a0125dd9241cdec": "Carregando…",
@@ -11652,6 +11766,7 @@
   "8a93e58d6891b837": "Concluída",
   "6f1c7414253a4eeb": "Reabrindo...",
   "728c07da35340d07": "Reabrir",
+  "bd15ea6cee9b8ffc": "Woke from snooze: threads settled",
   "a94e98bb5f6ae323": "Despertada após o adiamento",
   "cbf009f1ebed77fd": "Este provedor não permite reverter o histórico da conversa. Inicie uma nova thread.",
   "9f12d507f01db6a8": ["Reconecte ", ["environment"], " antes de reverter checkpoints."],
@@ -18089,7 +18204,6 @@
   "46d65943e4f39c17": ["Ativar ", ["provider"]],
   "edf15df3ca3a5494": ["Excluir a instância ", ["instanceId"]],
   "6b841ed86e53896b": "Driver",
-  "2ae162803828606a": "Status",
   "c2beebce85252a36": "Nome de exibição",
   "502e1de56ce98af5": "Rótulo da instância",
   "9cd256a649ccf009": "Acesso ao uso",
@@ -18671,7 +18785,6 @@
   "a75a0689bcb3fae9": "Cada execução inicia uma sessão nova nesta thread, sem o contexto das execuções anteriores.",
   "1a1bbef01a4c2aaf": "Destino",
   "5c4e7c23312b0d86": "Thread de destino",
-  "8b479a8cc85ec5d8": "Pesquisar threads",
   "93b04434101c9bf1": "Pesquisar em todas as threads...",
   "541e21fa1e96b792": "A tarefa agendada está incompleta",
   "e27927a14d0cbb8a": "Adicione um título, um prompt, um projeto e um modelo.",
@@ -19001,6 +19114,7 @@
   "ce4c1599719b5fd0": "Quebra de linha",
   "50ae4184e50fc9f0": "Contexto do editor de mensagens",
   "5b0e2687bc15a535": "Linhas de thread da barra lateral",
+  "6e82b6988e6606e8": "Chat font size",
   "7ab7e47220db2448": "Estado padrão dos arquivos no diff",
   "705185649eb930eb": "Alterações de espaço em branco no diff",
   "462923364881e9ec": "Abrir os painéis de pull requests e alterações proativamente",
@@ -20587,6 +20701,9 @@
   "df44fd2648fe2216": "Roda nesta máquina; os agentes o iniciam por conta própria.",
   "9707bea3eb79cb1a": "HTTP sem criptografia para outra máquina; o T3 Code não envia login para ele.",
   "87f474254f5564fe": "Desativado nas configurações.",
+  "7146ffd6532f52e0": ["Já está no T3 Code. De ", ["agents"], "."],
+  "2df577e0378886e8": ["Usa SSE, que o T3 Code não suporta. De ", ["agents"], "."],
+  "79f1be4f3baf28e9": ["De ", ["agents"], "."],
   "d7bf7c4fdd617190": "Verificando seus servidores MCP…",
   "0b5843cf39b250c2": "Não foi possível verificar seus servidores MCP",
   "91024f68f8908901": "Nenhum servidor MCP",
@@ -20605,6 +20722,21 @@
   "b8754f7527d78d38": "Os agentes deixam de recebê-lo do T3 Code, e o T3 Code sai da conta nele.",
   "e1c877654d08f0ac": "Os agentes deixam de recebê-lo do T3 Code.",
   "871c4d2ef9412bb1": "Servidores das configurações dos seus agentes. Adicionar um copia para o T3 Code sem alterar os arquivos deles.",
+  "ce3e67b64d87bb9c": "Saindo…",
+  "b8754f7527d78d38": "Os agentes deixam de recebê-lo do T3 Code, e o T3 Code sai da conta nele.",
+  "e1c877654d08f0ac": "Os agentes deixam de recebê-lo do T3 Code.",
+  "e9527838e38b52d1": "Desativado nas configurações. O T3 Code ainda mantém o login.",
+  "3c68f10b11e4853c": "Desativado nas configurações.",
+  "17362e8085667426": "Roda nesta máquina; os agentes o iniciam por conta própria.",
+  "03e5beb5c9f04c32": "HTTP sem criptografia para outra máquina; o T3 Code não envia login para ele.",
+  "473f599abfbde3ca": "Conectado. Ative Labs → Gateway MCP para os agentes usarem.",
+  "541922f7002fad01": "Ative Labs → Gateway MCP para entrar aqui.",
+  "3813b5c58b2276b0": "Login feito. Todo agente o acessa pelo T3 Code.",
+  "b693502ec1a40dde": "Faz login com OAuth. Faça login uma vez e todo agente poderá usá-lo.",
+  "42c76af5160f47ba": "Não foi possível acessá-lo para verificar se pede login.",
+  "eda816c2b93ad4bc": "Usa os cabeçalhos definidos aqui. Todo agente o recebe.",
+  "881e38e7ede78c94": "Não precisa de login. Todo agente o recebe.",
+  "a50daba49bf3deeb": "Servidores que seus agentes carregam da própria configuração. Adicione um ao T3 Code e todo agente o recebe, com um único login mantido pelo T3 Code. A configuração do próprio agente continua como está.",
   "7d15dc75ec276b91": "Lendo as configurações dos seus agentes…",
   "14f96c8b70800339": "Não foi possível ler as configurações dos seus agentes",
   "afa0931235ed3081": "Nenhum servidor MCP encontrado",
@@ -20615,6 +20747,7 @@
   "21e94917129d1ec8": "Adicionado",
   "3b7f35692d960ae2": "Não suportado",
   "954a6cf2ca4a8afd": "Adicionar",
+  "11d647aba8edc375": "Adicionar ao T3 Code",
   "885c3f0f158e54e3": "Monoespaçada do sistema",
   "fcb3d30a4941a9ff": "Redefinir a fonte da interface para o padrão",
   "cd06083d34011f56": "Tudo fora dos blocos de código e do terminal.",
@@ -20625,6 +20758,9 @@
   "c74960bb53635836": "Redefinir a fonte do código para o padrão",
   "b061a90a3f11d877": "Blocos de código, diffs e pré-visualizações de arquivos.",
   "b3b936a1193b1c0d": "Tamanho da fonte do código",
+  "6ccc7fedbf65073f": "Message text in the chat transcript. Code blocks follow the code font size.",
+  "a796fc36a618b083": "Reset chat font size to default",
+  "f5b941c80affa265": [["size"], " px"],
   "451a087fb60a4fa5": "Redefinir a fonte do terminal para o padrão",
   "9a2efe20414f4b20": "Saída do terminal, independente dos blocos de código e diffs.",
   "5d3d77350b09e739": "Tamanho da fonte do terminal",
@@ -20709,7 +20845,6 @@
   "f3df412f1662e110": [["percent"], "% baixado"],
   "635dac88b4f0e978": ["Cancelar o download de ", ["name"]],
   "0387aace40c65bee": ["Parar de usar seu arquivo ", ["name"], "; o arquivo continua no disco"],
-  "d810ec7c6078968a": ["Excluir ", ["name"]],
   "07eef13e9bd59a25": "Adicione palavras separadas por vírgulas",
   "79bd76f73cb78738": ["Adicionar uma palavra ou frase ao ", ["label"]],
   "77c7740b0f77268b": ["Alias de ", ["term"]],
@@ -20923,7 +21058,6 @@
   "f07b905ec4f8c3cb": "CLI não detectado no PATH.",
   "08edaeb8f59af541": ["Não autenticado · ", ["method"]],
   "95ed222ecd6d69b3": "Instalado · Login não verificado",
-  "969c6dfdfacd5f51": "Precisa de atenção",
   "847d799e8022d258": "O provedor está instalado, mas o servidor não conseguiu verificá-lo completamente.",
   "93195db6f63012c0": "Indisponível",
   "0beaafddbbdc15ea": "O provedor falhou nas verificações de inicialização.",
@@ -21042,6 +21176,7 @@
   "083607c9731cf2e5": "dev nightly latest canal arte pílula rótulo ocultar nenhum",
   "d63f5cf5fed19b5b": "tipografia família tamanho sistema sans",
   "12133f2f0cd67b83": "tipografia família tamanho editor de mensagens entrada",
+  "0c7a5dcbbf79ea98": "typography size messages transcript text reading",
   "f6fb2301f2796641": "tipografia família tamanho monoespaçada blocos de código diffs pré-visualizações de arquivos",
   "a129ff57c65b1a19": "tipografia família tamanho monoespaçada saída",
   "31ca09a5a167e0ab": "tipografia avançado prompt código terminal fonte família tamanho individualmente",
@@ -21366,18 +21501,32 @@
       }
     ]
   ],
+  "030305088e3af431": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ],
+    ", or in ",
+    ["time"]
+  ],
+  "26eefc67379c4b39": "Settled",
+  "8f5589ea0e66f1d7": "Open",
   "5b43574dce682f85": "Ocorreu um erro",
   "f923e3ed6cf7fd31": "Adiar thread",
+  "615d2fdc0a93bb24": "Despertou",
   "9440a93941cd8f94": "Configurando",
   "9d97a7f9e1151ede": "Meta",
-  "a64bf8a49e0b84ca": "Trabalhando",
   "9842880493c5d4b3": "Aguardando",
   "4e36ecfa529e06a6": "Aprovação",
   "853f8ef3cf7eddc8": "Resposta",
   "6a2627f2d443b9d1": "Pedido",
   "4e2cda7e59c8b279": "Limitada",
   "f2c2d92538d121a6": "Falhou",
-  "615d2fdc0a93bb24": "Despertou",
   "3289313a9cc92802": "Pronta",
   "915c92ecde05b381": "Pendente",
   "231c9f85d96ddef0": ["Issue ", ["key"], ": ", ["title"], ", ", ["state"]],
@@ -21392,6 +21541,7 @@
     ]
   ],
   "5d951bbad16901a1": "Fixadas",
+  "837e0e4d41c94621": "Notifications muted",
   "c44f94c59e5d5430": [
     [
       "count",
@@ -21415,6 +21565,7 @@
     }
   ],
   "4b53176b7af3d87a": "Adiar thread",
+  "1bcc568ceb5d739c": "Until threads settle…",
   "9f20632581a1de90": "Fixar",
   "fcd14f3717170dae": "Desafixar",
   "8e800a9dfe7f9487": "Concluir",
@@ -21424,7 +21575,6 @@
   "b0b811c800c8af57": "Desafixar thread",
   "4851fe12e61ec84b": "Dispensar notificação de despertar",
   "4fca00950ff1db87": "Regenerando título",
-  "6bf3499c98fc67f2": "Despertou",
   "467c8192b9726ba6": "Reabrir thread",
   "9e8470dfcf1004d6": "Concluir thread",
   "a50ebf873ed7e8af": [
@@ -21476,6 +21626,26 @@
         "other": [["count"], " descartadas,"]
       }
     ]
+  ],
+  "ab8f710392cbccbd": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "Snoozed",
+        "other": ["Snoozed ", ["count"]]
+      }
+    ],
+    " until ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " thread settles"],
+        "other": [["waiting"], " threads settle"]
+      }
+    ],
+    ","
   ],
   "74285ef9addd8e87": ["reinicia em ", ["seconds"], " s"],
   "c277f3ed47d88909": "reiniciando",
@@ -23046,5 +23216,6 @@
   "b04d07a7e53f477b": "O modelo do OpenRouter que transcreve seu ditado.",
   "e7099a2abf7a2773": "tts texto para fala ler em voz alta voz reprodução Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["Monitorando os pull requests ", ["references"]],
-  "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente."
+  "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente.",
+  "f105ebba00bd4f07": "Não foi possível iniciar um guia de revisão"
 }

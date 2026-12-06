@@ -53,12 +53,7 @@ import {
   resolveThreadActivityTimestamp,
   sortPinnedThreadsByOrderKey,
 } from "@t3tools/client-runtime/state/thread-sort";
-import {
-  isListedThreadLineage,
-  type EnvironmentId,
-  type ProjectId,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import type { MenuAction } from "@react-native-menu/menu";
 
@@ -67,7 +62,7 @@ import type { ThreadMoveAvailability } from "./threadOrder";
 
 import { relativeTime } from "../../lib/time";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
-import { keepMarked, m, type MessageResolver } from "../../i18n/messages";
+import { m, type MessageResolver } from "../../i18n/messages";
 
 import {
   applyPendingThreadOrder,
@@ -803,8 +798,7 @@ export function buildThreadListV2Items(input: {
     const { wokeLabel } = presentThreadSnoozeUntilSettled(thread, {
       now,
       dependencyOf,
-      // Layouts outlive a language switch, so rows resolve the label.
-      resolve: keepMarked,
+      resolve: m,
     });
     return { wokeAt, wokeLabel };
   };

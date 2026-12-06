@@ -311,16 +311,6 @@
   "79be67c8885af022": "다시 연결",
   "d3525873a1d4f72a": "새 탭",
   "25ac3bfd75b701a9": [["environment"], "에 새 기기가 로그인했습니다"],
-  "eafabd7f251f7a5b": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], "개 환경"]
-      }
-    ],
-    "에 새 기기가 로그인했습니다"
-  ],
   "dc169b011b0738a6": [
     ["device"],
     "이(가) ",
@@ -338,24 +328,6 @@
     "가 ",
     ["product"],
     "를 통해 연결되었습니다. 본인이 아니라면 해당 컴퓨터의 T3 Code에서 설정 → 액세스에서 제거하세요."
-  ],
-  "264a434905bff2fe": [
-    ["device"],
-    "이(가) ",
-    ["product"],
-    "를 통해 연결되었습니다. 본인이 아니라면 각 컴퓨터의 T3 Code에서 설정 → 액세스에서 제거하세요."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["기기 ", ["count"], "대"]
-      }
-    ],
-    "가 ",
-    ["product"],
-    "를 통해 연결되었습니다. 본인이 아니라면 각 컴퓨터의 T3 Code에서 설정 → 액세스에서 제거하세요."
   ],
   "1b724aa461039271": "거부",
   "24cb27df6ff1c9fc": "승인",
@@ -7649,6 +7621,30 @@
       }
     ]
   ],
+  "eeeab5ece6a726e1": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "b98e87c21895d3ef": [
+    "Snooze until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "5ebdc1e387c8ccc2": "Threads settled",
+  "1ea83462df52ce8d": ["A snooze can wait on up to ", ["max"], " threads."],
   "435de8cfdaf4f8f6": ["에이전트 ", ["total"], "개 중 ", ["live"], "개 작업 중"],
   "fdef871fce25764a": [
     [
@@ -10399,6 +10395,34 @@
   "607d719bf7cd6933": [["environment"], " 사용"],
   "a35685d9ad9de747": "연결된 클라우드 환경 불러오는 중입니다.",
   "91ca3ba7b2f9d6b6": "추가로 연결된 클라우드 환경이 없습니다.",
+  "eafabd7f251f7a5b": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 환경"]
+      }
+    ],
+    "에 새 기기가 로그인했습니다"
+  ],
+  "264a434905bff2fe": [
+    ["device"],
+    "이(가) ",
+    ["product"],
+    "를 통해 연결되었습니다. 본인이 아니라면 각 컴퓨터의 T3 Code에서 설정 → 액세스에서 제거하세요."
+  ],
+  "6d9f3fb9c7f97392": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["기기 ", ["count"], "대"]
+      }
+    ],
+    "가 ",
+    ["product"],
+    "를 통해 연결되었습니다. 본인이 아니라면 각 컴퓨터의 T3 Code에서 설정 → 액세스에서 제거하세요."
+  ],
   "30da3cd3e5597bc9": "시도해 볼 방법",
   "561f8e3097bf9636": [["environment"], " 세부 정보 접기"],
   "e3bd74271920fc48": [["environment"], " 세부 정보 펼치기"],
@@ -10624,6 +10648,11 @@
   "002002033d8524aa": ["“", ["title"], "”이(가) 제거됩니다."],
   "1abf6226cbbaa6cb": "삭제",
   "12a912f709be37d3": "보류 중인 작업을 제거할 수 없습니다.",
+  "e446130705cc8598": "Could not change thread notifications",
+  "9f617365d289944d": "Update this environment's server to mute thread notifications.",
+  "4ec5b3394ef2574e": "Update this environment's server to snooze until threads settle.",
+  "ec7b0cdfbad3781b": "최근 검색",
+  "864ca44018ff0359": "검색 기록 지우기",
   "6a66deb361123960": "댓글 게시 중",
   "75a44bdd14d5f8f2": "댓글 달기",
   "77a81425efc4d055": "댓글 공개 범위",
@@ -11847,6 +11876,20 @@
   ],
   "3c7d6219554ab7dc": "첨부 파일이 너무 많습니다.",
   "7a107d22578ec4fd": [["source"], "의 ", ["label"], " 참조"],
+  "44b37b5c333f72d9": "Snooze until threads settle",
+  "d10eb6b2ec804b97": "Wakes when every picked thread settles",
+  "3d4100a88648be13": [["count"], " selected"],
+  "e0a155731ae2ce7f": "Cancel snooze until threads settle",
+  "0aba4df9c994146d": "Search titles, projects, and messages",
+  "77b412babfa42110": "All machines",
+  "085fe97dcaedce43": "Filter threads by machine",
+  "91c3d8fd90228ab3": ["Show ", ["status"], " threads"],
+  "23010467b6ed0fb1": ["Remove ", ["title"]],
+  "0260198015dd4abb": "Nothing to wait on",
+  "86d3b3d2b95e8091": "Every other thread is already settled or archived.",
+  "984280652399655f": "Every other thread here is already settled or archived.",
+  "bafa99f9e99089bd": "Try another search or filter.",
+  "08f88db5893fa577": "Pick threads to wait on",
   "6de8e51516a62beb": ["워크플로 ", ["label"], " 중지 중"],
   "008cfd4cecc13fd4": ["워크플로 ", ["label"], " 중지"],
   "c601a451642efad7": ["에이전트 ", ["label"], " 중지 중"],
@@ -12129,10 +12172,17 @@
   "432b9348e3be0d06": "서버에서 분류를 준비할 수 없습니다.",
   "d709f5b9ca38b7d9": "보내는 중…",
   "55122b5dbc32e6d1": "제공자 검색에 실패했습니다.",
+  "682e28f7474e6999": "All",
+  "a64bf8a49e0b84ca": "작업 중",
+  "969c6dfdfacd5f51": "Needs attention",
+  "6a77d9517e0a9989": "Idle",
+  "5e5411c273feed29": [["elapsed"], " ago"],
   "346e42415ac6d374": "이전 출력은 표시되지 않음",
   "fcbb0fb807f28ffe": "제공자 계정 표시",
   "ee1504893044fff8": "스레드 최대화",
   "97ef817cf428fd96": "스레드 닫기",
+  "a7c7e020c4e22e3b": "설정 중",
+  "9842880493c5d4b3": "대기 중",
   "d6b473a058bd2034": [
     [
       "count",
@@ -12183,6 +12233,8 @@
     ]
   ],
   "44cce1ae2a0c6181": "스레드 정렬…",
+  "83f4910b9deaae96": "Unmute notifications",
+  "b9d2f18d8979851f": "Mute notifications",
   "76381aba1fa60acd": "이 스레드를 다시 복사해 보세요.",
   "3f2c947ba5cd21d9": "스레드를 엽니다. 보관하려면 왼쪽으로 스와이프하세요.",
   "efa198520bc8e843": "스레드를 엽니다. 보관 및 다시 알림 작업을 보려면 왼쪽으로 스와이프하세요.",
@@ -12193,6 +12245,7 @@
   "612d4933262f05d8": "스레드를 엽니다. 정리하려면 왼쪽으로 스와이프하세요.",
   "b24786c2d168ef2b": "스레드를 엽니다. 정리 및 다시 알림 작업을 보려면 왼쪽으로 스와이프하세요.",
   "898d04352debc06e": "스레드를 엽니다",
+  "837e0e4d41c94621": "Notifications muted",
   "a94f4f487f873c7c": "초안",
   "79e1c2414afe8ab5": "다시 연결 시 전송",
   "b0ee53f27b5d15c8": [["branch"], "에서 새 스레드"],
@@ -12239,6 +12292,7 @@
   "b93a0fc300745519": "메시지를 동기화할 수 없습니다",
   "31bba4f1e8eedc76": "메시지 동기화 중…",
   "df4264a13829e7f0": "메시지 불러오는 중…",
+  "f399a84eaa63dc6a": "Until threads settle…",
   "ed12ae36a17a12b7": [
     [
       "count",
@@ -13051,5 +13105,6 @@
   "ee904ce2d9eb12e8": "이 이미지를 불러올 수 없습니다.",
   "3b4425712658dc07": "설정에서 T3 Code가 사진을 추가하도록 허용하세요.",
   "9cbfb8fc9be6b579": ["풀 리퀘스트 ", ["references"], " 감시 중"],
-  "8aa9ad39cfb09049": "릴레이가 이 환경의 에이전트 활동 업데이트를 제한하고 있습니다."
+  "8aa9ad39cfb09049": "릴레이가 이 환경의 에이전트 활동 업데이트를 제한하고 있습니다.",
+  "8d545d54c0a9e950": "에이전트가 실행하는 명령, 편집, 검색을 숨깁니다. 성공한 항목 숨기기는 실패를 남겨 둡니다. Zen은 최종 답변만 표시합니다. 승인, 질문, 오류는 항상 표시됩니다."
 }

@@ -315,16 +315,6 @@
   "79be67c8885af022": "再接続",
   "d3525873a1d4f72a": "新しいタブ",
   "25ac3bfd75b701a9": [["environment"], " に新しいデバイスがサインインしました"],
-  "eafabd7f251f7a5b": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 件の環境"]
-      }
-    ],
-    "に新しいデバイスがサインインしました"
-  ],
   "dc169b011b0738a6": [
     ["device"],
     " が ",
@@ -342,24 +332,6 @@
     "が ",
     ["product"],
     " 経由で接続しました。心当たりがない場合は、そのコンピューターの T3 Code で 設定 → アクセス から削除してください。"
-  ],
-  "264a434905bff2fe": [
-    ["device"],
-    " が ",
-    ["product"],
-    " 経由で接続しました。心当たりがない場合は、各コンピューターの T3 Code で 設定 → アクセス から削除してください。"
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 台のデバイス"]
-      }
-    ],
-    "が ",
-    ["product"],
-    " 経由で接続しました。心当たりがない場合は、各コンピューターの T3 Code で 設定 → アクセス から削除してください。"
   ],
   "1b724aa461039271": "拒否",
   "24cb27df6ff1c9fc": "承認",
@@ -7735,6 +7707,30 @@
       }
     ]
   ],
+  "eeeab5ece6a726e1": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "b98e87c21895d3ef": [
+    "Snooze until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "5ebdc1e387c8ccc2": "Threads settled",
+  "1ea83462df52ce8d": ["A snooze can wait on up to ", ["max"], " threads."],
   "435de8cfdaf4f8f6": [["total"], " 個中 ", ["live"], " 個のエージェントが作業中"],
   "fdef871fce25764a": [
     [
@@ -10498,6 +10494,34 @@
   "607d719bf7cd6933": [["environment"], " を有効にする"],
   "a35685d9ad9de747": "リンクされたクラウド環境を読み込んでいます。",
   "91ca3ba7b2f9d6b6": "他にリンクされたクラウド環境はありません。",
+  "eafabd7f251f7a5b": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件の環境"]
+      }
+    ],
+    "に新しいデバイスがサインインしました"
+  ],
+  "264a434905bff2fe": [
+    ["device"],
+    " が ",
+    ["product"],
+    " 経由で接続しました。心当たりがない場合は、各コンピューターの T3 Code で 設定 → アクセス から削除してください。"
+  ],
+  "6d9f3fb9c7f97392": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 台のデバイス"]
+      }
+    ],
+    "が ",
+    ["product"],
+    " 経由で接続しました。心当たりがない場合は、各コンピューターの T3 Code で 設定 → アクセス から削除してください。"
+  ],
   "30da3cd3e5597bc9": "試すこと",
   "561f8e3097bf9636": [["environment"], " の詳細を折りたたむ"],
   "e3bd74271920fc48": [["environment"], " の詳細を展開"],
@@ -10722,6 +10746,11 @@
   "002002033d8524aa": ["「", ["title"], "」は削除されます。"],
   "1abf6226cbbaa6cb": "破棄",
   "12a912f709be37d3": "保留中のタスクを削除できませんでした。",
+  "e446130705cc8598": "Could not change thread notifications",
+  "9f617365d289944d": "Update this environment's server to mute thread notifications.",
+  "4ec5b3394ef2574e": "Update this environment's server to snooze until threads settle.",
+  "ec7b0cdfbad3781b": "最近の検索",
+  "864ca44018ff0359": "検索履歴を消去",
   "6a66deb361123960": "コメントを投稿しています",
   "75a44bdd14d5f8f2": "コメント",
   "77a81425efc4d055": "コメントの公開範囲",
@@ -11939,6 +11968,20 @@
   ],
   "3c7d6219554ab7dc": "添付ファイルが多すぎます。",
   "7a107d22578ec4fd": [["source"], " 内の ", ["label"], " の参照"],
+  "44b37b5c333f72d9": "Snooze until threads settle",
+  "d10eb6b2ec804b97": "Wakes when every picked thread settles",
+  "3d4100a88648be13": [["count"], " selected"],
+  "e0a155731ae2ce7f": "Cancel snooze until threads settle",
+  "0aba4df9c994146d": "Search titles, projects, and messages",
+  "77b412babfa42110": "All machines",
+  "085fe97dcaedce43": "Filter threads by machine",
+  "91c3d8fd90228ab3": ["Show ", ["status"], " threads"],
+  "23010467b6ed0fb1": ["Remove ", ["title"]],
+  "0260198015dd4abb": "Nothing to wait on",
+  "86d3b3d2b95e8091": "Every other thread is already settled or archived.",
+  "984280652399655f": "Every other thread here is already settled or archived.",
+  "bafa99f9e99089bd": "Try another search or filter.",
+  "08f88db5893fa577": "Pick threads to wait on",
   "6de8e51516a62beb": ["ワークフロー ", ["label"], " を停止しています"],
   "008cfd4cecc13fd4": ["ワークフロー ", ["label"], " を停止"],
   "c601a451642efad7": ["エージェント ", ["label"], " を停止しています"],
@@ -12221,10 +12264,17 @@
   "432b9348e3be0d06": "サーバーはトリアージを準備できませんでした。",
   "d709f5b9ca38b7d9": "送信しています…",
   "55122b5dbc32e6d1": "プロバイダーの検出に失敗しました。",
+  "682e28f7474e6999": "All",
+  "a64bf8a49e0b84ca": "作業中",
+  "969c6dfdfacd5f51": "Needs attention",
+  "6a77d9517e0a9989": "Idle",
+  "5e5411c273feed29": [["elapsed"], " ago"],
   "346e42415ac6d374": "以前の出力は表示されていません",
   "fcbb0fb807f28ffe": "プロバイダーのアカウントを表示",
   "ee1504893044fff8": "スレッドを最大化",
   "97ef817cf428fd96": "スレッドを閉じる",
+  "a7c7e020c4e22e3b": "セットアップ中",
+  "9842880493c5d4b3": "待機中",
   "d6b473a058bd2034": [
     [
       "count",
@@ -12275,6 +12325,8 @@
     ]
   ],
   "44cce1ae2a0c6181": "スレッドを並べ替え…",
+  "83f4910b9deaae96": "Unmute notifications",
+  "b9d2f18d8979851f": "Mute notifications",
   "76381aba1fa60acd": "このスレッドをもう一度コピーしてください。",
   "3f2c947ba5cd21d9": "スレッドを開きます。左にスワイプするとアーカイブします。",
   "efa198520bc8e843": "スレッドを開きます。左にスワイプするとアーカイブとスヌーズの操作を表示します。",
@@ -12285,6 +12337,7 @@
   "612d4933262f05d8": "スレッドを開きます。左にスワイプすると対応済みにします。",
   "b24786c2d168ef2b": "スレッドを開きます。左にスワイプすると対応済みとスヌーズの操作を表示します。",
   "898d04352debc06e": "スレッドを開きます",
+  "837e0e4d41c94621": "Notifications muted",
   "a94f4f487f873c7c": "下書き",
   "79e1c2414afe8ab5": "再接続時に送信",
   "b0ee53f27b5d15c8": [["branch"], " で新しいスレッド"],
@@ -12331,6 +12384,7 @@
   "b93a0fc300745519": "メッセージを同期できませんでした",
   "31bba4f1e8eedc76": "メッセージを同期しています…",
   "df4264a13829e7f0": "メッセージを読み込んでいます…",
+  "f399a84eaa63dc6a": "Until threads settle…",
   "ed12ae36a17a12b7": [
     [
       "count",
@@ -13132,5 +13186,6 @@
   "ee904ce2d9eb12e8": "この画像を読み込めませんでした。",
   "3b4425712658dc07": "設定で T3 Code に写真の追加を許可してください。",
   "9cbfb8fc9be6b579": ["プルリクエスト ", ["references"], " を監視中"],
-  "8aa9ad39cfb09049": "リレーがこの環境からのエージェントアクティビティの更新を制限しています。"
+  "8aa9ad39cfb09049": "リレーがこの環境からのエージェントアクティビティの更新を制限しています。",
+  "8d545d54c0a9e950": "エージェントが実行するコマンド、編集、検索を非表示にします。「成功したものを非表示」では失敗は表示されます。Zen では最終的な回答だけを表示します。承認、質問、エラーは常に表示されます。"
 }

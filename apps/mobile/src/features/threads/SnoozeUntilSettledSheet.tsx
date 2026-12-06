@@ -104,7 +104,9 @@ function SnoozeUntilSettledSheet(props: {
   const threadSearch = useThreadSearch(
     searchEnvironmentIds,
     query,
-    project === null ? {} : { projectIds: [project.projectId] },
+    project === null
+      ? {}
+      : { projectIdsByEnvironment: { [project.environmentId]: [project.projectId] } },
   );
   const messageMatchThreadKeys = new Set(
     threadSearch.matches.map((match) => `${match.environmentId}:${match.threadId}`),
@@ -154,24 +156,24 @@ function SnoozeUntilSettledSheet(props: {
             <KeyboardAvoidingView behavior="padding" className="flex-1">
               <SheetHeader
                 presentation="inline"
-                title={gt("Snooze until threads settle")}
+                title={gt`Snooze until threads settle`}
                 subtitle={
                   selected.length >= THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS
                     ? snoozeUntilSettledLimitHint(messages)
                     : selectedCount === 0
-                      ? gt("Wakes when every picked thread settles")
-                      : gt("{count} selected", { count: selectedCount })
+                      ? gt`Wakes when every picked thread settles`
+                      : gt`${{ count: selectedCount }} selected`
                 }
                 onCancel={cancel}
-                accessibilityLabel={gt("Cancel snooze until threads settle")}
+                accessibilityLabel={gt`Cancel snooze until threads settle`}
               />
               <View className="flex-row px-5 pb-2">
                 <SearchField
                   inputRef={searchInputRef}
                   autoFocus={false}
-                  accessibilityLabel={gt("Search threads")}
-                  clearAccessibilityLabel={gt("Clear thread search")}
-                  placeholder={gt("Search titles, projects, and messages")}
+                  accessibilityLabel={gt`Search threads`}
+                  clearAccessibilityLabel={gt`Clear thread search`}
+                  placeholder={gt`Search titles, projects, and messages`}
                   value={query}
                   onChangeText={setQuery}
                 />
@@ -185,13 +187,13 @@ function SnoozeUntilSettledSheet(props: {
               >
                 {picker.environmentOptions.length > 0 ? (
                   <ListFilterMenu
-                    label={selectedEnvironment?.label ?? gt("All machines")}
-                    accessibilityLabel={gt("Filter threads by machine")}
+                    label={selectedEnvironment?.label ?? gt`All machines`}
+                    accessibilityLabel={gt`Filter threads by machine`}
                     active={selectedEnvironment !== undefined}
                     actions={[
                       {
                         id: "all",
-                        title: gt("All machines"),
+                        title: gt`All machines`,
                         state: environmentFilter === null ? "on" : "off",
                       },
                       ...picker.environmentOptions.map((option) => ({
@@ -213,13 +215,13 @@ function SnoozeUntilSettledSheet(props: {
                   />
                 ) : null}
                 <ListFilterMenu
-                  label={selectedProject?.title ?? gt("All projects")}
-                  accessibilityLabel={gt("Filter threads by project")}
+                  label={selectedProject?.title ?? gt`All projects`}
+                  accessibilityLabel={gt`Filter threads by project`}
                   active={selectedProject !== undefined}
                   actions={[
                     {
                       id: "all",
-                      title: gt("All projects"),
+                      title: gt`All projects`,
                       state: project === null ? "on" : "off",
                     },
                     ...picker.projectOptions.map((option) => ({
@@ -239,9 +241,7 @@ function SnoozeUntilSettledSheet(props: {
                   <Chip
                     key={filter.value}
                     label={messages(filter.label)}
-                    accessibilityLabel={gt("Show {status} threads", {
-                      status: messages(filter.label).toLowerCase(),
-                    })}
+                    accessibilityLabel={gt`Show ${{ status: messages(filter.label).toLowerCase() }} threads`}
                     selected={status === filter.value}
                     onPress={() => setStatus(filter.value)}
                   />
@@ -261,7 +261,7 @@ function SnoozeUntilSettledSheet(props: {
                       size="small"
                       label={thread.title}
                       trailingIcon="xmark"
-                      accessibilityLabel={gt("Remove {title}", { title: thread.title })}
+                      accessibilityLabel={gt`Remove ${{ title: thread.title }}`}
                       onPress={() => toggle(refOf(thread))}
                     />
                   ))}
@@ -271,18 +271,18 @@ function SnoozeUntilSettledSheet(props: {
                 {picker.emptyState === "no-candidates" ? (
                   <EmptyState
                     variant="plain"
-                    title={gt("Nothing to wait on")}
+                    title={gt`Nothing to wait on`}
                     detail={
                       picker.environmentOptions.length > 0
-                        ? gt("Every other thread is already settled or archived.")
-                        : gt("Every other thread here is already settled or archived.")
+                        ? gt`Every other thread is already settled or archived.`
+                        : gt`Every other thread here is already settled or archived.`
                     }
                   />
                 ) : picker.emptyState === "no-matches" ? (
                   <EmptyState
                     variant="plain"
-                    title={gt("No matching threads")}
-                    detail={gt("Try another search or filter.")}
+                    title={gt`No matching threads`}
+                    detail={gt`Try another search or filter.`}
                   />
                 ) : (
                   // oxlint-disable-next-line t3code/require-registered-list-scroll -- A full-screen Modal with an inline header; there is no navigation header to register with.
@@ -321,7 +321,7 @@ function SnoozeUntilSettledSheet(props: {
                   fullWidth
                   label={
                     selectedCount === 0
-                      ? gt("Pick threads to wait on")
+                      ? gt`Pick threads to wait on`
                       : snoozeUntilSettledActionLabel(selectedCount, messages)
                   }
                   disabled={selectedCount === 0}

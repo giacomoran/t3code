@@ -319,17 +319,6 @@
   "79be67c8885af022": "Reconectar",
   "d3525873a1d4f72a": "Nova aba",
   "25ac3bfd75b701a9": ["Novo dispositivo conectado a ", ["environment"]],
-  "eafabd7f251f7a5b": [
-    "Novo dispositivo conectado a ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " ambiente"],
-        "other": [["count"], " ambientes"]
-      }
-    ]
-  ],
   "dc169b011b0738a6": [
     ["device"],
     " se conectou pelo ",
@@ -348,25 +337,6 @@
     " pelo ",
     ["product"],
     ". Se não foi você, remova-os em Configurações → Acesso no T3 Code desse computador."
-  ],
-  "264a434905bff2fe": [
-    ["device"],
-    " se conectou pelo ",
-    ["product"],
-    ". Se não foi você, remova-o em Configurações → Acesso no T3 Code de cada computador."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " dispositivo se conectou"],
-        "other": [["count"], " dispositivos se conectaram"]
-      }
-    ],
-    " pelo ",
-    ["product"],
-    ". Se não foi você, remova-os em Configurações → Acesso no T3 Code de cada computador."
   ],
   "1b724aa461039271": "Negar",
   "24cb27df6ff1c9fc": "Aprovar",
@@ -8156,6 +8126,30 @@
       }
     ]
   ],
+  "eeeab5ece6a726e1": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "b98e87c21895d3ef": [
+    "Snooze until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "5ebdc1e387c8ccc2": "Threads settled",
+  "1ea83462df52ce8d": ["A snooze can wait on up to ", ["max"], " threads."],
   "435de8cfdaf4f8f6": [
     [
       "total",
@@ -11055,6 +11049,36 @@
   "607d719bf7cd6933": ["Ativar ", ["environment"]],
   "a35685d9ad9de747": "Carregando ambientes na nuvem vinculados.",
   "91ca3ba7b2f9d6b6": "Nenhum outro ambiente na nuvem vinculado.",
+  "eafabd7f251f7a5b": [
+    "Novo dispositivo conectado a ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ambiente"],
+        "other": [["count"], " ambientes"]
+      }
+    ]
+  ],
+  "264a434905bff2fe": [
+    ["device"],
+    " se conectou pelo ",
+    ["product"],
+    ". Se não foi você, remova-o em Configurações → Acesso no T3 Code de cada computador."
+  ],
+  "6d9f3fb9c7f97392": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " dispositivo se conectou"],
+        "other": [["count"], " dispositivos se conectaram"]
+      }
+    ],
+    " pelo ",
+    ["product"],
+    ". Se não foi você, remova-os em Configurações → Acesso no T3 Code de cada computador."
+  ],
   "30da3cd3e5597bc9": "O que tentar",
   "561f8e3097bf9636": ["Recolher detalhes de ", ["environment"]],
   "e3bd74271920fc48": ["Expandir detalhes de ", ["environment"]],
@@ -11285,6 +11309,11 @@
   "002002033d8524aa": ["“", ["title"], "” será removido."],
   "1abf6226cbbaa6cb": "Descartar",
   "12a912f709be37d3": "Não foi possível remover a tarefa pendente.",
+  "e446130705cc8598": "Could not change thread notifications",
+  "9f617365d289944d": "Update this environment's server to mute thread notifications.",
+  "4ec5b3394ef2574e": "Update this environment's server to snooze until threads settle.",
+  "ec7b0cdfbad3781b": "Pesquisas recentes",
+  "864ca44018ff0359": "Limpar histórico de pesquisa",
   "6a66deb361123960": "Publicando comentário",
   "75a44bdd14d5f8f2": "Comentar",
   "77a81425efc4d055": "Visibilidade do comentário",
@@ -12592,6 +12621,20 @@
   ],
   "3c7d6219554ab7dc": "Anexos demais.",
   "7a107d22578ec4fd": ["Referência de ", ["label"], " em ", ["source"]],
+  "44b37b5c333f72d9": "Snooze until threads settle",
+  "d10eb6b2ec804b97": "Wakes when every picked thread settles",
+  "3d4100a88648be13": [["count"], " selected"],
+  "e0a155731ae2ce7f": "Cancel snooze until threads settle",
+  "0aba4df9c994146d": "Search titles, projects, and messages",
+  "77b412babfa42110": "All machines",
+  "085fe97dcaedce43": "Filter threads by machine",
+  "91c3d8fd90228ab3": ["Show ", ["status"], " threads"],
+  "23010467b6ed0fb1": ["Remove ", ["title"]],
+  "0260198015dd4abb": "Nothing to wait on",
+  "86d3b3d2b95e8091": "Every other thread is already settled or archived.",
+  "984280652399655f": "Every other thread here is already settled or archived.",
+  "bafa99f9e99089bd": "Try another search or filter.",
+  "08f88db5893fa577": "Pick threads to wait on",
   "6de8e51516a62beb": ["Parando o workflow ", ["label"]],
   "008cfd4cecc13fd4": ["Parar o workflow ", ["label"]],
   "c601a451642efad7": ["Parando o agente ", ["label"]],
@@ -12889,10 +12932,17 @@
   "432b9348e3be0d06": "O servidor não conseguiu preparar a triagem.",
   "d709f5b9ca38b7d9": "Enviando…",
   "55122b5dbc32e6d1": "A descoberta de provedores falhou.",
+  "682e28f7474e6999": "All",
+  "a64bf8a49e0b84ca": "Trabalhando",
+  "969c6dfdfacd5f51": "Needs attention",
+  "6a77d9517e0a9989": "Idle",
+  "5e5411c273feed29": [["elapsed"], " ago"],
   "346e42415ac6d374": "Saída anterior não mostrada",
   "fcbb0fb807f28ffe": "Mostrar conta do provedor",
   "ee1504893044fff8": "Maximizar thread",
   "97ef817cf428fd96": "Fechar thread",
+  "a7c7e020c4e22e3b": "Configurando",
+  "9842880493c5d4b3": "Aguardando",
   "d6b473a058bd2034": [
     [
       "count",
@@ -12947,6 +12997,8 @@
     ]
   ],
   "44cce1ae2a0c6181": "Organizar threads…",
+  "83f4910b9deaae96": "Unmute notifications",
+  "b9d2f18d8979851f": "Mute notifications",
   "76381aba1fa60acd": "Tente copiar esta thread novamente.",
   "3f2c947ba5cd21d9": "Abre a thread. Deslize para a esquerda para arquivar.",
   "efa198520bc8e843": "Abre a thread. Deslize para a esquerda para arquivar e adiar.",
@@ -12957,6 +13009,7 @@
   "612d4933262f05d8": "Abre a thread. Deslize para a esquerda para concluir.",
   "b24786c2d168ef2b": "Abre a thread. Deslize para a esquerda para concluir e adiar.",
   "898d04352debc06e": "Abre a thread",
+  "837e0e4d41c94621": "Notifications muted",
   "a94f4f487f873c7c": "Rascunho",
   "79e1c2414afe8ab5": "Envia ao reconectar",
   "b0ee53f27b5d15c8": ["Nova thread em ", ["branch"]],
@@ -13005,6 +13058,7 @@
   "b93a0fc300745519": "Não foi possível sincronizar as mensagens",
   "31bba4f1e8eedc76": "Sincronizando mensagens…",
   "df4264a13829e7f0": "Carregando mensagens…",
+  "f399a84eaa63dc6a": "Until threads settle…",
   "ed12ae36a17a12b7": [
     [
       "count",
@@ -13891,5 +13945,6 @@
   "ee904ce2d9eb12e8": "Não foi possível carregar esta imagem.",
   "3b4425712658dc07": "Permita que o T3 Code adicione fotos nos Ajustes.",
   "9cbfb8fc9be6b579": ["Monitorando os pull requests ", ["references"]],
-  "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente."
+  "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente.",
+  "8d545d54c0a9e950": "Oculta os comandos, edições e pesquisas que os agentes executam. \"Ocultar bem-sucedidas\" mantém as falhas. Zen mostra só as respostas finais. Aprovações, perguntas e erros sempre aparecem."
 }

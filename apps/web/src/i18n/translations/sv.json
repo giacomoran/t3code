@@ -3754,6 +3754,30 @@
       }
     ]
   ],
+  "eeeab5ece6a726e1": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "b98e87c21895d3ef": [
+    "Snooze until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "5ebdc1e387c8ccc2": "Threads settled",
+  "1ea83462df52ce8d": ["A snooze can wait on up to ", ["max"], " threads."],
   "435de8cfdaf4f8f6": [
     [
       "total",
@@ -7797,8 +7821,12 @@
   "4155b76a259950e4": ["Markera som klar (", ["count"], ")"],
   "09c559484f1464e3": ["Snooza (", ["count"], ")"],
   "bc5ec5a92e253965": "Anpassat…",
+  "f399a84eaa63dc6a": "Until threads settle…",
   "0dd9c50df357f591": ["Markera som oläst (", ["count"], ")"],
+  "590947fbce89e3e2": ["Mute notifications (", ["count"], ")"],
+  "291f4ea77256067b": ["Unmute notifications (", ["count"], ")"],
   "fc5b2a4b55f5fcc0": ["Ta bort (", ["count"], ")"],
+  "333535013f2b0af5": "Failed to update thread notifications",
   "0deb66c028bd202e": [
     [
       "count",
@@ -7890,6 +7918,49 @@
       "v": "v"
     }
   ],
+  "682e28f7474e6999": "All",
+  "a64bf8a49e0b84ca": "Arbetar",
+  "969c6dfdfacd5f51": "Behöver åtgärdas",
+  "6a77d9517e0a9989": "Idle",
+  "6a542babe388694b": "No other open threads to wait on.",
+  "60763cd79b59d2f5": "No other open threads in this environment to wait on.",
+  "02158996aa76f7f1": "Söker…",
+  "28daa83c1a4633c7": "No threads match.",
+  "44b37b5c333f72d9": "Snooze until threads settle",
+  "1cf91f54ef0970f9": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "This thread returns",
+        "other": ["These ", ["count"], " threads return"]
+      }
+    ],
+    " to your inbox once every thread you pick is settled, archived, or deleted, or after 30 days."
+  ],
+  "8b479a8cc85ec5d8": "Sök trådar",
+  "751bbebfc77e6cd9": "Search titles, projects, and messages…",
+  "77b412babfa42110": "All machines",
+  "4a60f0faf05b4ef1": "Machine",
+  "2ae162803828606a": "Status",
+  "1acdb7607e8b714c": "Picked threads",
+  "23010467b6ed0fb1": ["Remove ", ["title"]],
+  "32cac5a6b7f84915": "Snooze",
+  "d8d47fece90bab40": {
+    "t": "span",
+    "i": 1,
+    "c": "Navigate"
+  },
+  "be71bcc75a531eda": {
+    "t": "span",
+    "i": 1,
+    "c": "Pick"
+  },
+  "a868534018a892fd": {
+    "t": "span",
+    "i": 1,
+    "c": "Snooze"
+  },
   "5a1318ba39deca58": [
     {
       "i": 1,
@@ -7918,7 +7989,6 @@
   "5bbac0e5afeec779": "Aktuell tråd",
   "1f5e04895bb5ed00": ["Tråd, ", ["title"]],
   "91dd9851247de1ac": "den här miljön",
-  "02158996aa76f7f1": "Söker…",
   "4fb8f22ba6bb3b31": "Sökningen misslyckades",
   "06bdcfa05cbfd906": "Välj en tråd",
   "113f80410a1d881b": "Sök trådar eller projekt...",
@@ -8523,6 +8593,19 @@
   "7c785ec68fc205f5": "Sparar…",
   "374caa799474ba78": "Spara ändringar",
   "e075244ca816ebf6": "Spara åtgärd",
+  "c008f44fde52d858": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ],
+    ": ",
+    ["titles"]
+  ],
   "8775bd380b7c0af6": ["Ge ", ["appName"], " åtkomst till ", ["owner"]],
   "2705d52ee06ccf36": [
     "Den är inte installerad där, så GitHub-begäranden för ",
@@ -8546,6 +8629,8 @@
   "3c857a9759c68dc6": "Genererar om…",
   "a63790d180d14271": "Generera om titel",
   "9d28d58651b90271": "Markera som oläst",
+  "83f4910b9deaae96": "Unmute notifications",
+  "b9d2f18d8979851f": "Mute notifications",
   "37217296b2d03faf": "Flytta till projekt…",
   "73b1134b02efda15": "Fortsätt på en annan dator…",
   "c3f232dde5df8094": "Visa alla projekt",
@@ -8757,6 +8842,26 @@
       {
         "one": [["count"], " utkast"],
         "other": [["count"], " utkast"]
+      }
+    ]
+  ],
+  "2b781a6a8d7ca149": [
+    "Snoozed ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ],
+    " until ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " thread settles"],
+        "other": [["waiting"], " threads settle"]
       }
     ]
   ],
@@ -10090,6 +10195,15 @@
   "c4c0a9a5a182aa6b": [["label"], ": Inte redo."],
   "c77fb2068a5a56ec": "Leverantörer",
   "3b205a1c17c06fbd": "Favoriter",
+  "c1686e1830394685": "Profiles",
+  "d810ec7c6078968a": ["Ta bort ", ["name"]],
+  "6a0a949f6440b78b": [["max"], " profiles is the limit. Delete one to add another."],
+  "10edef6b24da23f0": {
+    "t": "span",
+    "i": 1,
+    "c": "Save profile"
+  },
+  "c8c3d88c97a0c352": "Save current setup",
   "d567966a45ff32be": "Subagentarbete",
   "4740c38b2edd194d": "Endast läsning. De här subagenterna kan inte ta emot meddelanden.",
   "5a0125dd9241cdec": "Läser in…",
@@ -11568,6 +11682,7 @@
   "8a93e58d6891b837": "Klar",
   "6f1c7414253a4eeb": "Markerar som ej klar...",
   "728c07da35340d07": "Markera som ej klar",
+  "bd15ea6cee9b8ffc": "Woke from snooze: threads settled",
   "a94e98bb5f6ae323": "Vaknade från snooze",
   "cbf009f1ebed77fd": "Den här leverantören stöder inte att konversationshistoriken återställs. Starta en ny tråd i stället.",
   "9f12d507f01db6a8": ["Återanslut ", ["environment"], " innan du återställer kontrollpunkter."],
@@ -17955,7 +18070,6 @@
   "46d65943e4f39c17": ["Aktivera ", ["provider"]],
   "edf15df3ca3a5494": ["Ta bort instansen ", ["instanceId"]],
   "6b841ed86e53896b": "Drivrutin",
-  "2ae162803828606a": "Status",
   "c2beebce85252a36": "Visningsnamn",
   "502e1de56ce98af5": "Instansetikett",
   "9cd256a649ccf009": "Användningsåtkomst",
@@ -18536,7 +18650,6 @@
   "a75a0689bcb3fae9": "Varje körning startar en ny session i den här tråden, utan kontext från tidigare körningar.",
   "1a1bbef01a4c2aaf": "Mål",
   "5c4e7c23312b0d86": "Måltråd",
-  "8b479a8cc85ec5d8": "Sök trådar",
   "93b04434101c9bf1": "Sök bland alla trådar...",
   "541e21fa1e96b792": "Den schemalagda uppgiften är ofullständig",
   "e27927a14d0cbb8a": "Lägg till en titel, prompt, ett projekt och en modell.",
@@ -18866,6 +18979,7 @@
   "ce4c1599719b5fd0": "Radbrytning",
   "50ae4184e50fc9f0": "Kontext i inmatningsfältet",
   "5b0e2687bc15a535": "Sidofältets trådrader",
+  "6e82b6988e6606e8": "Chat font size",
   "7ab7e47220db2448": "Standardläge för filer i diffar",
   "705185649eb930eb": "Blankstegsändringar i diffar",
   "462923364881e9ec": "Öppna panelerna för pull requests och ändringar proaktivt",
@@ -20463,6 +20577,9 @@
   "df44fd2648fe2216": "Körs på den här datorn; agenter startar den själva.",
   "9707bea3eb79cb1a": "Okrypterad HTTP till en annan dator; T3 Code skickar ingen inloggning dit.",
   "87f474254f5564fe": "Avstängd i inställningarna.",
+  "7146ffd6532f52e0": ["Redan i T3 Code. Från ", ["agents"], "."],
+  "2df577e0378886e8": ["Använder SSE, som T3 Code inte stöder. Från ", ["agents"], "."],
+  "79f1be4f3baf28e9": ["Från ", ["agents"], "."],
   "d7bf7c4fdd617190": "Kontrollerar dina MCP-servrar …",
   "0b5843cf39b250c2": "Kunde inte kontrollera dina MCP-servrar",
   "91024f68f8908901": "Inga MCP-servrar",
@@ -20481,6 +20598,21 @@
   "b8754f7527d78d38": "Agenterna slutar få den från T3 Code, och T3 Code loggar ut från den.",
   "e1c877654d08f0ac": "Agenterna slutar få den från T3 Code.",
   "871c4d2ef9412bb1": "Servrar från dina agenters egna konfigurationer. När du lägger till en kopieras den till T3 Code utan att ändra deras filer.",
+  "ce3e67b64d87bb9c": "Loggar ut …",
+  "b8754f7527d78d38": "Agenterna slutar få den från T3 Code, och T3 Code loggar ut från den.",
+  "e1c877654d08f0ac": "Agenterna slutar få den från T3 Code.",
+  "e9527838e38b52d1": "Avstängd i inställningarna. T3 Code har kvar inloggningen.",
+  "3c68f10b11e4853c": "Avstängd i inställningarna.",
+  "17362e8085667426": "Körs på den här datorn; agenter startar den själva.",
+  "03e5beb5c9f04c32": "Okrypterad HTTP till en annan dator; T3 Code skickar ingen inloggning dit.",
+  "473f599abfbde3ca": "Inloggad. Slå på Labs → MCP-gateway så att agenter kan använda den.",
+  "541922f7002fad01": "Slå på Labs → MCP-gateway för att logga in här.",
+  "3813b5c58b2276b0": "Inloggad. Alla agenter når den via T3 Code.",
+  "b693502ec1a40dde": "Loggar in med OAuth. Logga in en gång så kan alla agenter använda den.",
+  "42c76af5160f47ba": "Kunde inte nå den för att kontrollera inloggning.",
+  "eda816c2b93ad4bc": "Använder rubrikerna som anges här. Alla agenter får den.",
+  "881e38e7ede78c94": "Behöver ingen inloggning. Alla agenter får den.",
+  "a50daba49bf3deeb": "Servrar som dina agenter läser in från sina egna konfigurationer. Lägg till en i T3 Code så får alla agenter den, med en enda inloggning som T3 Code håller. Agentens egen konfiguration förblir som den är.",
   "7d15dc75ec276b91": "Läser dina agenters konfigurationer …",
   "14f96c8b70800339": "Det gick inte att läsa dina agenters konfigurationer",
   "afa0931235ed3081": "Inga MCP-servrar hittades",
@@ -20491,6 +20623,7 @@
   "21e94917129d1ec8": "Tillagd",
   "3b7f35692d960ae2": "Stöds inte",
   "954a6cf2ca4a8afd": "Lägg till",
+  "11d647aba8edc375": "Lägg till i T3 Code",
   "885c3f0f158e54e3": "Systemets teckensnitt med fast bredd",
   "fcb3d30a4941a9ff": "Återställ gränssnittets typsnitt till standard",
   "cd06083d34011f56": "Allt utanför kodblock och terminalen.",
@@ -20501,6 +20634,9 @@
   "c74960bb53635836": "Återställ kodtypsnitt till standard",
   "b061a90a3f11d877": "Kodblock, diffar och förhandsvisningar av filer.",
   "b3b936a1193b1c0d": "Teckenstorlek för kod",
+  "6ccc7fedbf65073f": "Message text in the chat transcript. Code blocks follow the code font size.",
+  "a796fc36a618b083": "Reset chat font size to default",
+  "f5b941c80affa265": [["size"], " px"],
   "451a087fb60a4fa5": "Återställ terminaltypsnitt till standard",
   "9a2efe20414f4b20": "Terminalutdata, oberoende av kodblock och diffar.",
   "5d3d77350b09e739": "Teckenstorlek i terminalen",
@@ -20585,7 +20721,6 @@
   "f3df412f1662e110": [["percent"], " % nedladdat"],
   "635dac88b4f0e978": ["Avbryt nedladdningen av ", ["name"]],
   "0387aace40c65bee": ["Sluta använda din ", ["name"], "-fil; filen ligger kvar på disken"],
-  "d810ec7c6078968a": ["Ta bort ", ["name"]],
   "07eef13e9bd59a25": "Lägg till ord, avgränsade med kommatecken",
   "79bd76f73cb78738": ["Lägg till ett ord eller en fras i ", ["label"]],
   "77c7740b0f77268b": ["Alias för ", ["term"]],
@@ -20790,7 +20925,6 @@
   "f07b905ec4f8c3cb": "CLI:t hittades inte i PATH.",
   "08edaeb8f59af541": ["Inte autentiserad · ", ["method"]],
   "95ed222ecd6d69b3": "Installerad · Inloggning inte kontrollerad",
-  "969c6dfdfacd5f51": "Behöver åtgärdas",
   "847d799e8022d258": "Leverantören är installerad, men servern kunde inte verifiera den helt.",
   "93195db6f63012c0": "Inte tillgänglig",
   "0beaafddbbdc15ea": "Leverantören klarade inte sina startkontroller.",
@@ -20909,6 +21043,7 @@
   "083607c9731cf2e5": "dev nightly latest kanal grafik pill etikett dölj ingen",
   "d63f5cf5fed19b5b": "typografi typsnitt familj storlek system sans",
   "12133f2f0cd67b83": "typografi typsnitt familj storlek inmatningsfält inmatning",
+  "0c7a5dcbbf79ea98": "typography size messages transcript text reading",
   "f6fb2301f2796641": "typografi typsnitt familj storlek fast bredd monospace kodblock diffar filförhandsvisningar",
   "a129ff57c65b1a19": "typografi typsnitt familj storlek fast bredd monospace utdata",
   "31ca09a5a167e0ab": "typografi avancerat prompt kod terminal typsnitt familj storlek individuellt",
@@ -21234,18 +21369,32 @@
       }
     ]
   ],
+  "030305088e3af431": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ],
+    ", or in ",
+    ["time"]
+  ],
+  "26eefc67379c4b39": "Settled",
+  "8f5589ea0e66f1d7": "Open",
   "5b43574dce682f85": "Ett fel uppstod",
   "f923e3ed6cf7fd31": "Snooza tråd",
+  "615d2fdc0a93bb24": "Väckt",
   "9440a93941cd8f94": "Konfigurerar",
   "9d97a7f9e1151ede": "Mål",
-  "a64bf8a49e0b84ca": "Arbetar",
   "9842880493c5d4b3": "Väntar",
   "4e36ecfa529e06a6": "Godkännande",
   "853f8ef3cf7eddc8": "Indata",
   "6a2627f2d443b9d1": "Förfrågan",
   "4e2cda7e59c8b279": "Begränsad",
   "f2c2d92538d121a6": "Misslyckades",
-  "615d2fdc0a93bb24": "Väckt",
   "3289313a9cc92802": "Klar",
   "915c92ecde05b381": "Väntar",
   "231c9f85d96ddef0": ["Ärende ", ["key"], ": ", ["title"], ", ", ["state"]],
@@ -21260,6 +21409,7 @@
     ]
   ],
   "5d951bbad16901a1": "Fäst",
+  "837e0e4d41c94621": "Notifications muted",
   "c44f94c59e5d5430": [
     [
       "count",
@@ -21283,6 +21433,7 @@
     }
   ],
   "4b53176b7af3d87a": "Snooza tråd",
+  "1bcc568ceb5d739c": "Until threads settle…",
   "9f20632581a1de90": "Fäst",
   "fcd14f3717170dae": "Lossa",
   "8e800a9dfe7f9487": "Markera som klar",
@@ -21292,7 +21443,6 @@
   "b0b811c800c8af57": "Lossa tråd",
   "4851fe12e61ec84b": "Stäng aviseringen Väckt",
   "4fca00950ff1db87": "Genererar om titeln",
-  "6bf3499c98fc67f2": "Väckt",
   "467c8192b9726ba6": "Markera tråden som ej klar",
   "9e8470dfcf1004d6": "Markera tråden som klar",
   "a50ebf873ed7e8af": [
@@ -21344,6 +21494,26 @@
         "other": ["Kastade ", ["count"], ","]
       }
     ]
+  ],
+  "ab8f710392cbccbd": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "Snoozed",
+        "other": ["Snoozed ", ["count"]]
+      }
+    ],
+    " until ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " thread settles"],
+        "other": [["waiting"], " threads settle"]
+      }
+    ],
+    ","
   ],
   "74285ef9addd8e87": ["startar om om ", ["seconds"], " s"],
   "c277f3ed47d88909": "startar om",
@@ -22879,5 +23049,6 @@
   "b04d07a7e53f477b": "OpenRouter-modellen som transkriberar din diktering.",
   "e7099a2abf7a2773": "tts text till tal uppläsning läs upp röst uppspelning Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["Bevakar pull requests ", ["references"]],
-  "8aa9ad39cfb09049": "Reläet begränsar uppdateringar av agentaktivitet från den här miljön."
+  "8aa9ad39cfb09049": "Reläet begränsar uppdateringar av agentaktivitet från den här miljön.",
+  "f105ebba00bd4f07": "Kunde inte starta en granskningsguide"
 }

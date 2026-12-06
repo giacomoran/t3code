@@ -3698,6 +3698,30 @@
       }
     ]
   ],
+  "eeeab5ece6a726e1": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "b98e87c21895d3ef": [
+    "Snooze until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "5ebdc1e387c8ccc2": "Threads settled",
+  "1ea83462df52ce8d": ["A snooze can wait on up to ", ["max"], " threads."],
   "435de8cfdaf4f8f6": [
     [
       "total",
@@ -7720,8 +7744,12 @@
   "4155b76a259950e4": ["Settle (", ["count"], ")"],
   "09c559484f1464e3": ["Snooze (", ["count"], ")"],
   "bc5ec5a92e253965": "Custom…",
+  "f399a84eaa63dc6a": "Until threads settle…",
   "0dd9c50df357f591": ["Mark unread (", ["count"], ")"],
+  "590947fbce89e3e2": ["Mute notifications (", ["count"], ")"],
+  "291f4ea77256067b": ["Unmute notifications (", ["count"], ")"],
   "fc5b2a4b55f5fcc0": ["Delete (", ["count"], ")"],
+  "333535013f2b0af5": "Failed to update thread notifications",
   "0deb66c028bd202e": [
     [
       "count",
@@ -7813,6 +7841,49 @@
       "v": "v"
     }
   ],
+  "682e28f7474e6999": "All",
+  "a64bf8a49e0b84ca": "Working",
+  "969c6dfdfacd5f51": "Needs attention",
+  "6a77d9517e0a9989": "Idle",
+  "6a542babe388694b": "No other open threads to wait on.",
+  "60763cd79b59d2f5": "No other open threads in this environment to wait on.",
+  "02158996aa76f7f1": "Searching…",
+  "28daa83c1a4633c7": "No threads match.",
+  "44b37b5c333f72d9": "Snooze until threads settle",
+  "1cf91f54ef0970f9": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "This thread returns",
+        "other": ["These ", ["count"], " threads return"]
+      }
+    ],
+    " to your inbox once every thread you pick is settled, archived, or deleted, or after 30 days."
+  ],
+  "8b479a8cc85ec5d8": "Search threads",
+  "751bbebfc77e6cd9": "Search titles, projects, and messages…",
+  "77b412babfa42110": "All machines",
+  "4a60f0faf05b4ef1": "Machine",
+  "2ae162803828606a": "Status",
+  "1acdb7607e8b714c": "Picked threads",
+  "23010467b6ed0fb1": ["Remove ", ["title"]],
+  "32cac5a6b7f84915": "Snooze",
+  "d8d47fece90bab40": {
+    "t": "span",
+    "i": 1,
+    "c": "Navigate"
+  },
+  "be71bcc75a531eda": {
+    "t": "span",
+    "i": 1,
+    "c": "Pick"
+  },
+  "a868534018a892fd": {
+    "t": "span",
+    "i": 1,
+    "c": "Snooze"
+  },
   "5a1318ba39deca58": [
     {
       "i": 1,
@@ -7841,7 +7912,6 @@
   "5bbac0e5afeec779": "Current thread",
   "1f5e04895bb5ed00": ["Thread, ", ["title"]],
   "91dd9851247de1ac": "this environment",
-  "02158996aa76f7f1": "Searching…",
   "4fb8f22ba6bb3b31": "Search failed",
   "06bdcfa05cbfd906": "Choose a thread",
   "113f80410a1d881b": "Search threads or projects...",
@@ -8427,6 +8497,19 @@
   "7c785ec68fc205f5": "Saving…",
   "374caa799474ba78": "Save changes",
   "e075244ca816ebf6": "Save action",
+  "c008f44fde52d858": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ],
+    ": ",
+    ["titles"]
+  ],
   "8775bd380b7c0af6": ["Give ", ["appName"], " access to ", ["owner"]],
   "2705d52ee06ccf36": [
     "It isn't installed there, so GitHub requests for ",
@@ -8450,6 +8533,8 @@
   "3c857a9759c68dc6": "Regenerating…",
   "a63790d180d14271": "Regenerate title",
   "9d28d58651b90271": "Mark unread",
+  "83f4910b9deaae96": "Unmute notifications",
+  "b9d2f18d8979851f": "Mute notifications",
   "37217296b2d03faf": "Move to project…",
   "73b1134b02efda15": "Continue on another machine…",
   "c3f232dde5df8094": "Show all projects",
@@ -8658,6 +8743,26 @@
       {
         "one": [["count"], " draft"],
         "other": [["count"], " drafts"]
+      }
+    ]
+  ],
+  "2b781a6a8d7ca149": [
+    "Snoozed ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ],
+    " until ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " thread settles"],
+        "other": [["waiting"], " threads settle"]
       }
     ]
   ],
@@ -9976,6 +10081,15 @@
   "c4c0a9a5a182aa6b": [["label"], ": Not ready."],
   "c77fb2068a5a56ec": "Providers",
   "3b205a1c17c06fbd": "Favorites",
+  "c1686e1830394685": "Profiles",
+  "d810ec7c6078968a": ["Delete ", ["name"]],
+  "6a0a949f6440b78b": [["max"], " profiles is the limit. Delete one to add another."],
+  "10edef6b24da23f0": {
+    "t": "span",
+    "i": 1,
+    "c": "Save profile"
+  },
+  "c8c3d88c97a0c352": "Save current setup",
   "d567966a45ff32be": "Subagent work",
   "4740c38b2edd194d": "Read only. These subagents cannot take messages.",
   "5a0125dd9241cdec": "Loading…",
@@ -11430,6 +11544,7 @@
   "8a93e58d6891b837": "Settled",
   "6f1c7414253a4eeb": "Un-settling...",
   "728c07da35340d07": "Un-settle",
+  "bd15ea6cee9b8ffc": "Woke from snooze: threads settled",
   "a94e98bb5f6ae323": "Woke from snooze",
   "cbf009f1ebed77fd": "This provider does not support reverting conversation history. Start a new thread instead.",
   "9f12d507f01db6a8": ["Reconnect ", ["environment"], " before reverting checkpoints."],
@@ -17838,7 +17953,6 @@
   "46d65943e4f39c17": ["Enable ", ["provider"]],
   "edf15df3ca3a5494": ["Delete instance ", ["instanceId"]],
   "6b841ed86e53896b": "Driver",
-  "2ae162803828606a": "Status",
   "c2beebce85252a36": "Display name",
   "502e1de56ce98af5": "Instance label",
   "9cd256a649ccf009": "Usage access",
@@ -18421,7 +18535,6 @@
   "a75a0689bcb3fae9": "Each run starts a fresh session in this thread, without earlier runs' context.",
   "1a1bbef01a4c2aaf": "Destination",
   "5c4e7c23312b0d86": "Destination thread",
-  "8b479a8cc85ec5d8": "Search threads",
   "93b04434101c9bf1": "Search all threads...",
   "541e21fa1e96b792": "Scheduled task is incomplete",
   "e27927a14d0cbb8a": "Add a title, prompt, project, and model.",
@@ -18751,6 +18864,7 @@
   "ce4c1599719b5fd0": "Word wrap",
   "50ae4184e50fc9f0": "Composer context",
   "5b0e2687bc15a535": "Sidebar thread rows",
+  "6e82b6988e6606e8": "Chat font size",
   "7ab7e47220db2448": "Default diff file state",
   "705185649eb930eb": "Diff whitespace changes",
   "462923364881e9ec": "Open pull requests and changes panels proactively",
@@ -20324,6 +20438,9 @@
   "df44fd2648fe2216": "Runs on this machine; agents start it themselves.",
   "9707bea3eb79cb1a": "Plain HTTP to another machine; T3 Code won't send it a sign-in.",
   "87f474254f5564fe": "Turned off in settings.",
+  "7146ffd6532f52e0": ["Already in T3 Code. From ", ["agents"], "."],
+  "2df577e0378886e8": ["Uses SSE, which T3 Code doesn't support. From ", ["agents"], "."],
+  "79f1be4f3baf28e9": ["From ", ["agents"], "."],
   "d7bf7c4fdd617190": "Checking your MCP servers…",
   "0b5843cf39b250c2": "Couldn't check your MCP servers",
   "91024f68f8908901": "No MCP servers",
@@ -20342,6 +20459,21 @@
   "b8754f7527d78d38": "Agents stop getting it from T3 Code, and T3 Code signs out of it.",
   "e1c877654d08f0ac": "Agents stop getting it from T3 Code.",
   "871c4d2ef9412bb1": "Servers from your agents' own configs. Adding one copies it to T3 Code without changing their files.",
+  "ce3e67b64d87bb9c": "Signing out…",
+  "b8754f7527d78d38": "Agents stop getting it from T3 Code, and T3 Code signs out of it.",
+  "e1c877654d08f0ac": "Agents stop getting it from T3 Code.",
+  "e9527838e38b52d1": "Turned off in settings. T3 Code still holds its sign-in.",
+  "3c68f10b11e4853c": "Turned off in settings.",
+  "17362e8085667426": "Runs on this machine; agents start it themselves.",
+  "03e5beb5c9f04c32": "Plain HTTP to another machine; T3 Code won't send it a sign-in.",
+  "473f599abfbde3ca": "Signed in. Turn on Labs → MCP gateway for agents to use it.",
+  "541922f7002fad01": "Turn on Labs → MCP gateway to sign in here.",
+  "3813b5c58b2276b0": "Signed in. Every agent reaches it through T3 Code.",
+  "b693502ec1a40dde": "Signs in with OAuth. Sign in once and every agent can use it.",
+  "42c76af5160f47ba": "Couldn't reach it to check for a sign-in.",
+  "eda816c2b93ad4bc": "Uses the headers set here. Every agent gets it.",
+  "881e38e7ede78c94": "Needs no sign-in. Every agent gets it.",
+  "a50daba49bf3deeb": "Servers your agents load from their own configs. Add one to T3 Code and every agent gets it, with one sign-in kept by T3 Code. The agent's own config stays as it is.",
   "7d15dc75ec276b91": "Reading your agents' configs…",
   "14f96c8b70800339": "Couldn't read your agents' configs",
   "afa0931235ed3081": "No MCP servers found",
@@ -20352,6 +20484,7 @@
   "21e94917129d1ec8": "Added",
   "3b7f35692d960ae2": "Unsupported",
   "954a6cf2ca4a8afd": "Add",
+  "11d647aba8edc375": "Add to T3 Code",
   "885c3f0f158e54e3": "System monospace",
   "fcb3d30a4941a9ff": "Reset interface font to default",
   "cd06083d34011f56": "Everything outside code blocks and the terminal.",
@@ -20362,6 +20495,9 @@
   "c74960bb53635836": "Reset code font to default",
   "b061a90a3f11d877": "Code blocks, diffs, and file previews.",
   "b3b936a1193b1c0d": "Code font size",
+  "6ccc7fedbf65073f": "Message text in the chat transcript. Code blocks follow the code font size.",
+  "a796fc36a618b083": "Reset chat font size to default",
+  "f5b941c80affa265": [["size"], " px"],
   "451a087fb60a4fa5": "Reset terminal font to default",
   "9a2efe20414f4b20": "Terminal output, independent from code blocks and diffs.",
   "5d3d77350b09e739": "Terminal font size",
@@ -20440,7 +20576,6 @@
   "f3df412f1662e110": [["percent"], "% downloaded"],
   "635dac88b4f0e978": ["Cancel ", ["name"], " download"],
   "0387aace40c65bee": ["Stop using your ", ["name"], " file; the file stays on disk"],
-  "d810ec7c6078968a": ["Delete ", ["name"]],
   "07eef13e9bd59a25": "Add words, separated by commas",
   "79bd76f73cb78738": ["Add a word or phrase to the ", ["label"]],
   "77c7740b0f77268b": ["Alias for ", ["term"]],
@@ -20639,7 +20774,6 @@
   "f07b905ec4f8c3cb": "CLI not detected on PATH.",
   "08edaeb8f59af541": ["Not authenticated · ", ["method"]],
   "95ed222ecd6d69b3": "Installed · Sign-in not checked",
-  "969c6dfdfacd5f51": "Needs attention",
   "847d799e8022d258": "The provider is installed, but the server could not fully verify it.",
   "93195db6f63012c0": "Unavailable",
   "0beaafddbbdc15ea": "The provider failed its startup checks.",
@@ -20758,6 +20892,7 @@
   "083607c9731cf2e5": "dev nightly latest channel artwork pill label hide none",
   "d63f5cf5fed19b5b": "typography family size system sans",
   "12133f2f0cd67b83": "typography family size composer input",
+  "0c7a5dcbbf79ea98": "typography size messages transcript text reading",
   "f6fb2301f2796641": "typography family size monospace code blocks diffs file previews",
   "a129ff57c65b1a19": "typography family size monospace output",
   "31ca09a5a167e0ab": "typography advanced prompt code terminal font family size individually",
@@ -21077,18 +21212,32 @@
       }
     ]
   ],
+  "030305088e3af431": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ],
+    ", or in ",
+    ["time"]
+  ],
+  "26eefc67379c4b39": "Settled",
+  "8f5589ea0e66f1d7": "Open",
   "5b43574dce682f85": "Error occurred",
   "f923e3ed6cf7fd31": "Snooze thread",
+  "615d2fdc0a93bb24": "Woke",
   "9440a93941cd8f94": "Setting up",
   "9d97a7f9e1151ede": "Goal",
-  "a64bf8a49e0b84ca": "Working",
   "9842880493c5d4b3": "Waiting",
   "4e36ecfa529e06a6": "Approval",
   "853f8ef3cf7eddc8": "Input",
   "6a2627f2d443b9d1": "Request",
   "4e2cda7e59c8b279": "Limited",
   "f2c2d92538d121a6": "Failed",
-  "615d2fdc0a93bb24": "Woke",
   "3289313a9cc92802": "Done",
   "915c92ecde05b381": "Pending",
   "231c9f85d96ddef0": ["Issue ", ["key"], ": ", ["title"], ", ", ["state"]],
@@ -21103,6 +21252,7 @@
     ]
   ],
   "5d951bbad16901a1": "Pinned",
+  "837e0e4d41c94621": "Notifications muted",
   "c44f94c59e5d5430": [
     [
       "count",
@@ -21126,6 +21276,7 @@
     }
   ],
   "4b53176b7af3d87a": "Snooze thread",
+  "1bcc568ceb5d739c": "Until threads settle…",
   "9f20632581a1de90": "Pin",
   "fcd14f3717170dae": "Unpin",
   "8e800a9dfe7f9487": "Settle",
@@ -21135,7 +21286,6 @@
   "b0b811c800c8af57": "Unpin thread",
   "4851fe12e61ec84b": "Dismiss Woke notification",
   "4fca00950ff1db87": "Regenerating title",
-  "6bf3499c98fc67f2": "Woke",
   "467c8192b9726ba6": "Un-settle thread",
   "9e8470dfcf1004d6": "Settle thread",
   "a50ebf873ed7e8af": [
@@ -21187,6 +21337,26 @@
         "other": ["Discarded ", ["count"], ","]
       }
     ]
+  ],
+  "ab8f710392cbccbd": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "Snoozed",
+        "other": ["Snoozed ", ["count"]]
+      }
+    ],
+    " until ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " thread settles"],
+        "other": [["waiting"], " threads settle"]
+      }
+    ],
+    ","
   ],
   "74285ef9addd8e87": ["restarts in ", ["seconds"], "s"],
   "c277f3ed47d88909": "restarting",
@@ -22744,5 +22914,6 @@
   "b04d07a7e53f477b": "The OpenRouter model that transcribes your dictation.",
   "e7099a2abf7a2773": "tts text to speech speak read aloud Grok OpenRouter ElevenLabs voice playback",
   "9cbfb8fc9be6b579": ["Watching pull requests ", ["references"]],
-  "8aa9ad39cfb09049": "Relay is limiting agent activity updates from this environment."
+  "8aa9ad39cfb09049": "Relay is limiting agent activity updates from this environment.",
+  "f105ebba00bd4f07": "Could not start a review guide"
 }

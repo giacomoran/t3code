@@ -3273,6 +3273,30 @@
       }
     ]
   ],
+  "eeeab5ece6a726e1": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "b98e87c21895d3ef": [
+    "Snooze until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "5ebdc1e387c8ccc2": "Threads settled",
+  "1ea83462df52ce8d": ["A snooze can wait on up to ", ["max"], " threads."],
   "435de8cfdaf4f8f6": [["total"], " 个智能体中有 ", ["live"], " 个正在工作"],
   "fdef871fce25764a": [
     [
@@ -7196,8 +7220,12 @@
   "4155b76a259950e4": ["搞定（", ["count"], "）"],
   "09c559484f1464e3": ["稍后处理（", ["count"], "）"],
   "bc5ec5a92e253965": "自定义…",
+  "f399a84eaa63dc6a": "Until threads settle…",
   "0dd9c50df357f591": ["标为未读（", ["count"], "）"],
+  "590947fbce89e3e2": ["Mute notifications (", ["count"], ")"],
+  "291f4ea77256067b": ["Unmute notifications (", ["count"], ")"],
   "fc5b2a4b55f5fcc0": ["删除（", ["count"], "）"],
+  "333535013f2b0af5": "Failed to update thread notifications",
   "0deb66c028bd202e": [
     [
       "count",
@@ -7285,6 +7313,49 @@
       "v": "v"
     }
   ],
+  "682e28f7474e6999": "All",
+  "a64bf8a49e0b84ca": "工作中",
+  "969c6dfdfacd5f51": "需要处理",
+  "6a77d9517e0a9989": "Idle",
+  "6a542babe388694b": "No other open threads to wait on.",
+  "60763cd79b59d2f5": "No other open threads in this environment to wait on.",
+  "02158996aa76f7f1": "正在搜索…",
+  "28daa83c1a4633c7": "No threads match.",
+  "44b37b5c333f72d9": "Snooze until threads settle",
+  "1cf91f54ef0970f9": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "This thread returns",
+        "other": ["These ", ["count"], " threads return"]
+      }
+    ],
+    " to your inbox once every thread you pick is settled, archived, or deleted, or after 30 days."
+  ],
+  "8b479a8cc85ec5d8": "搜索会话",
+  "751bbebfc77e6cd9": "Search titles, projects, and messages…",
+  "77b412babfa42110": "All machines",
+  "4a60f0faf05b4ef1": "Machine",
+  "2ae162803828606a": "状态",
+  "1acdb7607e8b714c": "Picked threads",
+  "23010467b6ed0fb1": ["Remove ", ["title"]],
+  "32cac5a6b7f84915": "Snooze",
+  "d8d47fece90bab40": {
+    "t": "span",
+    "i": 1,
+    "c": "Navigate"
+  },
+  "be71bcc75a531eda": {
+    "t": "span",
+    "i": 1,
+    "c": "Pick"
+  },
+  "a868534018a892fd": {
+    "t": "span",
+    "i": 1,
+    "c": "Snooze"
+  },
   "5a1318ba39deca58": [
     {
       "i": 1,
@@ -7313,7 +7384,6 @@
   "5bbac0e5afeec779": "当前会话",
   "1f5e04895bb5ed00": ["会话，", ["title"]],
   "91dd9851247de1ac": "此环境",
-  "02158996aa76f7f1": "正在搜索…",
   "4fb8f22ba6bb3b31": "搜索失败",
   "06bdcfa05cbfd906": "选择会话",
   "113f80410a1d881b": "搜索会话或项目…",
@@ -7824,6 +7894,19 @@
   "7c785ec68fc205f5": "正在保存…",
   "374caa799474ba78": "保存更改",
   "e075244ca816ebf6": "保存操作",
+  "c008f44fde52d858": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ],
+    ": ",
+    ["titles"]
+  ],
   "8775bd380b7c0af6": ["授予 ", ["appName"], " 访问 ", ["owner"], " 的权限"],
   "2705d52ee06ccf36": [
     "该处尚未安装此应用，因此对 ",
@@ -7847,6 +7930,8 @@
   "3c857a9759c68dc6": "正在重新生成…",
   "a63790d180d14271": "重新生成标题",
   "9d28d58651b90271": "标为未读",
+  "83f4910b9deaae96": "Unmute notifications",
+  "b9d2f18d8979851f": "Mute notifications",
   "37217296b2d03faf": "移至项目…",
   "73b1134b02efda15": "在另一台机器上继续…",
   "c3f232dde5df8094": "显示所有项目",
@@ -8036,6 +8121,26 @@
       "plural",
       {
         "other": [["count"], " 个草稿"]
+      }
+    ]
+  ],
+  "2b781a6a8d7ca149": [
+    "Snoozed ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ],
+    " until ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " thread settles"],
+        "other": [["waiting"], " threads settle"]
       }
     ]
   ],
@@ -9302,6 +9407,15 @@
   "c4c0a9a5a182aa6b": [["label"], "：未就绪。"],
   "c77fb2068a5a56ec": "智能体提供方",
   "3b205a1c17c06fbd": "收藏",
+  "c1686e1830394685": "Profiles",
+  "d810ec7c6078968a": ["删除 ", ["name"]],
+  "6a0a949f6440b78b": [["max"], " profiles is the limit. Delete one to add another."],
+  "10edef6b24da23f0": {
+    "t": "span",
+    "i": 1,
+    "c": "Save profile"
+  },
+  "c8c3d88c97a0c352": "Save current setup",
   "d567966a45ff32be": "子智能体工作",
   "4740c38b2edd194d": "只读。这些子智能体无法接收消息。",
   "5a0125dd9241cdec": "加载中…",
@@ -10700,6 +10814,7 @@
   "8a93e58d6891b837": "已搞定",
   "6f1c7414253a4eeb": "正在恢复会话…",
   "728c07da35340d07": "恢复会话",
+  "bd15ea6cee9b8ffc": "Woke from snooze: threads settled",
   "a94e98bb5f6ae323": "已回到收件箱",
   "cbf009f1ebed77fd": "这个提供方不支持回退对话记录。请改为新建会话。",
   "9f12d507f01db6a8": ["请先重新连接 ", ["environment"], "，再回退检查点。"],
@@ -16799,7 +16914,6 @@
   "46d65943e4f39c17": ["启用 ", ["provider"]],
   "edf15df3ca3a5494": ["删除实例 ", ["instanceId"]],
   "6b841ed86e53896b": "驱动",
-  "2ae162803828606a": "状态",
   "c2beebce85252a36": "显示名称",
   "502e1de56ce98af5": "实例标签",
   "9cd256a649ccf009": "用量访问",
@@ -17347,7 +17461,6 @@
   "a75a0689bcb3fae9": "每次运行都在此会话中使用全新上下文，不包含之前运行的内容。",
   "1a1bbef01a4c2aaf": "目标会话",
   "5c4e7c23312b0d86": "目标会话",
-  "8b479a8cc85ec5d8": "搜索会话",
   "93b04434101c9bf1": "搜索全部会话…",
   "541e21fa1e96b792": "定时任务信息不完整",
   "e27927a14d0cbb8a": "请填写标题、提示词，并选择项目和模型。",
@@ -17665,6 +17778,7 @@
   "ce4c1599719b5fd0": "自动换行",
   "50ae4184e50fc9f0": "输入框上下文",
   "5b0e2687bc15a535": "侧边栏线程行",
+  "6e82b6988e6606e8": "Chat font size",
   "7ab7e47220db2448": "差异文件默认状态",
   "705185649eb930eb": "差异空白字符改动",
   "462923364881e9ec": "自动打开 PR 与改动面板",
@@ -19206,6 +19320,9 @@
   "df44fd2648fe2216": "在本机运行，由代理自行启动。",
   "9707bea3eb79cb1a": "通往其他机器的未加密 HTTP，T3 Code 不会向其发送登录信息。",
   "87f474254f5564fe": "已在设置中关闭。",
+  "7146ffd6532f52e0": ["已在 T3 Code 中。来自 ", ["agents"], "。"],
+  "2df577e0378886e8": ["使用 T3 Code 不支持的 SSE。来自 ", ["agents"], "。"],
+  "79f1be4f3baf28e9": ["来自 ", ["agents"], "。"],
   "d7bf7c4fdd617190": "正在检查你的 MCP 服务器…",
   "0b5843cf39b250c2": "无法检查你的 MCP 服务器",
   "91024f68f8908901": "没有 MCP 服务器",
@@ -19224,6 +19341,21 @@
   "b8754f7527d78d38": "智能体不再从 T3 Code 获取它，T3 Code 也会退出登录。",
   "e1c877654d08f0ac": "智能体不再从 T3 Code 获取它。",
   "871c4d2ef9412bb1": "来自代理自身配置的服务器。添加后会复制到 T3 Code，不会修改原文件。",
+  "ce3e67b64d87bb9c": "正在退出登录…",
+  "b8754f7527d78d38": "智能体不再从 T3 Code 获取它，T3 Code 也会退出登录。",
+  "e1c877654d08f0ac": "智能体不再从 T3 Code 获取它。",
+  "e9527838e38b52d1": "已在设置中关闭。T3 Code 仍保留其登录信息。",
+  "3c68f10b11e4853c": "已在设置中关闭。",
+  "17362e8085667426": "在本机运行，由代理自行启动。",
+  "03e5beb5c9f04c32": "通往其他机器的未加密 HTTP，T3 Code 不会向其发送登录信息。",
+  "473f599abfbde3ca": "已登录。开启 Labs → MCP 网关后代理才能使用。",
+  "541922f7002fad01": "开启 Labs → MCP 网关后才能在此登录。",
+  "3813b5c58b2276b0": "已登录。每个代理都通过 T3 Code 访问它。",
+  "b693502ec1a40dde": "使用 OAuth 登录。登录一次后，每个代理都能使用它。",
+  "42c76af5160f47ba": "无法连接到它以检查是否需要登录。",
+  "eda816c2b93ad4bc": "使用此处设置的标头。每个代理都会获取它。",
+  "881e38e7ede78c94": "无需登录。每个代理都会获取它。",
+  "a50daba49bf3deeb": "你的智能体从自身配置中加载的服务器。添加到 T3 Code 后，每个智能体都能使用它，并由 T3 Code 保存一次登录。智能体自己的配置保持不变。",
   "7d15dc75ec276b91": "正在读取智能体的配置…",
   "14f96c8b70800339": "无法读取智能体的配置",
   "afa0931235ed3081": "未找到 MCP 服务器",
@@ -19234,6 +19366,7 @@
   "21e94917129d1ec8": "已添加",
   "3b7f35692d960ae2": "不支持",
   "954a6cf2ca4a8afd": "添加",
+  "11d647aba8edc375": "添加到 T3 Code",
   "885c3f0f158e54e3": "系统等宽字体",
   "fcb3d30a4941a9ff": "重置界面字体为默认值",
   "cd06083d34011f56": "代码块和终端以外的界面。",
@@ -19244,6 +19377,9 @@
   "c74960bb53635836": "重置代码字体为默认值",
   "b061a90a3f11d877": "代码块、差异和文件预览。",
   "b3b936a1193b1c0d": "代码字号",
+  "6ccc7fedbf65073f": "Message text in the chat transcript. Code blocks follow the code font size.",
+  "a796fc36a618b083": "Reset chat font size to default",
+  "f5b941c80affa265": [["size"], " px"],
   "451a087fb60a4fa5": "重置终端字体为默认值",
   "9a2efe20414f4b20": "终端输出，与代码块和差异视图独立设置。",
   "5d3d77350b09e739": "终端字号",
@@ -19323,7 +19459,6 @@
   "f3df412f1662e110": ["已下载 ", ["percent"], "%"],
   "635dac88b4f0e978": ["取消 ", ["name"], " 下载"],
   "0387aace40c65bee": ["停止使用你的 ", ["name"], " 文件；文件会保留在磁盘上"],
-  "d810ec7c6078968a": ["删除 ", ["name"]],
   "07eef13e9bd59a25": "添加词语，以逗号分隔",
   "79bd76f73cb78738": ["向 ", ["label"], " 添加词语或短语"],
   "77c7740b0f77268b": [["term"], " 的别名"],
@@ -19522,7 +19657,6 @@
   "f07b905ec4f8c3cb": "未在 PATH 中找到 CLI。",
   "08edaeb8f59af541": ["未认证 · ", ["method"]],
   "95ed222ecd6d69b3": "已安装 · 未检查登录状态",
-  "969c6dfdfacd5f51": "需要处理",
   "847d799e8022d258": "提供方已安装，但服务器无法完成验证。",
   "93195db6f63012c0": "不可用",
   "0beaafddbbdc15ea": "提供方未通过启动检查。",
@@ -19641,6 +19775,7 @@
   "083607c9731cf2e5": "dev nightly latest 渠道 插图 胶囊 标签 隐藏 无",
   "d63f5cf5fed19b5b": "排版 字体 字号 系统 无衬线",
   "12133f2f0cd67b83": "排版 字体 字号 输入框 输入",
+  "0c7a5dcbbf79ea98": "typography size messages transcript text reading",
   "f6fb2301f2796641": "排版 字体 字号 等宽 代码块 差异 文件预览",
   "a129ff57c65b1a19": "排版 字体 字号 等宽 输出",
   "31ca09a5a167e0ab": "排版 高级 提示词 代码 终端 字体 字号 单独",
@@ -19929,18 +20064,32 @@
       }
     ]
   ],
+  "030305088e3af431": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ],
+    ", or in ",
+    ["time"]
+  ],
+  "26eefc67379c4b39": "Settled",
+  "8f5589ea0e66f1d7": "Open",
   "5b43574dce682f85": "发生错误",
   "f923e3ed6cf7fd31": "稍后处理",
+  "615d2fdc0a93bb24": "已唤醒",
   "9440a93941cd8f94": "正在设置",
   "9d97a7f9e1151ede": "目标",
-  "a64bf8a49e0b84ca": "工作中",
   "9842880493c5d4b3": "等待中",
   "4e36ecfa529e06a6": "待批准",
   "853f8ef3cf7eddc8": "待输入",
   "6a2627f2d443b9d1": "待响应",
   "4e2cda7e59c8b279": "受限",
   "f2c2d92538d121a6": "失败",
-  "615d2fdc0a93bb24": "已唤醒",
   "3289313a9cc92802": "完成",
   "915c92ecde05b381": "待同步",
   "231c9f85d96ddef0": ["议题 ", ["key"], "：", ["title"], "，", ["state"]],
@@ -19954,6 +20103,7 @@
     ]
   ],
   "5d951bbad16901a1": "已置顶",
+  "837e0e4d41c94621": "Notifications muted",
   "c44f94c59e5d5430": [
     [
       "count",
@@ -19977,6 +20127,7 @@
     " 移交而来"
   ],
   "4b53176b7af3d87a": "稍后处理",
+  "1bcc568ceb5d739c": "Until threads settle…",
   "9f20632581a1de90": "置顶",
   "fcd14f3717170dae": "取消置顶",
   "8e800a9dfe7f9487": "搞定",
@@ -19986,7 +20137,6 @@
   "b0b811c800c8af57": "取消置顶会话",
   "4851fe12e61ec84b": "忽略已唤醒通知",
   "4fca00950ff1db87": "正在重新生成标题",
-  "6bf3499c98fc67f2": "已唤醒",
   "467c8192b9726ba6": "恢复会话",
   "9e8470dfcf1004d6": "搞定",
   "a50ebf873ed7e8af": [
@@ -20038,6 +20188,26 @@
         "other": ["已丢弃 ", ["count"], " 个，"]
       }
     ]
+  ],
+  "ab8f710392cbccbd": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "Snoozed",
+        "other": ["Snoozed ", ["count"]]
+      }
+    ],
+    " until ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " thread settles"],
+        "other": [["waiting"], " threads settle"]
+      }
+    ],
+    ","
   ],
   "74285ef9addd8e87": [["seconds"], " 秒后重启"],
   "c277f3ed47d88909": "正在重启",
@@ -21472,5 +21642,6 @@
   "b04d07a7e53f477b": "用于转写你的听写内容的 OpenRouter 模型。",
   "e7099a2abf7a2773": "tts 文字转语音 朗读 语音 播放 Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["正在监视拉取请求 ", ["references"]],
-  "8aa9ad39cfb09049": "中继正在限制来自此环境的智能体活动更新。"
+  "8aa9ad39cfb09049": "中继正在限制来自此环境的智能体活动更新。",
+  "f105ebba00bd4f07": "无法开始生成审查导览"
 }

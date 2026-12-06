@@ -311,16 +311,6 @@
   "79be67c8885af022": "重新连接",
   "d3525873a1d4f72a": "新标签页",
   "25ac3bfd75b701a9": ["有新设备登录了 ", ["environment"]],
-  "eafabd7f251f7a5b": [
-    "有新设备登录了 ",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个环境"]
-      }
-    ]
-  ],
   "dc169b011b0738a6": [
     ["device"],
     " 已通过 ",
@@ -338,24 +328,6 @@
     "已通过 ",
     ["product"],
     " 连接。如果不是你本人，请在那台电脑的 T3 Code 中前往 设置 → 访问权限 将其移除。"
-  ],
-  "264a434905bff2fe": [
-    ["device"],
-    " 已通过 ",
-    ["product"],
-    " 连接。如果不是你本人，请在每台电脑的 T3 Code 中前往 设置 → 访问权限 将其移除。"
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 台设备"]
-      }
-    ],
-    "已通过 ",
-    ["product"],
-    " 连接。如果不是你本人，请在每台电脑的 T3 Code 中前往 设置 → 访问权限 将其移除。"
   ],
   "1b724aa461039271": "拒绝",
   "24cb27df6ff1c9fc": "批准",
@@ -7410,6 +7382,30 @@
       }
     ]
   ],
+  "eeeab5ece6a726e1": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "b98e87c21895d3ef": [
+    "Snooze until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "5ebdc1e387c8ccc2": "Threads settled",
+  "1ea83462df52ce8d": ["A snooze can wait on up to ", ["max"], " threads."],
   "435de8cfdaf4f8f6": [["total"], " 个智能体中有 ", ["live"], " 个正在工作"],
   "fdef871fce25764a": [
     [
@@ -10114,6 +10110,34 @@
   "607d719bf7cd6933": ["启用 ", ["environment"]],
   "a35685d9ad9de747": "正在加载关联的云环境。",
   "91ca3ba7b2f9d6b6": "没有其他关联的云环境。",
+  "eafabd7f251f7a5b": [
+    "有新设备登录了 ",
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个环境"]
+      }
+    ]
+  ],
+  "264a434905bff2fe": [
+    ["device"],
+    " 已通过 ",
+    ["product"],
+    " 连接。如果不是你本人，请在每台电脑的 T3 Code 中前往 设置 → 访问权限 将其移除。"
+  ],
+  "6d9f3fb9c7f97392": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 台设备"]
+      }
+    ],
+    "已通过 ",
+    ["product"],
+    " 连接。如果不是你本人，请在每台电脑的 T3 Code 中前往 设置 → 访问权限 将其移除。"
+  ],
   "30da3cd3e5597bc9": "可以尝试",
   "561f8e3097bf9636": ["折叠 ", ["environment"], " 的详情"],
   "e3bd74271920fc48": ["展开 ", ["environment"], " 的详情"],
@@ -10335,6 +10359,11 @@
   "002002033d8524aa": ["“", ["title"], "”将被移除。"],
   "1abf6226cbbaa6cb": "放弃",
   "12a912f709be37d3": "无法移除待发送的任务。",
+  "e446130705cc8598": "Could not change thread notifications",
+  "9f617365d289944d": "Update this environment's server to mute thread notifications.",
+  "4ec5b3394ef2574e": "Update this environment's server to snooze until threads settle.",
+  "ec7b0cdfbad3781b": "最近搜索",
+  "864ca44018ff0359": "清除搜索记录",
   "6a66deb361123960": "正在发布评论",
   "75a44bdd14d5f8f2": "评论",
   "77a81425efc4d055": "评论可见范围",
@@ -11560,6 +11589,20 @@
   ],
   "3c7d6219554ab7dc": "附件过多。",
   "7a107d22578ec4fd": [["source"], " 中的 ", ["label"], " 引用"],
+  "44b37b5c333f72d9": "Snooze until threads settle",
+  "d10eb6b2ec804b97": "Wakes when every picked thread settles",
+  "3d4100a88648be13": [["count"], " selected"],
+  "e0a155731ae2ce7f": "Cancel snooze until threads settle",
+  "0aba4df9c994146d": "Search titles, projects, and messages",
+  "77b412babfa42110": "All machines",
+  "085fe97dcaedce43": "Filter threads by machine",
+  "91c3d8fd90228ab3": ["Show ", ["status"], " threads"],
+  "23010467b6ed0fb1": ["Remove ", ["title"]],
+  "0260198015dd4abb": "Nothing to wait on",
+  "86d3b3d2b95e8091": "Every other thread is already settled or archived.",
+  "984280652399655f": "Every other thread here is already settled or archived.",
+  "bafa99f9e99089bd": "Try another search or filter.",
+  "08f88db5893fa577": "Pick threads to wait on",
   "6de8e51516a62beb": ["正在停止工作流 ", ["label"]],
   "008cfd4cecc13fd4": ["停止工作流 ", ["label"]],
   "c601a451642efad7": ["正在停止智能体 ", ["label"]],
@@ -11834,10 +11877,17 @@
   "432b9348e3be0d06": "服务器无法准备分类。",
   "d709f5b9ca38b7d9": "正在发送…",
   "55122b5dbc32e6d1": "提供方发现失败。",
+  "682e28f7474e6999": "All",
+  "a64bf8a49e0b84ca": "工作中",
+  "969c6dfdfacd5f51": "Needs attention",
+  "6a77d9517e0a9989": "Idle",
+  "5e5411c273feed29": [["elapsed"], " ago"],
   "346e42415ac6d374": "更早的输出未显示",
   "fcbb0fb807f28ffe": "显示提供方账户",
   "ee1504893044fff8": "最大化会话",
   "97ef817cf428fd96": "关闭会话",
+  "a7c7e020c4e22e3b": "正在设置",
+  "9842880493c5d4b3": "等待中",
   "d6b473a058bd2034": [
     [
       "count",
@@ -11888,6 +11938,8 @@
     ]
   ],
   "44cce1ae2a0c6181": "整理会话…",
+  "83f4910b9deaae96": "Unmute notifications",
+  "b9d2f18d8979851f": "Mute notifications",
   "76381aba1fa60acd": "请尝试重新复制此会话。",
   "3f2c947ba5cd21d9": "打开会话。向左滑动可归档。",
   "efa198520bc8e843": "打开会话。向左滑动可执行归档和稍后处理操作。",
@@ -11898,6 +11950,7 @@
   "612d4933262f05d8": "打开会话。向左滑动可将会话标为已搞定。",
   "b24786c2d168ef2b": "打开会话。向左滑动可执行搞定和稍后处理操作。",
   "898d04352debc06e": "打开会话",
+  "837e0e4d41c94621": "Notifications muted",
   "a94f4f487f873c7c": "草稿",
   "79e1c2414afe8ab5": "重新连接后发送",
   "b0ee53f27b5d15c8": ["在 ", ["branch"], " 分支新建会话"],
@@ -11944,6 +11997,7 @@
   "b93a0fc300745519": "无法同步消息",
   "31bba4f1e8eedc76": "正在同步消息…",
   "df4264a13829e7f0": "正在加载消息…",
+  "f399a84eaa63dc6a": "Until threads settle…",
   "ed12ae36a17a12b7": [
     [
       "count",
@@ -12743,5 +12797,6 @@
   "ee904ce2d9eb12e8": "无法加载此图片。",
   "3b4425712658dc07": "请在“设置”中允许 T3 Code 添加照片。",
   "9cbfb8fc9be6b579": ["正在监视拉取请求 ", ["references"]],
-  "8aa9ad39cfb09049": "中继正在限制来自此环境的智能体活动更新。"
+  "8aa9ad39cfb09049": "中继正在限制来自此环境的智能体活动更新。",
+  "8d545d54c0a9e950": "隐藏智能体执行的命令、编辑和搜索。“隐藏成功的调用”仍保留失败项；“专注模式”仅显示最终回答。审批、提问和错误始终显示。"
 }

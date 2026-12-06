@@ -60,7 +60,7 @@ const makeLayerTest = (
     layerDatabase,
     NodeCrypto.layer,
     // The worker reads this store; `wrapProjectionStore` gates only the orchestrator's reads.
-    ProjectionStore.layer.pipe(Layer.provide(layerDatabase)),
+    ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest), Layer.provide(layerDatabase)),
     ProviderReplayHarness.layerWithRegistry(
       { name: "snooze-until-settled" },
       ProviderAdapterRegistry.layerFromAdapters([adapter]),

@@ -390,11 +390,14 @@ function SidebarThreadTooltip({
               <HourglassIcon aria-hidden className="size-3 shrink-0 stroke-muted-foreground" />
               <div className="min-w-0 text-foreground/75">
                 {snoozeWakeLabelText !== null &&
-                snoozeWakeLabelText !== m(msg("now", { $context: "a snoozed thread wakes now" }))
-                  ? gt(
-                      "Snoozed until {count, plural, one {{count} thread settles} other {{count} threads settle}}, or in {time}",
-                      { count: snoozeUntilSettled.waitingCount, time: snoozeWakeLabelText },
-                    )
+                snoozeWakeLabelText !== m(msg({ context: "a snoozed thread wakes now" })`now`)
+                  ? gt`Snoozed until ${plural(
+                      { count: snoozeUntilSettled.waitingCount },
+                      {
+                        one: part`${{ count: snoozeUntilSettled.waitingCount }} thread settles`,
+                        other: part`${{ count: snoozeUntilSettled.waitingCount }} threads settle`,
+                      },
+                    )}, or in ${{ time: snoozeWakeLabelText }}`
                   : snoozedUntilSettledLabel(snoozeUntilSettled.waitingCount, m)}
               </div>
             </div>
@@ -405,12 +408,12 @@ function SidebarThreadTooltip({
               >
                 {waitingOn.isSettled ? (
                   <CheckIcon
-                    aria-label={gt("Settled", { $context: "thread state" })}
+                    aria-label={gt({ context: "thread state" })`Settled`}
                     className="size-3 shrink-0 text-success-foreground"
                   />
                 ) : (
                   <CircleDashedIcon
-                    aria-label={gt("Open", { $context: "thread state, not settled yet" })}
+                    aria-label={gt({ context: "thread state, not settled yet" })`Open`}
                     className="size-3 shrink-0"
                   />
                 )}
@@ -761,8 +764,11 @@ type SidebarThreadRowProps = {
   dragOverPinned: boolean;
   sweepAction: SidebarSweepAction | null;
   snoozeWakeLabelText: string | null;
-  /** The clock the snooze labels read, minute-stepped by the sidebar. */
-  snoozeNow: string;
+  /**
+   * The clock a wait on other threads reads. Null for a thread that waits on none, so a
+   * clock that moves on every sidebar render does not re-render every row.
+   */
+  snoozeNow: string | null;
   wokeAt: string | null;
   isActive: boolean;
   // Set on the active row only; scrolls it into view when a reveal is owed.
@@ -910,7 +916,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       : null,
   );
   const snoozeUntilSettled = presentSnoozeUntilSettled(thread, {
-    now: props.snoozeNow,
+    now: props.snoozeNow ?? "",
     shells: snoozeUntilSettledShells,
     resolve: messages,
   });
@@ -2067,6 +2073,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         onSnooze={handleSnoozePreset}
                         timestampFormat={props.timestampFormat}
                         environmentId={thread.environmentId}
+                        threadId={thread.id}
                       />
                     ) : null}
                     {props.settlementSupported ? (

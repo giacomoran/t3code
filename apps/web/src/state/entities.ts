@@ -535,7 +535,6 @@ const reopenedRemoteTasksAtomFamily = Atom.family((key: string) => {
 /** Remote tasks that finished but whose thread on a connected environment is at work again. */
 export function useReopenedRemoteTasks(ref: ScopedThreadRef): ReadonlySet<NodeId> {
   return useAtomValue(reopenedRemoteTasksAtomFamily(threadKey(ref)));
-
 }
 
 export function readEnvironmentSupportsSnoozeUntilSettledLinked(

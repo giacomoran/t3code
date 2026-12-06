@@ -42,7 +42,6 @@ import { describe, expect, it } from "vite-plus/test";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import { makeRawThreadShell, makeThreadShellFixture } from "../../test-fixtures";
 import { threadJumpTarget } from "../keyboard/threadKeyboardShortcuts";
-import { m } from "../../i18n/messages";
 import {
   buildThreadListV2Items,
   buildThreadListV2ListItems,
@@ -97,8 +96,13 @@ describe("resolveThreadListV2SnoozeMenuActions", () => {
         (action) => action.id,
       );
 
-    expect(ids(true)).toEqual(["snooze:after:60", "snooze:custom", "snooze:until-settled"]);
-    expect(ids(false)).toEqual(["snooze:after:60", "snooze:custom"]);
+    expect(ids(true)).toEqual([
+      "snooze:after:60",
+      "snooze:indefinite",
+      "snooze:custom",
+      "snooze:until-settled",
+    ]);
+    expect(ids(false)).toEqual(["snooze:after:60", "snooze:indefinite", "snooze:custom"]);
   });
 });
 

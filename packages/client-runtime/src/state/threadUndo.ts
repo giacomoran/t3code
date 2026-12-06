@@ -160,13 +160,13 @@ export function restoresAfterDeviceCancel(
 
 /**
  * Runs an undo plan step by step. `isThreadDone` reads the client's shells (see
- * `isSnoozeDependencyDone`) for a restored wait on threads.
+ * `isSnoozeDependencyDone`) for a restored wait on threads; without it, such a wait is resent.
  */
 export async function executeThreadUndo<Result>(
   plan: ThreadUndoPlan,
   execute: (step: ThreadUndoStep) => Promise<Result>,
   succeeded: (result: Result) => boolean,
-  isThreadDone: (threadId: ThreadId) => boolean,
+  isThreadDone: (threadId: ThreadId) => boolean = () => false,
 ): Promise<Result> {
   let result = await execute(plan[0]);
   for (const step of plan.slice(1)) {
