@@ -197,13 +197,11 @@ function ChatFontSizeRow() {
   return (
     <SettingsRow
       {...searchableSetting("chat-font-size")}
-      description={gt(
-        "Message text in the chat transcript. Code blocks follow the code font size.",
-      )}
+      description={gt`Message text in the chat transcript. Code blocks follow the code font size.`}
       resetAction={
         settings.fontSizeChat !== DEFAULT_UNIFIED_SETTINGS.fontSizeChat ? (
           <SettingResetButton
-            ariaLabel={gt("Reset chat font size to default")}
+            ariaLabel={gt`Reset chat font size to default`}
             onClick={() => updateSettings({ fontSizeChat: DEFAULT_UNIFIED_SETTINGS.fontSizeChat })}
           />
         ) : null
@@ -223,8 +221,8 @@ function ChatFontSizeRow() {
             }
           }}
         >
-          <SelectTrigger className="w-22 shrink-0" aria-label={gt("Chat font size")}>
-            <SelectValue>{gt("{size} px", { size: settings.fontSizeChat })}</SelectValue>
+          <SelectTrigger className="w-22 shrink-0" aria-label={gt`Chat font size`}>
+            <SelectValue>{gt`${{ size: settings.fontSizeChat }} px`}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
             {Array.from(
@@ -232,7 +230,7 @@ function ChatFontSizeRow() {
               (_, index) => MIN_CHAT_FONT_SIZE + index,
             ).map((px) => (
               <SelectItem hideIndicator key={px} value={String(px)}>
-                {gt("{size} px", { size: px })}
+                {gt`${{ size: px }} px`}
               </SelectItem>
             ))}
           </SelectPopup>
@@ -621,7 +619,7 @@ function FontFamilySettingsRow({
           {Array.from({ length: size.max - size.min + 1 }, (_, index) => size.min + index).map(
             (px) => (
               <SelectItem hideIndicator key={px} value={String(px)}>
-                {gt("{size} px", { size: px })}
+                {gt`${{ size: px }} px`}
               </SelectItem>
             ),
           )}
