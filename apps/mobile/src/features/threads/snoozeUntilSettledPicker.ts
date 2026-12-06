@@ -18,27 +18,27 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 
-import { msg } from "gt-react-native";
+import { msg, type Msg } from "gt-react-native";
 
 import { m, type MessageResolver } from "../../i18n/messages";
 import { relativeTime } from "../../lib/time";
 import { resolveThreadListV2RowStatus } from "./threadListV2";
 
 export const SNOOZE_UNTIL_SETTLED_STATUS_FILTERS = [
-  { value: "all", label: msg("All", { $context: "thread status filter" }) },
-  { value: "working", label: msg("Working", { $context: "thread status" }) },
+  { value: "all", label: msg({ context: "thread status filter" })`All` },
+  { value: "working", label: msg({ context: "thread status" })`Working` },
   { value: "attention", label: msg("Needs attention") },
-  { value: "idle", label: msg("Idle", { $context: "thread status" }) },
+  { value: "idle", label: msg({ context: "thread status" })`Idle` },
 ] as const satisfies ReadonlyArray<{
   readonly value: SnoozeCandidateStatusFilter;
-  readonly label: ReturnType<typeof msg>;
+  readonly label: string | Msg;
 }>;
 
 const STATUS_LABEL = {
-  working: msg("Working", { $context: "thread status" }),
+  working: msg({ context: "thread status" })`Working`,
   attention: msg("Needs attention"),
-  idle: msg("Idle", { $context: "thread status" }),
-} satisfies Record<SnoozeCandidateStatus, ReturnType<typeof msg>>;
+  idle: msg({ context: "thread status" })`Idle`,
+} satisfies Record<SnoozeCandidateStatus, string | Msg>;
 
 export function snoozeUntilSettledCandidateStatus(
   thread: EnvironmentThreadShell,
@@ -154,13 +154,13 @@ export function resolveSnoozeUntilSettledPicker(input: {
       projectTitleOf(thread),
       resolve(STATUS_LABEL[snoozeUntilSettledCandidateStatus(thread)]),
       resolve(
-        msg("{elapsed} ago", {
+        msg`${{
           elapsed: relativeTime(
             resolveThreadActivityTimestamp(thread) ?? thread.createdAt,
             input.nowMs,
             resolve,
           ),
-        }),
+        }} ago`,
       ),
     ]
       .filter((part) => part !== null)

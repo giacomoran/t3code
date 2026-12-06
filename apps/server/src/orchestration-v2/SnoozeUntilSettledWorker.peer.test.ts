@@ -155,7 +155,7 @@ const makeLaptop = Effect.gen(function* () {
   ).pipe(Layer.build);
   const orchestration = yield* Layer.mergeAll(
     layerDatabase,
-    ProjectionStore.layer.pipe(Layer.provide(layerDatabase)),
+    ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest), Layer.provide(layerDatabase)),
     ProviderReplayHarness.layerWithRegistry(
       { name: "snooze-until-settled-linked" },
       ProviderAdapterRegistry.layerFromAdapters([adapter]),

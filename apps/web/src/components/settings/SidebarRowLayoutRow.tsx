@@ -795,6 +795,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
                 sweepAction={null}
                 snoozeWakeLabelText={null}
                 wokeAt={sample.wokeAt}
+                snoozeNow={new Date(now).toISOString()}
                 isActive={sample.thread.id === selectedId}
                 isRouteThread={false}
                 readOpensPullRequestsInRightPanel={() => false}

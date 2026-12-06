@@ -2890,7 +2890,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           ? [
                               {
                                 id: "snooze:until-settled",
-                                label: gt("Until threads settle…"),
+                                label: gt`Until threads settle…`,
                                 disabled: !canOperateThreads(selectedThreads),
                               },
                             ]
@@ -3020,8 +3020,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           toastManager.add(
             stackedThreadToast({
               type: "error",
-              title: gt("Failed to update thread notifications"),
-              description: thrownErrorMessage(error, m) ?? gt("An error occurred."),
+              title: gt`Failed to update thread notifications`,
+              description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
             }),
           );
           return;
@@ -3376,8 +3376,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               toastManager.add(
                 stackedThreadToast({
                   type: "error",
-                  title: gt("Failed to update thread notifications"),
-                  description: thrownErrorMessage(error, m) ?? gt("An error occurred."),
+                  title: gt`Failed to update thread notifications`,
+                  description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
                 }),
               );
             }
@@ -3922,7 +3922,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               : null
                           }
                           wokeAt={threadWokeAt(thread, { now: snoozeNow })}
-                          snoozeNow={snoozeNow}
+                          snoozeNow={
+                            (thread.snoozeUntilSettledThreadIds?.length ?? 0) > 0 ||
+                            (thread.snoozeUntilSettledLinkedThreads?.length ?? 0) > 0
+                              ? snoozeNow
+                              : null
+                          }
                           isActive={routeRowThreadKey === threadKey}
                           revealRef={routeRowThreadKey === threadKey ? revealActiveRow : undefined}
                           isRouteThread={routeThreadKey === threadKey}
