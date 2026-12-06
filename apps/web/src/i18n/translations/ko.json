@@ -3398,6 +3398,30 @@
       }
     ]
   ],
+  "eeeab5ece6a726e1": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "b98e87c21895d3ef": [
+    "Snooze until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ]
+  ],
+  "5ebdc1e387c8ccc2": "Threads settled",
+  "1ea83462df52ce8d": ["A snooze can wait on up to ", ["max"], " threads."],
   "435de8cfdaf4f8f6": ["에이전트 ", ["total"], "개 중 ", ["live"], "개 작업 중"],
   "fdef871fce25764a": [
     [
@@ -7375,8 +7399,12 @@
   "4155b76a259950e4": ["정리(", ["count"], ")"],
   "09c559484f1464e3": ["다시 알림(", ["count"], ")"],
   "bc5ec5a92e253965": "사용자 지정…",
+  "f399a84eaa63dc6a": "Until threads settle…",
   "0dd9c50df357f591": ["읽지 않음으로 표시(", ["count"], ")"],
+  "590947fbce89e3e2": ["Mute notifications (", ["count"], ")"],
+  "291f4ea77256067b": ["Unmute notifications (", ["count"], ")"],
   "fc5b2a4b55f5fcc0": ["삭제(", ["count"], ")"],
+  "333535013f2b0af5": "Failed to update thread notifications",
   "0deb66c028bd202e": [
     [
       "count",
@@ -7464,6 +7492,49 @@
     },
     " 시작됨"
   ],
+  "682e28f7474e6999": "All",
+  "a64bf8a49e0b84ca": "작업 중",
+  "969c6dfdfacd5f51": "확인 필요",
+  "6a77d9517e0a9989": "Idle",
+  "6a542babe388694b": "No other open threads to wait on.",
+  "60763cd79b59d2f5": "No other open threads in this environment to wait on.",
+  "02158996aa76f7f1": "검색하는 중…",
+  "28daa83c1a4633c7": "No threads match.",
+  "44b37b5c333f72d9": "Snooze until threads settle",
+  "1cf91f54ef0970f9": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "This thread returns",
+        "other": ["These ", ["count"], " threads return"]
+      }
+    ],
+    " to your inbox once every thread you pick is settled, archived, or deleted, or after 30 days."
+  ],
+  "8b479a8cc85ec5d8": "스레드 검색",
+  "751bbebfc77e6cd9": "Search titles, projects, and messages…",
+  "77b412babfa42110": "All machines",
+  "4a60f0faf05b4ef1": "Machine",
+  "2ae162803828606a": "상태",
+  "1acdb7607e8b714c": "Picked threads",
+  "23010467b6ed0fb1": ["Remove ", ["title"]],
+  "32cac5a6b7f84915": "Snooze",
+  "d8d47fece90bab40": {
+    "t": "span",
+    "i": 1,
+    "c": "Navigate"
+  },
+  "be71bcc75a531eda": {
+    "t": "span",
+    "i": 1,
+    "c": "Pick"
+  },
+  "a868534018a892fd": {
+    "t": "span",
+    "i": 1,
+    "c": "Snooze"
+  },
   "5a1318ba39deca58": [
     {
       "i": 1,
@@ -7492,7 +7563,6 @@
   "5bbac0e5afeec779": "현재 스레드",
   "1f5e04895bb5ed00": ["스레드, ", ["title"]],
   "91dd9851247de1ac": "이 환경",
-  "02158996aa76f7f1": "검색하는 중…",
   "4fb8f22ba6bb3b31": "검색 실패",
   "06bdcfa05cbfd906": "스레드 선택",
   "113f80410a1d881b": "스레드 또는 프로젝트 검색...",
@@ -8011,6 +8081,19 @@
   "7c785ec68fc205f5": "저장하는 중…",
   "374caa799474ba78": "변경 사항 저장",
   "e075244ca816ebf6": "작업 저장",
+  "c008f44fde52d858": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ],
+    ": ",
+    ["titles"]
+  ],
   "8775bd380b7c0af6": [["appName"], "에 ", ["owner"], " 액세스 권한 부여"],
   "2705d52ee06ccf36": [
     "그곳에 설치되어 있지 않아 ",
@@ -8034,6 +8117,8 @@
   "3c857a9759c68dc6": "다시 생성하는 중…",
   "a63790d180d14271": "제목 다시 생성",
   "9d28d58651b90271": "읽지 않음으로 표시",
+  "83f4910b9deaae96": "Unmute notifications",
+  "b9d2f18d8979851f": "Mute notifications",
   "37217296b2d03faf": "프로젝트로 이동…",
   "73b1134b02efda15": "다른 머신에서 계속…",
   "c3f232dde5df8094": "모든 프로젝트 표시",
@@ -8232,6 +8317,26 @@
       }
     ],
     " 삭제 실행 취소함"
+  ],
+  "2b781a6a8d7ca149": [
+    "Snoozed ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ],
+    " until ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " thread settles"],
+        "other": [["waiting"], " threads settle"]
+      }
+    ]
   ],
   "5c08b15651d839e7": [["shortcut"], "(으)로 실행 취소"],
   "c9d86f68f5e2e61f": "실행 취소",
@@ -9522,6 +9627,15 @@
   "c4c0a9a5a182aa6b": [["label"], ": 준비되지 않음."],
   "c77fb2068a5a56ec": "제공자",
   "3b205a1c17c06fbd": "즐겨찾기",
+  "c1686e1830394685": "Profiles",
+  "d810ec7c6078968a": [["name"], " 삭제"],
+  "6a0a949f6440b78b": [["max"], " profiles is the limit. Delete one to add another."],
+  "10edef6b24da23f0": {
+    "t": "span",
+    "i": 1,
+    "c": "Save profile"
+  },
+  "c8c3d88c97a0c352": "Save current setup",
   "d567966a45ff32be": "서브에이전트 작업",
   "4740c38b2edd194d": "읽기 전용입니다. 이 서브에이전트는 메시지를 받을 수 없습니다.",
   "5a0125dd9241cdec": "불러오는 중…",
@@ -10945,6 +11059,7 @@
   "8a93e58d6891b837": "정리됨",
   "6f1c7414253a4eeb": "정리 취소하는 중...",
   "728c07da35340d07": "정리 취소",
+  "bd15ea6cee9b8ffc": "Woke from snooze: threads settled",
   "a94e98bb5f6ae323": "다시 알림에서 깨어남",
   "cbf009f1ebed77fd": "이 제공자는 대화 기록 되돌리기를 지원하지 않습니다. 대신 새 스레드를 시작하세요.",
   "9f12d507f01db6a8": ["체크포인트를 되돌리기 전에 ", ["environment"], "을(를) 다시 연결하세요."],
@@ -17096,7 +17211,6 @@
   "46d65943e4f39c17": [["provider"], " 사용"],
   "edf15df3ca3a5494": ["인스턴스 ", ["instanceId"], " 삭제"],
   "6b841ed86e53896b": "드라이버",
-  "2ae162803828606a": "상태",
   "c2beebce85252a36": "표시 이름",
   "502e1de56ce98af5": "인스턴스 레이블",
   "9cd256a649ccf009": "사용량 접근",
@@ -17653,7 +17767,6 @@
   "a75a0689bcb3fae9": "실행할 때마다 이 스레드에서 이전 실행의 컨텍스트 없이 새 세션을 시작합니다.",
   "1a1bbef01a4c2aaf": "대상",
   "5c4e7c23312b0d86": "대상 스레드",
-  "8b479a8cc85ec5d8": "스레드 검색",
   "93b04434101c9bf1": "모든 스레드 검색...",
   "541e21fa1e96b792": "예약된 작업이 완전하지 않습니다",
   "e27927a14d0cbb8a": "제목, 프롬프트, 프로젝트, 모델을 추가하세요.",
@@ -17975,6 +18088,7 @@
   "ce4c1599719b5fd0": "자동 줄 바꿈",
   "50ae4184e50fc9f0": "입력창 컨텍스트",
   "5b0e2687bc15a535": "사이드바 스레드 행",
+  "6e82b6988e6606e8": "Chat font size",
   "7ab7e47220db2448": "기본 변경 파일 상태",
   "705185649eb930eb": "공백 변경 사항",
   "462923364881e9ec": "풀 리퀘스트 및 변경 사항 패널 미리 열기",
@@ -19530,6 +19644,9 @@
   "df44fd2648fe2216": "이 컴퓨터에서 실행되며 에이전트가 직접 시작합니다.",
   "9707bea3eb79cb1a": "다른 컴퓨터로 가는 암호화되지 않은 HTTP이므로 T3 Code가 로그인 정보를 보내지 않습니다.",
   "87f474254f5564fe": "설정에서 꺼져 있습니다.",
+  "7146ffd6532f52e0": ["이미 T3 Code에 있습니다. 출처: ", ["agents"], "."],
+  "2df577e0378886e8": ["T3 Code가 지원하지 않는 SSE를 사용합니다. 출처: ", ["agents"], "."],
+  "79f1be4f3baf28e9": ["출처: ", ["agents"], "."],
   "d7bf7c4fdd617190": "MCP 서버를 확인하는 중…",
   "0b5843cf39b250c2": "MCP 서버를 확인하지 못했습니다",
   "91024f68f8908901": "MCP 서버 없음",
@@ -19548,6 +19665,21 @@
   "b8754f7527d78d38": "에이전트가 더 이상 T3 Code에서 받지 않으며, T3 Code는 로그아웃합니다.",
   "e1c877654d08f0ac": "에이전트가 더 이상 T3 Code에서 받지 않습니다.",
   "871c4d2ef9412bb1": "에이전트 자체 설정에 있는 서버입니다. 추가하면 원본 파일을 바꾸지 않고 T3 Code로 복사합니다.",
+  "ce3e67b64d87bb9c": "로그아웃하는 중…",
+  "b8754f7527d78d38": "에이전트가 더 이상 T3 Code에서 받지 않으며, T3 Code는 로그아웃합니다.",
+  "e1c877654d08f0ac": "에이전트가 더 이상 T3 Code에서 받지 않습니다.",
+  "e9527838e38b52d1": "설정에서 꺼져 있습니다. T3 Code가 로그인 정보를 계속 보관합니다.",
+  "3c68f10b11e4853c": "설정에서 꺼져 있습니다.",
+  "17362e8085667426": "이 컴퓨터에서 실행되며 에이전트가 직접 시작합니다.",
+  "03e5beb5c9f04c32": "다른 컴퓨터로 가는 암호화되지 않은 HTTP이므로 T3 Code가 로그인 정보를 보내지 않습니다.",
+  "473f599abfbde3ca": "로그인됨. 에이전트가 사용하려면 Labs → MCP 게이트웨이를 켜세요.",
+  "541922f7002fad01": "여기서 로그인하려면 Labs → MCP 게이트웨이를 켜세요.",
+  "3813b5c58b2276b0": "로그인됨. 모든 에이전트가 T3 Code를 거쳐 사용합니다.",
+  "b693502ec1a40dde": "OAuth로 로그인합니다. 한 번 로그인하면 모든 에이전트가 사용할 수 있습니다.",
+  "42c76af5160f47ba": "로그인 필요 여부를 확인하려 했지만 연결하지 못했습니다.",
+  "eda816c2b93ad4bc": "여기서 설정한 헤더를 사용합니다. 모든 에이전트가 받습니다.",
+  "881e38e7ede78c94": "로그인이 필요 없습니다. 모든 에이전트가 받습니다.",
+  "a50daba49bf3deeb": "에이전트가 자체 설정에서 불러오는 서버입니다. T3 Code에 추가하면 T3 Code가 보관하는 한 번의 로그인으로 모든 에이전트가 사용합니다. 에이전트 자체 설정은 그대로 유지됩니다.",
   "7d15dc75ec276b91": "에이전트 설정을 읽는 중…",
   "14f96c8b70800339": "에이전트 설정을 읽지 못했습니다",
   "afa0931235ed3081": "MCP 서버를 찾지 못했습니다",
@@ -19558,6 +19690,7 @@
   "21e94917129d1ec8": "추가됨",
   "3b7f35692d960ae2": "지원 안 됨",
   "954a6cf2ca4a8afd": "추가",
+  "11d647aba8edc375": "T3 Code에 추가",
   "885c3f0f158e54e3": "시스템 고정폭",
   "fcb3d30a4941a9ff": "인터페이스 글꼴 기본값으로 재설정",
   "cd06083d34011f56": "코드 블록과 터미널을 제외한 모든 부분입니다.",
@@ -19568,6 +19701,9 @@
   "c74960bb53635836": "코드 글꼴 기본값으로 재설정",
   "b061a90a3f11d877": "코드 블록, 변경 사항, 파일 미리 보기입니다.",
   "b3b936a1193b1c0d": "코드 글꼴 크기",
+  "6ccc7fedbf65073f": "Message text in the chat transcript. Code blocks follow the code font size.",
+  "a796fc36a618b083": "Reset chat font size to default",
+  "f5b941c80affa265": [["size"], " px"],
   "451a087fb60a4fa5": "터미널 글꼴 기본값으로 재설정",
   "9a2efe20414f4b20": "코드 블록 및 변경 사항과 별개인 터미널 출력입니다.",
   "5d3d77350b09e739": "터미널 글꼴 크기",
@@ -19655,7 +19791,6 @@
   "f3df412f1662e110": [["percent"], "% 다운로드됨"],
   "635dac88b4f0e978": [["name"], " 다운로드 취소"],
   "0387aace40c65bee": [["name"], " 파일 사용 중지. 파일은 디스크에 남습니다"],
-  "d810ec7c6078968a": [["name"], " 삭제"],
   "07eef13e9bd59a25": "쉼표로 구분해 단어 추가",
   "79bd76f73cb78738": [["label"], "에 단어나 구문 추가"],
   "77c7740b0f77268b": [["term"], "의 별칭"],
@@ -19861,7 +19996,6 @@
   "f07b905ec4f8c3cb": "PATH에서 CLI를 찾을 수 없습니다.",
   "08edaeb8f59af541": ["인증되지 않음 · ", ["method"]],
   "95ed222ecd6d69b3": "설치됨 · 로그인 확인 안 됨",
-  "969c6dfdfacd5f51": "확인 필요",
   "847d799e8022d258": "제공자가 설치되어 있지만 서버에서 완전히 확인하지 못했습니다.",
   "93195db6f63012c0": "사용할 수 없음",
   "0beaafddbbdc15ea": "제공자가 시작 검사에 실패했습니다.",
@@ -19980,6 +20114,7 @@
   "083607c9731cf2e5": "dev nightly latest 채널 아트워크 알약 레이블 숨기기 없음",
   "d63f5cf5fed19b5b": "타이포그래피 글꼴 크기 시스템 산세리프",
   "12133f2f0cd67b83": "타이포그래피 글꼴 크기 입력창 입력",
+  "0c7a5dcbbf79ea98": "typography size messages transcript text reading",
   "f6fb2301f2796641": "타이포그래피 글꼴 크기 고정폭 코드 블록 변경 사항 파일 미리 보기",
   "a129ff57c65b1a19": "타이포그래피 글꼴 크기 고정폭 출력",
   "31ca09a5a167e0ab": "타이포그래피 고급 프롬프트 코드 터미널 글꼴 크기 개별",
@@ -20282,18 +20417,32 @@
       }
     ]
   ],
+  "030305088e3af431": [
+    "Snoozed until ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread settles"],
+        "other": [["count"], " threads settle"]
+      }
+    ],
+    ", or in ",
+    ["time"]
+  ],
+  "26eefc67379c4b39": "Settled",
+  "8f5589ea0e66f1d7": "Open",
   "5b43574dce682f85": "오류가 발생했습니다",
   "f923e3ed6cf7fd31": "스레드 다시 알림",
+  "615d2fdc0a93bb24": "깨어남",
   "9440a93941cd8f94": "설정 중",
   "9d97a7f9e1151ede": "목표",
-  "a64bf8a49e0b84ca": "작업 중",
   "9842880493c5d4b3": "대기 중",
   "4e36ecfa529e06a6": "승인",
   "853f8ef3cf7eddc8": "입력",
   "6a2627f2d443b9d1": "요청",
   "4e2cda7e59c8b279": "한도 도달",
   "f2c2d92538d121a6": "실패",
-  "615d2fdc0a93bb24": "깨어남",
   "3289313a9cc92802": "완료",
   "915c92ecde05b381": "대기 중",
   "231c9f85d96ddef0": ["이슈 ", ["key"], ": ", ["title"], ", ", ["state"]],
@@ -20307,6 +20456,7 @@
     ]
   ],
   "5d951bbad16901a1": "고정됨",
+  "837e0e4d41c94621": "Notifications muted",
   "c44f94c59e5d5430": [
     [
       "count",
@@ -20329,6 +20479,7 @@
     "에서 넘겨받음"
   ],
   "4b53176b7af3d87a": "스레드 다시 알림",
+  "1bcc568ceb5d739c": "Until threads settle…",
   "9f20632581a1de90": "고정",
   "fcd14f3717170dae": "고정 해제",
   "8e800a9dfe7f9487": "정리",
@@ -20338,7 +20489,6 @@
   "b0b811c800c8af57": "스레드 고정 해제",
   "4851fe12e61ec84b": "깨어남 알림 닫기",
   "4fca00950ff1db87": "제목 다시 생성 중",
-  "6bf3499c98fc67f2": "깨어남",
   "467c8192b9726ba6": "스레드 정리 취소",
   "9e8470dfcf1004d6": "스레드 정리",
   "a50ebf873ed7e8af": [
@@ -20390,6 +20540,26 @@
         "other": [["count"], "개 삭제됨,"]
       }
     ]
+  ],
+  "ab8f710392cbccbd": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "Snoozed",
+        "other": ["Snoozed ", ["count"]]
+      }
+    ],
+    " until ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " thread settles"],
+        "other": [["waiting"], " threads settle"]
+      }
+    ],
+    ","
   ],
   "74285ef9addd8e87": [["seconds"], "초 후 다시 시작"],
   "c277f3ed47d88909": "다시 시작 중",
@@ -21853,5 +22023,6 @@
   "b04d07a7e53f477b": "받아쓰기를 전사하는 OpenRouter 모델입니다.",
   "e7099a2abf7a2773": "tts 텍스트 음성 변환 소리 내어 읽기 음성 재생 Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["풀 리퀘스트 ", ["references"], " 감시 중"],
-  "8aa9ad39cfb09049": "릴레이가 이 환경의 에이전트 활동 업데이트를 제한하고 있습니다."
+  "8aa9ad39cfb09049": "릴레이가 이 환경의 에이전트 활동 업데이트를 제한하고 있습니다.",
+  "f105ebba00bd4f07": "검토 가이드를 시작할 수 없습니다"
 }
