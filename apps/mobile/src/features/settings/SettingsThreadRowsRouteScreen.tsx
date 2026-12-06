@@ -384,6 +384,7 @@ export function SettingsThreadRowsRouteScreen() {
                   variant="card"
                   pinned={sample.pinned}
                   wokeAt={sample.wokeAt}
+                  wokeLabel={null}
                   timeLabel={formatCompactRelativeTime(
                     resolveThreadActivityTimestamp(sample.thread) ?? sample.thread.createdAt,
                     m,
@@ -421,11 +422,14 @@ export function SettingsThreadRowsRouteScreen() {
                   onPinThread={noop}
                   onUnpinThread={noop}
                   onSetThreadAutoSettle={noop}
+                  onSetThreadNotificationsMuted={noop}
                   settlementSupported={false}
                   snoozeSupported={false}
                   snoozePresets={undefined}
                   pinningSupported={false}
                   autoSettleOptOutSupported={false}
+                  notificationMutingSupported={false}
+                  snoozeUntilSettledSupported={false}
                   titleRegenerationSupported={false}
                   canOperateThread={false}
                   triageOnly={false}

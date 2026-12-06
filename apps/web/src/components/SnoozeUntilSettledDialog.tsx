@@ -20,7 +20,7 @@ import {
   type ScopedThreadRef,
   type ThreadId,
 } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, part, plural, T, useGT, useMessages, type Msg } from "gt-react";
 import { ArrowDownIcon, ArrowUpIcon, SearchIcon, XIcon } from "lucide-react";
 
 import { useNowMinute } from "../hooks/useNowMinute";
@@ -34,7 +34,7 @@ import { useConnectedEnvironmentIds, useEnvironmentIdentities } from "../state/e
 import { useLinkedEnvironments } from "../state/peerLinks";
 import { useThreadSearch } from "../state/queries";
 import { formatRelativeTimeLabel } from "../timestampFormat";
-import { resolveSidebarRowStatus } from "./Sidebar.logic";
+import { resolveThreadListRowStatus } from "@t3tools/client-runtime/state/thread-status";
 import type { SnoozeChoice } from "./Sidebar.snooze";
 import {
   moveHighlightedThreadKey,
@@ -103,28 +103,28 @@ export function SnoozeUntilSettledDialogHost() {
 
 const STATUS_FILTERS: ReadonlyArray<{
   readonly value: SnoozeCandidateStatusFilter;
-  readonly label: string;
+  readonly label: string | Msg;
 }> = [
-  { value: "all", label: msg("All", { $context: "thread status filter" }) },
-  { value: "working", label: msg("Working", { $context: "thread status" }) },
+  { value: "all", label: msg({ context: "thread status filter" })`All` },
+  { value: "working", label: msg({ context: "thread status" })`Working` },
   { value: "attention", label: msg("Needs attention") },
-  { value: "idle", label: msg("Idle", { $context: "thread status" }) },
+  { value: "idle", label: msg({ context: "thread status" })`Idle` },
 ];
 
 const STATUS_PRESENTATION = {
   working: {
-    label: msg("Working", { $context: "thread status" }),
+    label: msg({ context: "thread status" })`Working`,
     className: "text-info-foreground",
   },
   attention: { label: msg("Needs attention"), className: "text-warning-foreground" },
-  idle: { label: msg("Idle", { $context: "thread status" }), className: "text-muted-foreground" },
-} satisfies Record<SnoozeCandidateStatus, { label: string; className: string }>;
+  idle: { label: msg({ context: "thread status" })`Idle`, className: "text-muted-foreground" },
+} satisfies Record<SnoozeCandidateStatus, { label: string | Msg; className: string }>;
 
 const ALL_PROJECTS = "all";
 const ALL_ENVIRONMENTS = "all";
 
 function statusOf(thread: EnvironmentThreadShell): SnoozeCandidateStatus {
-  return snoozeCandidateStatus(resolveSidebarRowStatus(thread));
+  return snoozeCandidateStatus(resolveThreadListRowStatus(thread));
 }
 
 function refOf(thread: EnvironmentThreadShell): ScopedThreadRef {
@@ -195,7 +195,9 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
   const messageSearch = useThreadSearch(
     searchEnvironmentIds,
     query,
-    project === null ? {} : { projectIds: [project.projectId] },
+    project === null
+      ? {}
+      : { projectIdsByEnvironment: { [project.environmentId]: [project.projectId] } },
   );
   const messageMatchThreadKeys = new Set(messageSearch.matches.map(scopedThreadKey));
 
@@ -317,11 +319,11 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
   const emptyMessage =
     openThreads.length === 0
       ? showsEnvironments
-        ? gt("No other open threads to wait on.")
-        : gt("No other open threads in this environment to wait on.")
+        ? gt`No other open threads to wait on.`
+        : gt`No other open threads in this environment to wait on.`
       : messageSearch.isPending
-        ? gt("Searching…")
-        : gt("No threads match.");
+        ? gt`Searching…`
+        : gt`No threads match.`;
 
   return (
     <Dialog
@@ -332,12 +334,15 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
     >
       <DialogPopup className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{gt("Snooze until threads settle")}</DialogTitle>
+          <DialogTitle>{gt`Snooze until threads settle`}</DialogTitle>
           <DialogDescription>
-            {gt(
-              "{count, plural, =1 {This thread returns} other {These {count} threads return}} to your inbox once every thread you pick is settled, archived, or deleted, or after 30 days.",
+            {gt`${plural(
               { count: snoozedCount },
-            )}
+              {
+                "=1": "This thread returns",
+                other: part`These ${{ count: snoozedCount }} threads return`,
+              },
+            )} to your inbox once every thread you pick is settled, archived, or deleted, or after 30 days.`}
           </DialogDescription>
         </DialogHeader>
         <div className="flex min-h-0 flex-col gap-3 px-6 pb-4">
@@ -346,12 +351,12 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
             type="search"
             size="lg"
             role="combobox"
-            aria-label={gt("Search threads")}
+            aria-label={gt`Search threads`}
             aria-controls={listId}
             aria-expanded
             aria-autocomplete="list"
             aria-activedescendant={highlighted === null ? undefined : optionId(highlighted)}
-            placeholder={gt("Search titles, projects, and messages…")}
+            placeholder={gt`Search titles, projects, and messages…`}
             value={query}
             onChange={(event) => {
               const value = event.target.value;
@@ -364,7 +369,7 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
               <Select
                 value={environmentFilter ?? ALL_ENVIRONMENTS}
                 items={{
-                  [ALL_ENVIRONMENTS]: gt("All machines"),
+                  [ALL_ENVIRONMENTS]: gt`All machines`,
                   ...Object.fromEntries(
                     environmentIds.map((candidate) => [
                       candidate,
@@ -380,11 +385,11 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
                   });
                 }}
               >
-                <SelectTrigger size="sm" className="w-auto min-w-36" aria-label={gt("Machine")}>
+                <SelectTrigger size="sm" className="w-auto min-w-36" aria-label={gt`Machine`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectPopup>
-                  <SelectItem value={ALL_ENVIRONMENTS}>{gt("All machines")}</SelectItem>
+                  <SelectItem value={ALL_ENVIRONMENTS}>{gt`All machines`}</SelectItem>
                   {environmentIds.map((candidate) => (
                     <SelectItem key={candidate} value={candidate}>
                       {environmentLabelById.get(candidate) ?? candidate}
@@ -396,7 +401,7 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
             <Select
               value={project === null ? ALL_PROJECTS : scopedProjectKey(project)}
               items={{
-                [ALL_PROJECTS]: gt("All projects"),
+                [ALL_PROJECTS]: gt`All projects`,
                 ...Object.fromEntries(
                   projectOptions.map((option) => [
                     scopedProjectKey(option.project),
@@ -411,11 +416,11 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
                 narrow(() => setProject(option?.project ?? null));
               }}
             >
-              <SelectTrigger size="sm" className="w-auto min-w-36" aria-label={gt("Project")}>
+              <SelectTrigger size="sm" className="w-auto min-w-36" aria-label={gt`Project`}>
                 <SelectValue />
               </SelectTrigger>
               <SelectPopup>
-                <SelectItem value={ALL_PROJECTS}>{gt("All projects")}</SelectItem>
+                <SelectItem value={ALL_PROJECTS}>{gt`All projects`}</SelectItem>
                 {projectOptions.map((option) => (
                   <SelectItem
                     key={scopedProjectKey(option.project)}
@@ -427,7 +432,7 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
               </SelectPopup>
             </Select>
             <ToggleGroup
-              aria-label={gt("Status")}
+              aria-label={gt`Status`}
               value={[status]}
               onValueChange={(next) => {
                 const value = STATUS_FILTERS.find((filter) => filter.value === next[0])?.value;
@@ -442,7 +447,7 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
             </ToggleGroup>
           </div>
           {selectedThreads.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5" aria-label={gt("Picked threads")}>
+            <div className="flex flex-wrap gap-1.5" aria-label={gt`Picked threads`}>
               {selectedThreads.map((thread) => (
                 <Badge
                   key={scopedThreadKey(refOf(thread))}
@@ -455,7 +460,7 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
                     type="button"
                     size="icon-micro"
                     variant="ghost-muted"
-                    aria-label={gt("Remove {title}", { title: thread.title })}
+                    aria-label={gt`Remove ${{ title: thread.title }}`}
                     onClick={() => toggle(refOf(thread))}
                   >
                     <XIcon />
@@ -470,7 +475,7 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
           <div
             id={listId}
             role="listbox"
-            aria-label={gt("Threads")}
+            aria-label={gt`Threads`}
             aria-multiselectable
             className="-mx-2 max-h-[min(22rem,50vh)] min-h-24 overflow-y-auto"
           >
@@ -573,7 +578,7 @@ function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
             onClick={() => confirm(selectedThreads.map(refOf))}
           >
             {selectedThreads.length === 0
-              ? gt("Snooze", { $context: "button: snooze the thread" })
+              ? gt({ context: "button: snooze the thread" })`Snooze`
               : snoozeUntilSettledActionLabel(selectedThreads.length, messages)}
           </Button>
         </DialogFooter>
