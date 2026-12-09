@@ -12,7 +12,7 @@ import {
 } from "./chat/threadContextDrag";
 import { discardComposerDraft } from "../lib/discardComposerDraft";
 import { requestCustomSnooze } from "./customSnoozeDialogStore";
-import { requestSnoozeUntilSettled } from "./SnoozeUntilSettledDialog";
+import { requestSnoozeUntilSettled } from "./snoozeUntilSettledDialogStore";
 import { useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
 import { Atom } from "effect/reactivity";

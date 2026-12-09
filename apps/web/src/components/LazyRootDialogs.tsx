@@ -2,10 +2,19 @@ import { useAtomValue } from "@effect/atom-react";
 import { lazy, Suspense, useEffect } from "react";
 
 import { finishCustomSnooze, useCustomSnoozeRequest } from "./customSnoozeDialogStore";
+import {
+  finishSnoozeUntilSettled,
+  useSnoozeUntilSettledRequest,
+} from "./snoozeUntilSettledDialogStore";
 import { mcpAppDialogRequestAtom } from "./mcp/useInAnotherAppDialogStore";
 
 const LazyCustomSnoozeDialog = lazy(() =>
   import("./CustomSnoozeDialog").then((module) => ({ default: module.CustomSnoozeDialog })),
+);
+const LazySnoozeUntilSettledDialog = lazy(() =>
+  import("./SnoozeUntilSettledDialog").then((module) => ({
+    default: module.SnoozeUntilSettledDialog,
+  })),
 );
 const LazyUseInAnotherAppDialog = lazy(() =>
   import("./mcp/UseInAnotherAppDialog").then((module) => ({
@@ -21,6 +30,22 @@ export function CustomSnoozeDialogHost() {
   return (
     <Suspense fallback={null}>
       <LazyCustomSnoozeDialog />
+    </Suspense>
+  );
+}
+
+export function SnoozeUntilSettledDialogHost() {
+  const request = useSnoozeUntilSettledRequest((state) => state.request);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- resolves any pending snooze request promise with null when the dialog host unmounts
+  useEffect(() => () => finishSnoozeUntilSettled(null), []);
+  if (!request) return null;
+  return (
+    <Suspense fallback={null}>
+      <LazySnoozeUntilSettledDialog
+        key={request.id}
+        environmentId={request.environmentId}
+        excludeThreadIds={request.excludeThreadIds}
+      />
     </Suspense>
   );
 }

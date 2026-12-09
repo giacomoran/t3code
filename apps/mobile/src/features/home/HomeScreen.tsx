@@ -17,11 +17,7 @@ import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-gro
 import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-search";
 import type { SnoozeUntilSettledLists } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
 import type { ThreadSelectionState } from "@t3tools/client-runtime/state/thread-selection";
-import {
-  type EnvironmentId,
-  type SidebarProjectGroupingMode,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { type EnvironmentId, type SidebarProjectGroupingMode } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   use,

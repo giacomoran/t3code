@@ -702,6 +702,7 @@ it("anchors a scrolled thread list only when new active chats are inserted", () 
     snoozed: false,
     pinned,
     wokeAt: null,
+    wokeLabel: null,
     isLast: false,
   });
   const list = (ids: ReadonlyArray<ReturnType<typeof row>>) =>

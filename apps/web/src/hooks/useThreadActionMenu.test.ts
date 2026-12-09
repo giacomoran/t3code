@@ -36,7 +36,7 @@ function recordEffect(action: string) {
 }
 
 vi.mock("../components/customSnoozeDialogStore", () => ({ requestCustomSnooze: vi.fn() }));
-vi.mock("../components/SnoozeUntilSettledDialog", () => ({
+vi.mock("../components/snoozeUntilSettledDialogStore", () => ({
   requestSnoozeUntilSettled: vi.fn(),
 }));
 vi.mock("react", () => ({

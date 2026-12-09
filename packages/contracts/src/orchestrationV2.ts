@@ -2746,6 +2746,10 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   unsettledAt: OrchestrationV2ThreadShell.fields.unsettledAt,
   snoozedUntil: OrchestrationV2ThreadShell.fields.snoozedUntil,
   snoozedAt: OrchestrationV2ThreadShell.fields.snoozedAt,
+  snoozeUntilSettledThreadIds: OrchestrationV2ThreadShell.fields.snoozeUntilSettledThreadIds,
+  snoozeUntilSettledLinkedThreads:
+    OrchestrationV2ThreadShell.fields.snoozeUntilSettledLinkedThreads,
+  notificationsMuted: OrchestrationV2ThreadShell.fields.notificationsMuted,
   limitRecovery: OrchestrationV2ThreadShell.fields.limitRecovery,
   pinnedAt: OrchestrationV2ThreadShell.fields.pinnedAt,
   autoSettleDisabledAt: OrchestrationV2ThreadShell.fields.autoSettleDisabledAt,
