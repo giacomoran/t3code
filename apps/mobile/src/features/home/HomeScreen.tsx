@@ -37,6 +37,7 @@ import {
   type SidebarProjectGroupingMode,
   type ThreadId,
 } from "@t3tools/contracts";
+import { type EnvironmentId, type SidebarProjectGroupingMode } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   use,

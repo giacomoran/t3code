@@ -1,5 +1,4 @@
-import { useEffect, useId, useState, type KeyboardEvent } from "react";
-import { create } from "zustand";
+import { useId, useState, type KeyboardEvent } from "react";
 import { scopedProjectKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import {
   isSnoozeUntilSettledSelected,
@@ -18,7 +17,6 @@ import {
   type EnvironmentId,
   type ScopedProjectRef,
   type ScopedThreadRef,
-  type ThreadId,
 } from "@t3tools/contracts";
 import { msg, part, plural, T, useGT, useMessages, type Msg } from "gt-react";
 import { ArrowDownIcon, ArrowUpIcon, SearchIcon, XIcon } from "lucide-react";
@@ -35,7 +33,6 @@ import { useLinkedEnvironments } from "../state/peerLinks";
 import { useThreadSearch } from "../state/queries";
 import { formatRelativeTimeLabel } from "../timestampFormat";
 import { resolveThreadListRowStatus } from "@t3tools/client-runtime/state/thread-status";
-import type { SnoozeChoice } from "./Sidebar.snooze";
 import {
   moveHighlightedThreadKey,
   resolveHighlightedThreadKey,
@@ -43,6 +40,10 @@ import {
   snoozeUntilSettledChoice,
   snoozeUntilSettledProjectOptions,
 } from "./snoozeUntilSettled.logic";
+import {
+  finishSnoozeUntilSettled as finish,
+  type SnoozeUntilSettledInput,
+} from "./snoozeUntilSettledDialogStore";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { CheckboxMark } from "./ui/checkbox";
@@ -58,48 +59,6 @@ import { Input } from "./ui/input";
 import { Kbd, KbdGroup } from "./ui/kbd";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "./ui/select";
 import { Toggle, ToggleGroup } from "./ui/toggle-group";
-
-type SnoozeUntilSettledInput = {
-  readonly environmentId: EnvironmentId;
-  /** The threads being snoozed; they cannot wait on themselves. */
-  readonly excludeThreadIds: ReadonlyArray<ThreadId>;
-};
-type Request = SnoozeUntilSettledInput & {
-  /** Remounts the picker for a new request, so it starts empty. */
-  readonly id: number;
-  readonly resolve: (choice: SnoozeChoice | null) => void;
-};
-const useRequest = create<{ request: Request | null }>(() => ({ request: null }));
-let nextRequestId = 0;
-
-/** Asks which threads to wait on; resolves with a snooze that carries them and its cap. */
-export function requestSnoozeUntilSettled(
-  input: SnoozeUntilSettledInput,
-): Promise<SnoozeChoice | null> {
-  useRequest.getState().request?.resolve(null);
-  nextRequestId += 1;
-  const id = nextRequestId;
-  return new Promise((resolve) => useRequest.setState({ request: { ...input, id, resolve } }));
-}
-
-function finish(choice: SnoozeChoice | null) {
-  const request = useRequest.getState().request;
-  useRequest.setState({ request: null });
-  request?.resolve(choice);
-}
-
-export function SnoozeUntilSettledDialogHost() {
-  const request = useRequest((state) => state.request);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- resolves any pending snooze request promise with null when the dialog host unmounts
-  useEffect(() => () => finish(null), []);
-  return request ? (
-    <SnoozeUntilSettledDialog
-      key={request.id}
-      environmentId={request.environmentId}
-      excludeThreadIds={request.excludeThreadIds}
-    />
-  ) : null;
-}
 
 const STATUS_FILTERS: ReadonlyArray<{
   readonly value: SnoozeCandidateStatusFilter;
@@ -131,7 +90,7 @@ function refOf(thread: EnvironmentThreadShell): ScopedThreadRef {
   return { environmentId: thread.environmentId, threadId: thread.id };
 }
 
-function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
+export function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
   const { environmentId, excludeThreadIds } = props;
   const gt = useGT();
   const messages = useMessages();

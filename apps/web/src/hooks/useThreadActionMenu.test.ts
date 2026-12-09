@@ -45,7 +45,7 @@ vi.mock("../components/ThreadGroupDialog", () => ({
   ungrouped: vi.fn(),
   useSetThreadGroups: () => vi.fn(),
 }));
-vi.mock("../components/SnoozeUntilSettledDialog", () => ({
+vi.mock("../components/snoozeUntilSettledDialogStore", () => ({
   requestSnoozeUntilSettled: vi.fn(),
 }));
 vi.mock("react", () => ({
