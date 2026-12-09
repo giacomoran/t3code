@@ -63,8 +63,13 @@ stops on a modify/delete conflict: keep it deleted. Upstream tests of the button
 (in `MessagesTimeline.browser.test.tsx`, and `selectionActions.browser.test.ts`) are deleted
 with it.
 
-`MessagesTimeline` still declares `onCiteAssistantText` so its callers upstream keep
-compiling unchanged. It is never read.
+`MessagesTimeline` still declares `onCiteAssistantText` and `onAskAssistantTextInSideChat`
+so its callers upstream keep compiling unchanged. Neither is read.
+
+Since v0.1.15 upstream's popup also offers **Ask in side chat** and, with read aloud on,
+**Read from here**. The fork deletes the popup with those actions too, so nothing appears on
+a selection; `/side` and each reply's read-aloud button still reach both. The popup's
+read-from-here plumbing in `MessagesTimeline` goes with it.
 
 Web and desktop only. Since v0.1.11 the mobile app can cite selected assistant text too
 (upstream #35306), from the native selection menu rather than a button that appears on
@@ -312,6 +317,11 @@ on the server, the web sidebar, thread menu and notification coordinator, the mo
 thread list and `AppSymbol.android.tsx`, and `client-runtime` commands and models. Which
 servers support it (and snooze until threads settle) the mobile list reads from
 `client-runtime`'s `threadListEnvironments.ts`, where upstream moved that code in v0.1.14.
+Since v0.1.15 that file keeps each set's identity across config updates, so each fork
+capability is a boolean on `ListEnvironment` plus a set compared with `sameSet`. Since
+v0.1.15 the thread shell also has a compact wire form: each fork field on the shell needs an
+entry in `THREAD_SHELL_WIRE_POLICY` (`orchestrationV2ShellWire.ts`, `"keep"`) and in
+`OrchestrationV2ThreadShellPatch`, which `pnpm tc` enforces.
 `git show <muting commit> --stat` lists them.
 
 Snooze until threads settle keeps its logic in new files
@@ -321,7 +331,9 @@ Snooze until threads settle keeps its logic in new files
 `apps/mobile/src/features/threads/SnoozeUntilSettledSheet.tsx`,
 `snoozeUntilSettledPicker.ts`, `apps/mobile/src/state/snooze-until-settled.ts`). Its hunks
 in upstream files are the snooze validation, the list clearing and a `SqlClient` dependency
-(which reads the peer links table) in `Orchestrator.ts`, one `layerDatabase` line in
+(which reads the peer links table) in `Orchestrator.ts`, the picker's host in
+`LazyRootDialogs.tsx` (loaded on first open, as upstream does for its custom snooze; callers
+import `snoozeUntilSettledDialogStore.ts`), one `layerDatabase` line in
 `testkit/ProviderReplayHarness.ts`, two shell lines in `ProjectionStore.ts`, the worker's
 layer in `server.ts`, the snooze contracts and capabilities (`ServerEnvironment.ts`), the
 MCP organize tool and thread detail (whose fields grow the tool list budget in
@@ -329,7 +341,10 @@ MCP organize tool and thread detail (whose fields grow the tool list budget in
 the web `entities.ts` lookups, and the web and mobile snooze menus, rows and undo
 notices. `git show <commit> --stat` lists them. After a rebase, grep `Orchestrator.ts` for new places
 that clear `snoozedUntil`: each must clear `snoozeUntilSettledThreadIds` and
-`snoozeUntilSettledLinkedThreads` too.
+`snoozeUntilSettledLinkedThreads` too. Undo of a snooze restores the previous snooze with
+its lists (`planThreadUndo` in `threadUndo.ts`). Upstream's mobile multi-selection (since
+v0.1.15) snoozes with its own presets only; the fork adds neither mute nor "Until threads
+settle…" to it.
 
 If a rebase conflicts, it will almost always be one of these small hunks.
 
@@ -452,7 +467,7 @@ the Linux CLI archive:
    the binary reports, so the fork needs a version of its own.
 2. Builds the web client and server bundle, the Rust resource monitor, and the single
    executable. The executable step runs on `engines.node` from the root `package.json`
-   (26.13.1 at v0.1.14, installed through mise), because `vp pack` needs a Node 25.7+ host
+   (26.14.0 at v0.1.15, installed through mise), because `vp pack` needs a Node 25.7+ host
    and `apps/server/vite.config.ts` refuses any other version.
 3. Packs the CLI archive, then refuses to install it if it lacks the fork's markers or
    reports the wrong version.
@@ -496,7 +511,7 @@ cd apps/server; and pnpm test; and cd -
 ```
 
 On the pinned Node 24, some server tests fail upstream too, because they call APIs only
-Node 25+ has (`StatementSync.stat`, `Uint8Array.fromBase64`): at v0.1.14, the turn-item
+Node 25+ has (`StatementSync.stat`, `Uint8Array.fromBase64`): at v0.1.15, the turn-item
 window test in `ProjectionStore.test.ts`, two in `Orchestrator.control-reads.test.ts` and
 the recording tests in `ServerBrowser.test.ts`. Rerun them with
 `mise exec node@<engines.node> -- pnpm exec vp test run <files>` before suspecting the fork.
