@@ -9,7 +9,7 @@ import { discardComposerDraft } from "../../lib/discardComposerDraft";
 import { formatWorktreePathForDisplay } from "../../worktreeCleanup";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { requestCustomSnooze } from "../customSnoozeDialogStore";
-import { requestSnoozeUntilSettled } from "../SnoozeUntilSettledDialog";
+import { requestSnoozeUntilSettled } from "../snoozeUntilSettledDialogStore";
 import {
   presentSnoozeUntilSettled,
   type SnoozeUntilSettledState,

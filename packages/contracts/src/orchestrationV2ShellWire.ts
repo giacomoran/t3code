@@ -110,6 +110,10 @@ export const THREAD_SHELL_WIRE_POLICY = {
   unsettledAt: "null",
   snoozedUntil: "null",
   snoozedAt: "null",
+  // The fork's optional fields: absent stays absent.
+  snoozeUntilSettledThreadIds: "keep",
+  snoozeUntilSettledLinkedThreads: "keep",
+  notificationsMuted: "keep",
   limitRecovery: "null",
   pinnedAt: "null",
   autoSettleDisabledAt: "null",
