@@ -123,6 +123,7 @@ describe("buildSidebarThreadMenuItems", () => {
       ]);
     expect(disabled(items)).toEqual([
       "pin",
+      "snooze:until-settled",
       "rename",
       "regenerate-title",
       "organize",
