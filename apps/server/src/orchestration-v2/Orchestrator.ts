@@ -5740,6 +5740,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 ...thread,
                 group: command.group,
                 snoozedUntil: groupSnoozedUntil,
+                snoozeUntilSettledThreadIds: null,
+                snoozeUntilSettledLinkedThreads: null,
                 limitRecovery: thread.limitRecovery
                   ? { ...thread.limitRecovery, snooze: false }
                   : null,

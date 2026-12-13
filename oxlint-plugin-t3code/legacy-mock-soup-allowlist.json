@@ -258,6 +258,8 @@
   "apps/server/src/orchestration-v2/ProviderAdapterRegistry.test.ts",
   "apps/server/src/orchestration-v2/PullRequestSyncReactor.test.ts",
   "apps/server/src/orchestration-v2/RuntimePolicy.test.ts",
+  "apps/server/src/orchestration-v2/SnoozeUntilSettledWorker.peer.test.ts",
+  "apps/server/src/orchestration-v2/SnoozeUntilSettledWorker.test.ts",
   "apps/server/src/orchestration-v2/ThreadFind.test.ts",
   "apps/server/src/orchestration-v2/ThreadImportService.test.ts",
   "apps/server/src/orchestration-v2/ThreadLaunchService.test.ts",
