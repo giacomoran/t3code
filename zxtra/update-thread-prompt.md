@@ -22,7 +22,7 @@ meanwhile.
    Read every section, not just the verdict.
 3. Back up and rebase: `git branch zxtra-pre-{{tag}} zxtra`, then
    `git rebase {{tag}}`. Rebase onto the release tag, not `upstream/main`.
-4. `pnpm install`, `pnpm tc`, and the test suites of the packages the fork
+4. `pnpm install`, `pnpm check`, and the test suites of the packages the fork
    touches (`ZXTRA.md` → Checks). Before you blame the fork for a failing
    test, run it on {{tag}} itself. Fix what the rebase broke in commits named
    `fix: adapt <feature> to the {{tag}} rebase`, as earlier updates did.
@@ -76,7 +76,7 @@ meanwhile.
   commit (name it): tiramisu fetches only when it installs, so it can miss
   commits pushed between releases, and that is fine;
 - `git fetch origin`, `git branch zxtra-pre-{{tag}} zxtra`,
-  `git reset --hard origin/zxtra`, `pnpm install`, `pnpm tc`, then
+  `git reset --hard origin/zxtra`, `pnpm install`, `pnpm check`, then
   `./zxtra/build-and-install.fish`; fix failures local to the Mac, but stop
   and tell me if a fix needs a code change, which belongs on epsilon;
 - end by telling me to quit T3 Code (Cmd-Q) and relaunch it, and to check

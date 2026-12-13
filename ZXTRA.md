@@ -51,17 +51,17 @@ Removed. Selecting text in an assistant message popped up a floating **Cite** bu
 that attached the selection to the composer as a quoted citation — an affordance that
 appears on every selection, including the ones made to copy a line or just to read.
 
-Only the button is gone: its mount point in `MessagesTimeline`, its component,
-`AssistantSelectionToolbar.tsx`, and the selection helpers in `selectionActions.ts` that
-only it called (knip fails the pre-commit hook on an unused file or export); the file keeps
-only `SELECTION_MULTI_CLICK_INTERVAL_MS`, which the terminal reads. The rest of upstream's citation machinery — the composer
+Only the button is gone: its mount point in `MessagesTimeline` and its component,
+`AssistantSelectionToolbar.tsx`. Its selection helpers in `selectionActions.ts` stay, since
+upstream's Files viewer toolbar (quote selected lines, v0.1.16) uses them too; if a later
+release leaves one of them used only by the deleted toolbar, knip fails the pre-commit hook
+until it goes. The rest of upstream's citation machinery — the composer
 chip, the citation node, the anchors that mark assistant text as citable — is left
 untouched and simply has nothing left to trigger it. Removing that too would mean
 editing the composer, the prompt editor, and the timeline plumbing, which is a large
 fork surface for no visible gain. If upstream edits the deleted component, the rebase
 stops on a modify/delete conflict: keep it deleted. Upstream tests of the button or its helpers
-(in `MessagesTimeline.browser.test.tsx`, and `selectionActions.browser.test.ts`) are deleted
-with it.
+(in `MessagesTimeline.browser.test.tsx`) are deleted with it.
 
 `MessagesTimeline` still declares `onCiteAssistantText` and `onAskAssistantTextInSideChat`
 so its callers upstream keep compiling unchanged. Neither is read.
@@ -69,7 +69,9 @@ so its callers upstream keep compiling unchanged. Neither is read.
 Since v0.1.15 upstream's popup also offers **Ask in side chat** and, with read aloud on,
 **Read from here**. The fork deletes the popup with those actions too, so nothing appears on
 a selection; `/side` and each reply's read-aloud button still reach both. The popup's
-read-from-here plumbing in `MessagesTimeline` goes with it.
+read-from-here plumbing in `MessagesTimeline` goes with it. Since v0.1.16 upstream also has
+a **Chat: Cite Selection** keybinding command (unbound by default), which presses the popup's
+Cite button; with the popup gone it does nothing, though Settings → Keybindings still lists it.
 
 Web and desktop only. Since v0.1.11 the mobile app can cite selected assistant text too
 (upstream #35306), from the native selection menu rather than a button that appears on
@@ -192,7 +194,7 @@ ZXTRA_UPSTREAM_REF=v0.1.8 ./zxtra/check-upstream.fish   # pre-flight: read this 
 git branch zxtra-pre-v0.1.8 zxtra                        # backup
 git rebase v0.1.8 zxtra
 pnpm install                     # only when the lockfile moved
-pnpm tc                          # sanity-check the rebase before building
+pnpm check                       # format, lint and typecheck the rebase before building
 ./zxtra/build-and-install.fish   # build, sign, back up, install
 ```
 
@@ -307,7 +309,6 @@ Only these upstream files are modified, each in one or two spots:
 | `apps/web/src/components/ChatView.tsx`                       | wires the apply callback             |
 | `apps/web/src/components/chat/MessagesTimeline.tsx`          | drops the cite-selection button      |
 | `apps/web/src/components/chat/AssistantSelectionToolbar.tsx` | deleted with the cite button         |
-| `apps/web/src/lib/selectionActions.ts`                       | drops the helpers only it used       |
 | `apps/web/src/composer-list-continuation.ts`                 | keeps a list-starting empty marker   |
 
 Notification muting touches many more, in one or two lines each: the thread
@@ -321,7 +322,7 @@ Since v0.1.15 that file keeps each set's identity across config updates, so each
 capability is a boolean on `ListEnvironment` plus a set compared with `sameSet`. Since
 v0.1.15 the thread shell also has a compact wire form: each fork field on the shell needs an
 entry in `THREAD_SHELL_WIRE_POLICY` (`orchestrationV2ShellWire.ts`, `"keep"`) and in
-`OrchestrationV2ThreadShellPatch`, which `pnpm tc` enforces.
+`OrchestrationV2ThreadShellPatch`, which the typecheck enforces.
 `git show <muting commit> --stat` lists them.
 
 Snooze until threads settle keeps its logic in new files
@@ -360,15 +361,17 @@ English fragments (`snoozedUntilSettledLabel`, not `"Snoozed " + phrase`). Since
 (General Translation v12) messages are tagged templates: ``gt({ context })`Snoozed` ``,
 values as `${{ count }}` and plurals through `plural()` and `part`; the old call form
 `gt("…", { … })` no longer typechecks, so a rebase that brings back fork copy written
-that way fails `pnpm tc` rather than misrendering. After adding or
+that way fails the typecheck rather than misrendering. After adding or
 changing copy, run `vp run i18n:generate` in `apps/web` and `apps/mobile`, then
 `node scripts/i18n-check.ts`. The fork's keys are left English in every locale; untranslated
 keys render in English.
 
 Upstream's lint and Effect diagnostics also tighten between releases (comment length,
 arbitrary Tailwind values, em dashes in copy, `Effect.fn` over `Effect.gen` wrappers),
-and the pre-commit hook enforces them, so after a rebase run `vp lint` on the files
-the fork touches before committing fixes.
+and the pre-commit hook enforces them, so after a rebase run `pnpm check` before
+committing fixes. Since v0.1.16 lint bans `Layer.mock` and `vi.mock` in tests outside a
+legacy allowlist (`oxlint-plugin-t3code/legacy-mock-soup-allowlist.json`); the fork's
+`SnoozeUntilSettledWorker` tests are on it.
 
 ## Toolchain
 
@@ -467,7 +470,7 @@ the Linux CLI archive:
    the binary reports, so the fork needs a version of its own.
 2. Builds the web client and server bundle, the Rust resource monitor, and the single
    executable. The executable step runs on `engines.node` from the root `package.json`
-   (26.14.0 at v0.1.15, installed through mise), because `vp pack` needs a Node 25.7+ host
+   (26.14.0 at v0.1.16, installed through mise), because `vp pack` needs a Node 25.7+ host
    and `apps/server/vite.config.ts` refuses any other version.
 3. Packs the CLI archive, then refuses to install it if it lacks the fork's markers or
    reports the wrong version.
@@ -504,9 +507,11 @@ when it succeeds it produces a bundle macOS will not launch. See
 Checks:
 
 ```fish
-pnpm tc                                     # typecheck (whole repo)
+pnpm check                                  # format, lint and typecheck (whole repo)
 cd apps/web; and pnpm test; and cd -
 cd packages/contracts; and pnpm test; and cd -
+cd packages/client-runtime; and pnpm test; and cd -
+cd apps/mobile; and pnpm test; and cd -
 cd apps/server; and pnpm test; and cd -
 ```
 
