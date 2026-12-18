@@ -22,6 +22,9 @@ import {
   resolveExternalServerUrl,
   tunnelsEnvironmentLoopback,
 } from "../../browser/browserTargetResolver";
+import { externallyForwardedUrl } from "../../browser/useOpenInSystemBrowser";
+import { isElectron } from "../../env";
+import { useClientSettings } from "../../hooks/useSettings";
 import { readLocalApi } from "../../localApi";
 import { cn, isMacPlatform } from "../../lib/utils";
 import { useThreadDiscoveredPorts } from "../../portDiscoveryState";
@@ -82,6 +85,9 @@ function ThreadServersList(props: ThreadServersPanelProps) {
     canForwardPorts(environment);
   const locality = useForwardLocality(forwardable ? props.environmentId : null);
   const canForward = locality === "remote";
+  const externallyForwardedEnvironmentIds = useClientSettings(
+    (settings) => settings.externallyForwardedEnvironmentIds,
+  );
   const openPreview = useAtomCommand(previewEnvironment.open, { reportFailure: false });
   const stopServer = useAtomCommand(previewEnvironment.stopLocalServer, {
     label: "thread server stop",
@@ -110,21 +116,28 @@ function ThreadServersList(props: ThreadServersPanelProps) {
     // Like links: modified and middle clicks go to the system browser.
     if (event.metaKey || event.ctrlKey || event.button === 1) {
       event.preventDefault();
+      const direct = isElectron
+        ? externallyForwardedUrl(server.url, props.environmentId, externallyForwardedEnvironmentIds)
+        : null;
       // This machine's browser reaches another environment's loopback only through a forward.
       // Starting a forward runs the probe; only a confirmed local environment opens directly.
-      const forwarding = forwardable && locality !== "local";
-      const url = forwarding
-        ? await forwardPort(props.environmentId, server.port).then(
-            (forward) => forwardedUrl(forward, server.url),
-            (error: unknown) => {
-              reportFailure(gt`Could not forward port ${{ port: server.port }}`, error);
-              return null;
-            },
-          )
-        : resolveExternalServerUrl(props.environmentId, server.url);
+      const forwarding = direct === null && forwardable && locality !== "local";
+      const url =
+        direct !== null
+          ? direct
+          : forwarding
+            ? await forwardPort(props.environmentId, server.port).then(
+                (forward) => forwardedUrl(forward, server.url),
+                (error: unknown) => {
+                  reportFailure(gt`Could not forward port ${{ port: server.port }}`, error);
+                  return null;
+                },
+              )
+            : resolveExternalServerUrl(props.environmentId, server.url);
       if (url === null) return;
       // Without a forward, a remote environment's localhost would open this machine's instead.
       if (
+        direct === null &&
         !forwarding &&
         locality !== "local" &&
         tunnelsEnvironmentLoopback(environment?.entry.target) &&

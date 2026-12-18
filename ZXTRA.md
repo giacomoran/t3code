@@ -161,6 +161,23 @@ link the other way does not help); a linked thread is seen settling up to a minu
 longer while its machine is failing; and cycles through another machine are not detected,
 so Wake now or the cap ends them.
 
+### 7. Ports this computer already forwards
+
+Desktop only. A saved environment's **More actions** menu (`Settings → Connections`) has
+**Ports already forwarded here**. Turn it on when something on this computer already
+forwards that environment's ports to the same ports on its own `localhost`, such as an SSH
+`-L` loop or a forwarder that mirrors every listening port. Clicking a `localhost:<port>`
+link from that environment, in chat, the terminal or the Servers panel (⌘-click), then
+opens the URL as is instead of starting T3's own forward. Without it, T3's forward finds the
+port taken by the other forwarder and opens `localhost:<random>`. A wildcard or IPv6 host
+(`0.0.0.0`, `[::]`, `[::1]`) opens on `localhost`, as T3's forwards do.
+
+In-app preview tabs still go through the preview tunnel, and the Servers panel's
+**Forward…** and the command palette still start a forward when asked. The list is
+`externallyForwardedEnvironmentIds` in client settings, so it is per device; the decision is
+`externallyForwardedUrl` in `useOpenInSystemBrowser.ts`, which `ThreadServersPanel.tsx` also
+calls because it repeats the open logic for ⌘-click.
+
 ### Dropped: Claude and Codex quota reserves
 
 Until v0.1.8 the fork could stop a provider's turns once its five-hour quota reached a set
@@ -310,6 +327,9 @@ Only these upstream files are modified, each in one or two spots:
 | `apps/web/src/components/chat/MessagesTimeline.tsx`          | drops the cite-selection button      |
 | `apps/web/src/components/chat/AssistantSelectionToolbar.tsx` | deleted with the cite button         |
 | `apps/web/src/composer-list-continuation.ts`                 | keeps a list-starting empty marker   |
+| `apps/web/src/browser/useOpenInSystemBrowser.ts`             | opens forwarded ports as is          |
+| `apps/web/src/components/chat/ThreadServersPanel.tsx`        | same, for ⌘-click on a server        |
+| `apps/web/src/components/settings/SavedEnvironmentRows.tsx`  | the per-environment menu switch      |
 
 Notification muting touches many more, in one or two lines each: the thread
 contracts (`orchestrationV2.ts`, `environment.ts`, `orchestratorMcp.ts`,
