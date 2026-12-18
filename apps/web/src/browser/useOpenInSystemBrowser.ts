@@ -6,7 +6,7 @@ import { isLoopbackHost } from "@t3tools/shared/preview";
 import { msg, useMessages } from "gt-react";
 
 import { isElectron } from "~/env";
-
+import { useClientSettings } from "~/hooks/useSettings";
 import { readLocalApi } from "~/localApi";
 import { environmentPresentations } from "~/state/presentation";
 import {
@@ -35,6 +35,26 @@ export function loopbackWebPort(url: string): number | null {
 }
 
 /**
+ * The URL to open as is when this computer forwards the environment's ports itself, so a
+ * `localhost:<port>` printed there already reaches it here; null when a desktop forward is
+ * still needed.
+ */
+export function externallyForwardedUrl(
+  url: string,
+  environmentId: EnvironmentId | null,
+  externallyForwardedEnvironmentIds: ReadonlyArray<EnvironmentId>,
+): string | null {
+  if (environmentId === null) return null;
+  if (!externallyForwardedEnvironmentIds.includes(environmentId)) return null;
+  if (loopbackWebPort(url) === null) return null;
+  // Like a desktop forward's URL: wildcard and IPv6 hosts become localhost, which reaches
+  // a forwarder bound to IPv4 or IPv6.
+  const direct = new URL(url);
+  direct.hostname = "localhost";
+  return direct.toString();
+}
+
+/**
  * Opens a URL from an environment's output in the system browser. That browser reaches another
  * machine's loopback only through a desktop forward or the environment's private address, so
  * those URLs open through one or not at all.
@@ -56,6 +76,9 @@ export function useOpenInSystemBrowser(
   const forwardable =
     useEnvironmentScope(environmentId, AuthTerminalOperateScope) && connectedForwardable;
   const locality = useForwardLocality(forwardable ? environmentId : null);
+  const externallyForwardedEnvironmentIds = useClientSettings(
+    (settings) => settings.externallyForwardedEnvironmentIds,
+  );
   return async (url) => {
     const api = readLocalApi();
     if (!api) throw new Error(m(msg("Link opening is unavailable.")));
@@ -83,6 +106,11 @@ export function useOpenInSystemBrowser(
     }
     if (locality === "local" || !tunnelsLoopback) {
       await api.shell.openExternal(url);
+      return;
+    }
+    const direct = externallyForwardedUrl(url, environmentId, externallyForwardedEnvironmentIds);
+    if (direct !== null) {
+      await api.shell.openExternal(direct);
       return;
     }
     if (!forwardable) throw unreachable();

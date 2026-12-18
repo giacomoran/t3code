@@ -97,7 +97,10 @@ for row in \
     "profile:: model-change guards a profile routes through    :: apps/web/src/components/ChatView.tsx :: onProviderModelSelect" \
     "profile:: trait payload stored in a profile               :: packages/contracts/src/model.ts :: ProviderOptionSelections" \
     "profile:: client-settings writer the composer uses        :: apps/web/src/hooks/useSettings.ts :: updateClientSettings" \
-    "list   :: marker parser the list-start check reuses       :: apps/web/src/composer-list-continuation.ts :: parseListMarker"
+    "list   :: marker parser the list-start check reuses       :: apps/web/src/composer-list-continuation.ts :: parseListMarker" \
+    "ports  :: system-browser opener the direct path joins     :: apps/web/src/browser/useOpenInSystemBrowser.ts :: forwardPort(environmentId" \
+    "ports  :: Servers panel ⌘-click that repeats that decision :: apps/web/src/components/chat/ThreadServersPanel.tsx :: forwardedUrl(forward, server.url)" \
+    "ports  :: saved-environment menu the switch lives in      :: apps/web/src/components/settings/SavedEnvironmentRows.tsx :: More actions for"
     set --local parts (string split "::" -- $row)
     set --local feature (string trim -- $parts[1])
     set --local why (string trim -- $parts[2])
@@ -118,7 +121,8 @@ echo "──────── 5. did upstream build any of this themselves? ─
 echo "a hit means the fork's patch may now be redundant, or may collide in behaviour."
 for row in \
     "chat font size :: fontSizeChat" \
-    "model profiles :: modelProfiles"
+    "model profiles :: modelProfiles" \
+    "externally forwarded ports :: externallyForwardedEnvironmentIds"
     set --local parts (string split "::" -- $row)
     set --local label (string trim -- $parts[1])
     set --local pattern (string trim -- $parts[2])

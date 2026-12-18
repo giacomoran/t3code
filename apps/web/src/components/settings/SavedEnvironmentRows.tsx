@@ -46,7 +46,14 @@ import {
 } from "./ConnectionDiagnosisDetails";
 import { usePreparedConnection } from "~/state/session";
 import { EnvironmentRow, environmentTransportLabel } from "./EnvironmentRow";
-import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuItem,
+  MenuPopup,
+  MenuSeparator,
+  MenuTrigger,
+} from "../ui/menu";
 import { Switch } from "../ui/switch";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -76,7 +83,12 @@ import { type EnvironmentPresentation, useRelayEnvironmentDiscovery } from "~/st
 import { APP_VERSION } from "~/branding";
 import { useManagedPolicy } from "~/state/managedPolicy";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { useUpdateEnvironmentSettings } from "~/hooks/useSettings";
+import {
+  updateClientSettings,
+  useClientSettings,
+  useUpdateEnvironmentSettings,
+} from "~/hooks/useSettings";
+import { isElectron } from "~/env";
 import { serverEnvironment } from "~/state/server";
 import {
   OutdatedServerUpdateAction,
@@ -181,6 +193,16 @@ export function SavedBackendListRow({
   const [diagnosisOpen, setDiagnosisOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const environmentId = environment.environmentId;
+  const externallyForwardedEnvironmentIds = useClientSettings(
+    (settings) => settings.externallyForwardedEnvironmentIds,
+  );
+  const externallyForwarded = externallyForwardedEnvironmentIds.includes(environmentId);
+  const setExternallyForwarded = (forwarded: boolean) =>
+    void updateClientSettings({
+      externallyForwardedEnvironmentIds: forwarded
+        ? [...externallyForwardedEnvironmentIds, environmentId]
+        : externallyForwardedEnvironmentIds.filter((id) => id !== environmentId),
+    });
   const unsupported = environment.connection.phase === "unsupported";
   const blocked = unsupported && !hasSavedBearerRoute(environment.entry);
   const enabled = environment.entry.enabled && !unsupported;
@@ -517,6 +539,15 @@ export function SavedBackendListRow({
             <RouteIcon />
             {routesOpen ? gt`Hide routes` : gt`Routes`}
           </MenuItem>
+          {isElectron ? (
+            <MenuCheckboxItem
+              variant="switch"
+              checked={externallyForwarded}
+              onCheckedChange={setExternallyForwarded}
+            >
+              <T>Ports already forwarded here</T>
+            </MenuCheckboxItem>
+          ) : null}
           {mcpUrl ? (
             <MenuItem onClick={() => copyMcpUrl(mcpUrl, { url: mcpUrl })}>
               <T>Copy MCP URL</T>

@@ -594,6 +594,11 @@ export const ClientSettingsSchema = Schema.Struct({
   // One-click model setups shown in the composer footer. Ordered as the user
   // arranged them; the id is what the UI keys and de-duplicates on.
   modelProfiles: Schema.Array(ModelProfile).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
+  // Desktop opens these environments' loopback links as is, without a preview-tunnel
+  // forward, because something else on this computer already forwards their ports.
+  externallyForwardedEnvironmentIds: Schema.Array(EnvironmentId).pipe(
+    Schema.withDecodingDefault(Effect.succeed([])),
+  ),
   fontSizeTerminal: TerminalFontSize.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_TERMINAL_FONT_SIZE)),
   ),
