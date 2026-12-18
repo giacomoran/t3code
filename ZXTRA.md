@@ -163,7 +163,7 @@ so Wake now or the cap ends them.
 
 ### 7. Ports this computer already forwards
 
-Desktop only. A saved environment's **More actions** menu (`Settings → Connections`) has
+Desktop only. A saved environment's **More actions** menu (`Settings → Environments`) has
 **Ports already forwarded here**. Turn it on when something on this computer already
 forwards that environment's ports to the same ports on its own `localhost`, such as an SSH
 `-L` loop or a forwarder that mirrors every listening port. Clicking a `localhost:<port>`
