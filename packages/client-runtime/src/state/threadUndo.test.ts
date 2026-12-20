@@ -11,13 +11,17 @@ const onBox = { environmentId: EnvironmentId.make("environment-box"), threadId: 
 describe("planThreadUndo", () => {
   it("restores the threads a cleared snooze waited on", () => {
     expect(
-      planThreadUndo("unpin", {
-        pinnedAt: NOW,
-        pinOrderKey: "a0",
-        snoozedUntil: CAP,
-        snoozeUntilSettledThreadIds: [first],
-        snoozeUntilSettledLinkedThreads: [onBox],
-      }),
+      planThreadUndo(
+        "unpin",
+        {
+          pinnedAt: NOW,
+          pinOrderKey: "a0",
+          snoozedUntil: CAP,
+          snoozeUntilSettledThreadIds: [first],
+          snoozeUntilSettledLinkedThreads: [onBox],
+        },
+        { now: NOW },
+      ),
     ).toEqual([
       { action: "pin", orderKey: "a0" },
       {
