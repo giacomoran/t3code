@@ -18,11 +18,11 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 
-import { msg, type Msg } from "gt-react-native";
+import { mSource, msg, type Msg } from "gt-react-native";
 
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { relativeTime } from "../../lib/time";
-import { resolveThreadListV2RowStatus } from "./threadListV2";
+import { resolveThreadListRowStatus } from "./threadList";
 
 export const SNOOZE_UNTIL_SETTLED_STATUS_FILTERS = [
   { value: "all", label: msg({ context: "thread status filter" })`All` },
@@ -43,7 +43,7 @@ const STATUS_LABEL = {
 export function snoozeUntilSettledCandidateStatus(
   thread: EnvironmentThreadShell,
 ): SnoozeCandidateStatus {
-  return snoozeCandidateStatus(resolveThreadListV2RowStatus(thread));
+  return snoozeCandidateStatus(resolveThreadListRowStatus(thread));
 }
 
 export interface SnoozeUntilSettledPickerRow {
@@ -90,7 +90,7 @@ export function resolveSnoozeUntilSettledPicker(input: {
   readonly nowMs: number;
   readonly resolve?: MessageResolver;
 }): SnoozeUntilSettledPicker {
-  const resolve = input.resolve ?? m;
+  const resolve = input.resolve ?? mSource;
   const showsEnvironments = input.environmentIds.length > 1;
   const projectKey = (ref: ScopedProjectRef) => `${ref.environmentId}:${ref.projectId}`;
   const projectTitleByKey = new Map(

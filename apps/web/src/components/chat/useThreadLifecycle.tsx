@@ -744,23 +744,21 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
   const snoozedUntil = activeThreadShell?.snoozedUntil ?? null;
   const settledAt = activeThreadShell?.settledAt ?? null;
   const threadStatusLine = activeThreadSnoozed ? (
-    limitRecoveryHoldsSnooze ? null : (
-      activeThreadSnoozeUntilSettled?.waitingCount != null ? (
-        <ThreadStatusLine
-          icon={<AlarmClockIcon />}
-          label={snoozeUntilSettledStatusLabel(activeThreadSnoozeUntilSettled, messages)}
-          actionLabel={isUnsnoozing ? gt`Waking...` : gt`Wake now`}
-          actionDisabled={!canTriageThread || isUnsnoozing}
-          onAction={() => void handleUnsnoozeActiveThreadStable()}
-        />
-      ) : (
+    limitRecoveryHoldsSnooze ? null : activeThreadSnoozeUntilSettled?.waitingCount != null ? (
+      <ThreadStatusLine
+        icon={<AlarmClockIcon />}
+        label={snoozeUntilSettledStatusLabel(activeThreadSnoozeUntilSettled, messages)}
+        actionLabel={isUnsnoozing ? gt`Waking...` : gt`Wake now`}
+        actionDisabled={!canTriageThread || isUnsnoozing}
+        onAction={() => void handleUnsnoozeActiveThreadStable()}
+      />
+    ) : (
       <SnoozedThreadStatusLine
         snoozedUntil={snoozedUntil}
         isUnsnoozing={isUnsnoozing}
         actionDisabled={!canTriageThread || isUnsnoozing}
         onAction={() => void handleUnsnoozeActiveThreadStable()}
       />
-      )
     )
   ) : activeThreadSettled ? (
     <SettledThreadStatusLine

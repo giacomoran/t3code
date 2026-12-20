@@ -13,9 +13,9 @@ import {
   type ScopedProjectRef,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
-import { msg, part, plural } from "gt-react";
+import { mSource, msg, part, plural } from "gt-react";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 
 import type { SnoozeChoice } from "./Sidebar.snooze";
 
@@ -171,7 +171,7 @@ export function presentSnoozeUntilSettled(
       options.shells.shells,
       options.shells.loadedEnvironmentIds,
     ),
-    resolve: options.resolve ?? m,
+    resolve: options.resolve ?? mSource,
   });
   return {
     threadCount: presentation.dependencies.length,
@@ -195,7 +195,7 @@ export function presentSnoozeUntilSettled(
 /** "Snoozed until 2 threads settle: Fix login, Refactor API" for the thread view. */
 export function snoozeUntilSettledStatusLabel(
   state: Pick<SnoozeUntilSettledState, "waitingCount" | "waitingOn">,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): string {
   if (state.waitingCount === null) throw new Error("The snooze is not waiting on threads");
   const titles = state.waitingOn.map((thread) => thread.title);

@@ -6,7 +6,7 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 import { foldSearchQuery, scoreThreadSearch } from "@t3tools/shared/paletteSearch";
-import { mFallback, msg, part, plural, type M } from "gt-i18n";
+import { mSource, msg, part, plural, type M } from "gt-i18n";
 
 import type { EnvironmentThreadShell } from "./models.ts";
 import { threadSearchSubject, type ThreadSearchShell } from "./threadSearch.ts";
@@ -20,7 +20,7 @@ import { toSortableTimestamp } from "./threadSort.ts";
 import type { ThreadListStatus } from "./threadStatus.ts";
 
 /** "Snoozed until 2 threads settle": a snooze waiting on `count` threads. */
-export function snoozedUntilSettledLabel(count: number, resolve: M = mFallback): string {
+export function snoozedUntilSettledLabel(count: number, resolve: M = mSource): string {
   return resolve(
     msg`Snoozed until ${plural(
       { count },
@@ -33,7 +33,7 @@ export function snoozedUntilSettledLabel(count: number, resolve: M = mFallback):
 }
 
 /** "Snooze until 2 threads settle": the picker's confirm button. */
-export function snoozeUntilSettledActionLabel(count: number, resolve: M = mFallback): string {
+export function snoozeUntilSettledActionLabel(count: number, resolve: M = mSource): string {
   return resolve(
     msg`Snooze until ${plural(
       { count },
@@ -188,9 +188,7 @@ export function presentThreadSnoozeUntilSettled(
     dependencies,
     waitingCount: null,
     wokeLabel: wokeOnThreadsSettled
-      ? (options.resolve ?? mFallback)(
-          msg({ context: "why a snoozed thread woke" })`Threads settled`,
-        )
+      ? (options.resolve ?? mSource)(msg({ context: "why a snoozed thread woke" })`Threads settled`)
       : null,
   };
 }
@@ -220,7 +218,7 @@ export function toggleSnoozeUntilSettledSelection(
 }
 
 /** Shown once the picks reach the limit. */
-export function snoozeUntilSettledLimitHint(resolve: M = mFallback): string {
+export function snoozeUntilSettledLimitHint(resolve: M = mSource): string {
   return resolve(
     msg`A snooze can wait on up to ${{ max: THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS }} threads.`,
   );
@@ -238,6 +236,7 @@ export function snoozeCandidateStatus(rowStatus: ThreadListStatus): SnoozeCandid
       return "working";
     case "approval":
     case "input":
+    case "action":
     case "request":
     case "failed":
     case "limited":

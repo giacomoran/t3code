@@ -424,7 +424,7 @@ export function createThreadEnvironmentAtoms<R, E>(
     snoozedUntil: input.snoozedUntil,
   }));
   // A queued entry cannot carry the threads a snooze waits on, so that snooze is sent only online.
-  const snoozeQueuedWhenOffline: typeof commands.snooze = {
+  const snoozeQueuedWhenOffline: typeof queuedSnooze = {
     label: commands.snooze.label,
     run: (registry, target) =>
       (target.input.untilSettledThreadIds?.length || target.input.untilSettledLinkedThreads?.length

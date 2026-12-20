@@ -77,10 +77,10 @@ describe("resolveThreadListSnoozeMenuSelection", () => {
     const select = (event: string) =>
       resolveThreadListSnoozeMenuSelection(
         {
-        event,
-        displayedPresets: [],
-        now: new Date(2026, 4, 8, 10),
-        presets: undefined,
+          event,
+          displayedPresets: [],
+          now: new Date(2026, 4, 8, 10),
+          presets: undefined,
         },
         mSource,
       )._tag;
