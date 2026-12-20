@@ -57,6 +57,7 @@ import {
 import * as ProviderAdapterRegistry from "../../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ThreadManagement from "../../orchestration-v2/ThreadManagementService.ts";
 import * as ThreadViewers from "../../orchestration-v2/ThreadViewers.ts";
+import * as PeerForwarding from "../../peer/PeerForwarding.ts";
 import * as PreviewBrowser from "../../preview/PreviewBrowser.ts";
 import * as DocumentText from "../../provider/DocumentText.ts";
 import * as ScheduledTaskService from "../../scheduledTasks/ScheduledTaskService.ts";
@@ -129,6 +130,9 @@ interface CoreSupportOptions {
   readonly wrapScheduledTasks?: (
     real: ScheduledTaskService.ScheduledTaskService["Service"],
   ) => Partial<ScheduledTaskService.ScheduledTaskService["Service"]>;
+  readonly wrapPeerForwarding?: (
+    real: PeerForwarding.PeerForwarding["Service"],
+  ) => Partial<PeerForwarding.PeerForwarding["Service"]>;
 }
 
 const seedThreadsLayer = (shells: ReadonlyArray<OrchestrationV2ThreadShell>) =>
@@ -196,10 +200,24 @@ const layerCoreSupport = (options: CoreSupportOptions = {}) => {
           ),
         ).pipe(Layer.provide(layerSupport));
 
+  const layerPeerForwarding =
+    options.wrapPeerForwarding === undefined
+      ? Layer.empty
+      : Layer.effect(
+          PeerForwarding.PeerForwarding,
+          Effect.map(PeerForwarding.PeerForwarding, (real) =>
+            PeerForwarding.PeerForwarding.of({
+              ...real,
+              ...options.wrapPeerForwarding!(real),
+            }),
+          ),
+        ).pipe(Layer.provide(layerSupport));
+
   return Layer.mergeAll(
     layerSupport,
     layerThreads,
     layerScheduledTasks,
+    layerPeerForwarding,
     DocumentText.layer.pipe(Layer.provide(layerSupport)),
     FetchHttpClient.layer,
   );
@@ -442,6 +460,16 @@ it.effect("captures send_to_user results for providers that drop MCP outputs", (
   ),
 );
 
+const captureDispatch =
+  (dispatched: Array<unknown>) =>
+  (): Partial<ThreadManagement.ThreadManagementService["Service"]> => ({
+    dispatch: (command) =>
+      Effect.sync(() => {
+        dispatched.push(command);
+        return { sequence: 1, storedEvents: [] };
+      }),
+  });
+
 it.effect("snoozes until threads settle with the default cap when no time is given", () => {
   const dispatched: Array<unknown> = [];
   return Effect.gen(function* () {
@@ -467,23 +495,10 @@ it.effect("snoozes until threads settle with the default cap when no time is giv
     ]);
   }).pipe(
     Effect.provide(
-      layerThreadToolkit.pipe(
-        Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
-        Layer.provide(NodeCrypto.layer),
-        Layer.provide(
-          Layer.mock(ThreadManagement.ThreadManagementService)({
-            getThreadShell: (id) => Effect.succeed(McpToolAccessTestkit.liveThreadShell(id)),
-            getProjectThreadRecords: ({ threadId: id }) =>
-              Effect.succeed(
-                McpToolAccessTestkit.idleThreadProjection(McpToolAccessTestkit.liveThreadShell(id)),
-              ),
-            dispatch: (command) => {
-              dispatched.push(command);
-              return Effect.succeed({ sequence: 1 } as never);
-            },
-          }),
-        ),
-      ),
+      layerThreadServer({
+        seedThreads: [McpToolAccessTestkit.liveThreadShell(threadId)],
+        wrapThreads: captureDispatch(dispatched),
+      }),
     ),
   );
 });
@@ -544,33 +559,13 @@ it.effect.each([
     ]);
   }).pipe(
     Effect.provide(
-      McpHttpServer.layerThreadToolkit.pipe(
-        Layer.provide(Layer.mock(ThreadSearch.ThreadSearch)({})),
-        Layer.provide(Layer.mock(ScheduledTaskService.ScheduledTaskService)({})),
-        Layer.provide(Layer.mock(ProviderRegistry.ProviderRegistry)({})),
-        Layer.provide(
-          Layer.mock(PeerForwarding.PeerForwarding)({
-            readThread: () => (typeof answer === "string" ? Effect.succeed(read(answer)) : answer),
-          }),
-        ),
-        Layer.provide(Layer.mock(PeerLinkRequests.PeerLinkRequests)({})),
-        Layer.provide(Layer.mock(PeerLinks.PeerLinks)({})),
-        Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
-        Layer.provide(NodeCrypto.layer),
-        Layer.provide(
-          Layer.mock(ThreadManagement.ThreadManagementService)({
-            getThreadShell: (id) => Effect.succeed(McpToolAccessTestkit.liveThreadShell(id)),
-            getProjectThreadRecords: ({ threadId: id }) =>
-              Effect.succeed(
-                McpToolAccessTestkit.idleThreadProjection(McpToolAccessTestkit.liveThreadShell(id)),
-              ),
-            dispatch: (command) => {
-              dispatched.push(command);
-              return Effect.succeed({ sequence: 1 } as never);
-            },
-          }),
-        ),
-      ),
+      layerThreadServer({
+        seedThreads: [McpToolAccessTestkit.liveThreadShell(threadId)],
+        wrapThreads: captureDispatch(dispatched),
+        wrapPeerForwarding: () => ({
+          readThread: () => (typeof answer === "string" ? Effect.succeed(read(answer)) : answer),
+        }),
+      }),
     ),
   );
 });
