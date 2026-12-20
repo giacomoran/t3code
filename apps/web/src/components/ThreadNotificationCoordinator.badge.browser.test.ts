@@ -420,7 +420,7 @@ it.each([false, true])(
     expect(state.toast).not.toHaveBeenCalled();
     expect(state.sound).not.toHaveBeenCalled();
     state.shells.set("two", shell(completed));
-    expect(state.sound).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(state.sound).toHaveBeenCalledTimes(1));
     expect(inApp ? state.toast.mock.calls.length : TestNotification.sent.length).toBe(1);
     state.shells.set("one", shell());
     state.shells.set(
@@ -433,7 +433,7 @@ it.each([false, true])(
         },
       }),
     );
-    expect(state.sound).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(state.sound).toHaveBeenCalledTimes(2));
     expect(inApp ? state.toast.mock.calls.length : TestNotification.sent.length).toBe(2);
     const allowSound = state.sound.mock.calls[1]![1] as () => boolean;
     expect(allowSound()).toBe(true);

@@ -353,7 +353,7 @@ export function useThreadListActions(): {
 
   const setThreadNotificationsMuted = async (thread: EnvironmentThreadShell, muted: boolean) => {
     const failureTitle = m(msg("Could not change thread notifications"));
-    if (!checkThreadOperationPermission(thread, failureTitle)) return false;
+    if (!checkThreadOperationPermission(m, thread, failureTitle)) return false;
     if (
       appAtomRegistry.get(environmentServerConfigsAtom).get(thread.environmentId)?.environment
         .capabilities.threadNotificationMuting !== true
