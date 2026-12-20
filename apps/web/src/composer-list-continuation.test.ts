@@ -25,7 +25,7 @@ describe("composer list continuation", () => {
 
   it.each([
     ["-  [x] done", "-  [x] done\n- [ ] "],
-    ["-  [ ] ", ""],
+    ["- foo\n-  [ ] ", "- foo\n"],
     // Padding past four columns makes the checkbox indented code, not a task.
     ["*\t\t[ ] ", "*\t\t[ ] \n* "],
   ])("reads a checkbox after padded bullet %j", (line, expected) => {
