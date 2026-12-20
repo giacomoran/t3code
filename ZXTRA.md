@@ -83,7 +83,9 @@ In the composer, Enter on an empty item continues or exits a list. Upstream remo
 marker when the item is empty, which is right for an item continuation just inserted, but
 wrong for a `1. ` or `- ` typed on purpose at the top of a list. The marker is now removed
 only when the line above is also a list item; otherwise Enter is a plain newline. Upstream
-covers the no-space case (`1.`) since v0.1.1; this covers the rest.
+covers the no-space case (`1.`) since v0.1.1; this covers the rest. Since v0.1.17 the logic
+lives in `client-runtime` (`composerEditor/listContinuation.ts`), though only the web composer
+uses it.
 
 ### 5. Per-thread notification muting
 
@@ -110,7 +112,9 @@ thread search), a project filter and a status filter (Working / Needs attention 
 Pick one or more threads; the snoozed thread wakes once **all** of them are settled. An
 archived or deleted thread counts as settled. The snooze also carries a 30-day timer, so
 it wakes then at the latest. Agents set it through `t3_thread_organize`
-(`untilSettledThreadIds`, `untilSettledLinkedThreads`). Requested upstream in
+(`untilSettledThreadIds`, `untilSettledLinkedThreads`); there a missing `snoozedUntil` means the
+30-day cap, while one with no threads to wait on keeps upstream's meaning (never wake, since
+v0.1.17). Requested upstream in
 [discussion #36745](https://github.com/pingdotgg/t3code/discussions/36745).
 
 The list is `snoozeUntilSettledThreadIds` on the thread (thread JSON, no migration), set
@@ -309,27 +313,27 @@ files upstream does not have, which never conflict:
 
 Only these upstream files are modified, each in one or two spots:
 
-| File                                                         | Why                                  |
-| ------------------------------------------------------------ | ------------------------------------ |
-| `packages/contracts/src/settings.ts`                         | new settings + `ModelProfile` schema |
-| `apps/web/src/appearanceFonts.ts`                            | `--font-size-chat` variable          |
-| `apps/web/src/index.css`, `apps/web/src/lib/utils.ts`        | `text-chat` size token               |
-| `apps/web/src/appInit.tsx`                                   | applies the chat size                |
-| `apps/web/src/components/ChatMarkdown.tsx`                   | applies the chat size                |
-| `apps/web/src/components/settings/TypographySettings.tsx`    | Appearance rows                      |
-| `apps/web/src/components/settings/SettingsPanels.tsx`        | restores the chat size to default    |
-| `apps/web/src/components/settings/SettingsFontPreviews.tsx`  | chat font preview                    |
-| `apps/web/src/components/settings/settingsSearch.ts`         | makes the rows searchable            |
-| `apps/web/src/components/chat/ChatComposer.tsx`              | passes profiles to the footer        |
-| `apps/web/src/components/chat/ComposerControlsBar.tsx`       | renders the profiles dropdown        |
-| `apps/web/src/components/chat/useComposerSelection.ts`       | applies a profile                    |
-| `apps/web/src/components/ChatView.tsx`                       | wires the apply callback             |
-| `apps/web/src/components/chat/MessagesTimeline.tsx`          | drops the cite-selection button      |
-| `apps/web/src/components/chat/AssistantSelectionToolbar.tsx` | deleted with the cite button         |
-| `apps/web/src/composer-list-continuation.ts`                 | keeps a list-starting empty marker   |
-| `apps/web/src/browser/useOpenInSystemBrowser.ts`             | opens forwarded ports as is          |
-| `apps/web/src/components/chat/ThreadServersPanel.tsx`        | same, for ⌘-click on a server        |
-| `apps/web/src/components/settings/SavedEnvironmentRows.tsx`  | the per-environment menu switch      |
+| File                                                             | Why                                  |
+| ---------------------------------------------------------------- | ------------------------------------ |
+| `packages/contracts/src/settings.ts`                             | new settings + `ModelProfile` schema |
+| `apps/web/src/appearanceFonts.ts`                                | `--font-size-chat` variable          |
+| `apps/web/src/index.css`, `apps/web/src/lib/utils.ts`            | `text-chat` size token               |
+| `apps/web/src/appInit.tsx`                                       | applies the chat size                |
+| `apps/web/src/components/ChatMarkdown.tsx`                       | applies the chat size                |
+| `apps/web/src/components/settings/TypographySettings.tsx`        | Appearance rows                      |
+| `apps/web/src/components/settings/SettingsPanels.tsx`            | restores the chat size to default    |
+| `apps/web/src/components/settings/SettingsFontPreviews.tsx`      | chat font preview                    |
+| `apps/web/src/components/settings/settingsSearch.ts`             | makes the rows searchable            |
+| `apps/web/src/components/chat/ChatComposer.tsx`                  | passes profiles to the footer        |
+| `apps/web/src/components/chat/ComposerControlsBar.tsx`           | renders the profiles dropdown        |
+| `apps/web/src/components/chat/useComposerSelection.ts`           | applies a profile                    |
+| `apps/web/src/components/ChatView.tsx`                           | wires the apply callback             |
+| `apps/web/src/components/chat/MessagesTimeline.tsx`              | drops the cite-selection button      |
+| `apps/web/src/components/chat/AssistantSelectionToolbar.tsx`     | deleted with the cite button         |
+| `packages/client-runtime/src/composerEditor/listContinuation.ts` | keeps a list-starting empty marker   |
+| `apps/web/src/browser/useOpenInSystemBrowser.ts`                 | opens forwarded ports as is          |
+| `apps/web/src/components/chat/ThreadServersPanel.tsx`            | same, for ⌘-click on a server        |
+| `apps/web/src/components/settings/SavedEnvironmentRows.tsx`      | the per-environment menu switch      |
 
 Notification muting touches many more, in one or two lines each: the thread
 contracts (`orchestrationV2.ts`, `environment.ts`, `orchestratorMcp.ts`,
@@ -354,11 +358,11 @@ Snooze until threads settle keeps its logic in new files
 in upstream files are the snooze validation, the list clearing and a `SqlClient` dependency
 (which reads the peer links table) in `Orchestrator.ts`, the picker's host in
 `LazyRootDialogs.tsx` (loaded on first open, as upstream does for its custom snooze; callers
-import `snoozeUntilSettledDialogStore.ts`), one `layerDatabase` line in
-`testkit/ProviderReplayHarness.ts`, two shell lines in `ProjectionStore.ts`, the worker's
+import `snoozeUntilSettledDialogStore.ts`), two shell lines in `ProjectionStore.ts`, the worker's
 layer in `server.ts`, the snooze contracts and capabilities (`ServerEnvironment.ts`), the
 MCP organize tool and thread detail (whose fields grow the tool list budget in
-`apps/server/src/provider/agentContextBudget.json`), client-runtime commands and undo,
+`apps/server/src/provider/agentContextBudget.json`), client-runtime commands, undo and the
+optimistic shell updates (`threadShellUpdates.ts`, since v0.1.17),
 the web `entities.ts` lookups, and the web and mobile snooze menus, rows and undo
 notices. `git show <commit> --stat` lists them. After a rebase, grep `Orchestrator.ts` for new places
 that clear `snoozedUntil`: each must clear `snoozeUntilSettledThreadIds` and
@@ -391,7 +395,8 @@ arbitrary Tailwind values, em dashes in copy, `Effect.fn` over `Effect.gen` wrap
 and the pre-commit hook enforces them, so after a rebase run `pnpm check` before
 committing fixes. Since v0.1.16 lint bans `Layer.mock` and `vi.mock` in tests outside a
 legacy allowlist (`oxlint-plugin-t3code/legacy-mock-soup-allowlist.json`); the fork's
-`SnoozeUntilSettledWorker` tests are on it.
+`SnoozeUntilSettledWorker` tests are on it. Upstream moved its own server tests off that list in
+v0.1.17, so a rebase that conflicts there keeps upstream's list plus those two entries.
 
 ## Toolchain
 

@@ -97,7 +97,7 @@ for row in \
     "profile:: model-change guards a profile routes through    :: apps/web/src/components/ChatView.tsx :: onProviderModelSelect" \
     "profile:: trait payload stored in a profile               :: packages/contracts/src/model.ts :: ProviderOptionSelections" \
     "profile:: client-settings writer the composer uses        :: apps/web/src/hooks/useSettings.ts :: updateClientSettings" \
-    "list   :: marker parser the list-start check reuses       :: apps/web/src/composer-list-continuation.ts :: parseListMarker" \
+    "list   :: marker parser the list-start check reuses       :: packages/client-runtime/src/composerEditor/listContinuation.ts :: parseListMarker" \
     "ports  :: system-browser opener the direct path joins     :: apps/web/src/browser/useOpenInSystemBrowser.ts :: forwardPort(environmentId" \
     "ports  :: Servers panel ⌘-click that repeats that decision :: apps/web/src/components/chat/ThreadServersPanel.tsx :: forwardedUrl(forward, server.url)" \
     "ports  :: saved-environment menu the switch lives in      :: apps/web/src/components/settings/SavedEnvironmentRows.tsx :: More actions for"
