@@ -1865,6 +1865,9 @@ export type AgentAwarenessThread = ProjectThreadAwarenessV2Input["thread"] &
     | "hasActionableProposedPlan"
     | "runningSubagentCount"
     | "notificationsMuted"
+    | "background"
+    | "backgroundHiddenAt"
+    | "attentionRequestedAt"
   >;
 
 type ShellThreadRow = {
@@ -2764,6 +2767,13 @@ export function threadShellFromProjection(
     updatedAt: projection.thread.updatedAt,
     archivedAt: projection.thread.archivedAt,
     notificationsMuted: projection.thread.notificationsMuted === true,
+    ...(projection.thread.background === true ? { background: true } : {}),
+    ...(projection.thread.backgroundHiddenAt == null
+      ? {}
+      : { backgroundHiddenAt: projection.thread.backgroundHiddenAt }),
+    ...(projection.thread.attentionRequestedAt == null
+      ? {}
+      : { attentionRequestedAt: projection.thread.attentionRequestedAt }),
     settledOverride: projection.thread.settledOverride,
     settledAt: projection.thread.settledAt,
     unsettledAt: projection.thread.unsettledAt ?? null,
@@ -3050,6 +3060,13 @@ function shellFromState(input: {
     updatedAt: input.state.updatedAt,
     archivedAt: input.state.thread.archivedAt,
     notificationsMuted: input.state.thread.notificationsMuted === true,
+    ...(input.state.thread.background === true ? { background: true } : {}),
+    ...(input.state.thread.backgroundHiddenAt == null
+      ? {}
+      : { backgroundHiddenAt: input.state.thread.backgroundHiddenAt }),
+    ...(input.state.thread.attentionRequestedAt == null
+      ? {}
+      : { attentionRequestedAt: input.state.thread.attentionRequestedAt }),
     settledOverride: input.state.thread.settledOverride,
     settledAt: input.state.thread.settledAt,
     unsettledAt: input.state.thread.unsettledAt ?? null,
@@ -14618,6 +14635,13 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
               snoozedAt: state.thread.snoozedAt ?? null,
               pendingGuestMessageCount: pendingGuestMessageCount(state.thread.guestShare),
               notificationsMuted: state.thread.notificationsMuted === true,
+              ...(state.thread.background === true ? { background: true } : {}),
+              ...(state.thread.backgroundHiddenAt == null
+                ? {}
+                : { backgroundHiddenAt: state.thread.backgroundHiddenAt }),
+              ...(state.thread.attentionRequestedAt == null
+                ? {}
+                : { attentionRequestedAt: state.thread.attentionRequestedAt }),
               activeRunId: state.activeRunId,
               latestRunId: state.latestRunId,
               hasActionableProposedPlan: state.hasActionableProposedPlan,

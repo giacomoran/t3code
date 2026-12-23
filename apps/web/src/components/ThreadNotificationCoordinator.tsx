@@ -6,6 +6,7 @@ import {
   presentThreadShell,
 } from "@t3tools/client-runtime/state/models";
 import { resolveThreadAlertKinds } from "@t3tools/client-runtime/state/thread-alert-kinds";
+import { effectiveBackground } from "@t3tools/client-runtime/state/thread-background";
 import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import type { AnyRouter } from "@tanstack/react-router";
 import { parseThreadKey, threadKey } from "@t3tools/client-runtime/state/entities";
@@ -273,7 +274,7 @@ export function startThreadNotifications(
     m: MessageResolver,
   ) => {
     const { thread, status } = state;
-    if (thread.notificationsMuted === true) return;
+    if (thread.notificationsMuted === true || effectiveBackground(thread)) return;
     if (
       !inProjectScope(environmentId, thread) ||
       registry
@@ -300,13 +301,16 @@ export function startThreadNotifications(
               ? m(msg("Thread failed"))
               : status === "request"
                 ? m(msg("Guest request"))
-                : m(msg("Input needed"));
+                : status === "ready"
+                  ? m(msg("Attention needed"))
+                  : m(msg("Input needed"));
     if (hasNotificationSound(mode)) {
       void playNotificationSound(kind, () => {
         const current = watched.get(environmentId)?.previous.get(thread.id);
         return (
           current !== undefined &&
           current.thread.notificationsMuted !== true &&
+          !effectiveBackground(current.thread) &&
           hasNotificationSound(getClientSettings().notificationMode)
         );
       });
@@ -441,10 +445,17 @@ export function startThreadNotifications(
             status === "request" ||
             status === "approval"));
       const requestId = needsAttention ? resolveBackgroundThreadRequest(thread).requestId : null;
+      const explicitAttention =
+        !needsAttention &&
+        status === "ready" &&
+        thread.background === true &&
+        thread.attentionRequestedAt != null
+          ? `attention:${thread.attentionRequestedAt}`
+          : null;
       // Queued messages become the latest run while a request stays pending, so a request
       // with an id is keyed by that id alone and announces once.
       const attention = !needsAttention
-        ? null
+        ? explicitAttention
         : requestId !== null
           ? `${status}:${requestId}`
           : `${thread.latestRun?.runId ?? ""}:${status}`;
@@ -472,7 +483,8 @@ export function startThreadNotifications(
     entry.gate.retain(new Set(next.keys()));
     const now = Date.now();
     for (const [prior, state] of changed) {
-      if (state.thread.notificationsMuted === true) {
+      const backgroundHidden = effectiveBackground(state.thread);
+      if (state.thread.notificationsMuted === true || backgroundHidden) {
         closeThreadNotifications(environmentId, state.thread.id);
       }
       entry.gate.observe(state.thread.id, prior, state, {
@@ -482,7 +494,7 @@ export function startThreadNotifications(
           state.raw.latestRunQuiet === true ||
           !inProjectScope(environmentId, state.thread),
         snoozed: isSnoozedForNotification(state.thread, state.completedAt, now),
-        muted: state.thread.notificationsMuted === true,
+        muted: state.thread.notificationsMuted === true || backgroundHidden,
       });
     }
   };

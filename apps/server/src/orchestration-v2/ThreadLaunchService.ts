@@ -134,6 +134,8 @@ export interface ThreadLaunchInput {
   readonly toolOverrides?: ThreadToolOverrides;
   /** The group a new thread starts in. */
   readonly group?: ThreadGroup;
+  /** Start hidden in background mode until needing human attention. */
+  readonly background?: boolean;
   readonly workspaceStrategy: ThreadLaunchWorkspaceStrategy;
   readonly initialMessage?: ThreadLaunchInitialMessage;
   readonly importedNativeThread?: {
@@ -1752,6 +1754,7 @@ const make = Effect.gen(function* () {
                 : { reviewPullRequest: input.reviewPullRequest }),
               ...(input.toolOverrides === undefined ? {} : { toolOverrides: input.toolOverrides }),
               ...(input.group === undefined ? {} : { group: input.group }),
+              ...(input.background === true ? { background: true } : {}),
               ...(input.importedNativeThread === undefined
                 ? {}
                 : { importedNativeThread: input.importedNativeThread }),

@@ -362,6 +362,8 @@ function scheduledTaskSummary(task: ScheduledTask, mayRun: boolean): Orchestrato
     freshSession: scheduledTaskThreadMode(task) === "fresh_session",
     // A fresh-session or new-thread task always queues; the stored mode returns with `continue`.
     sendMode: scheduledTaskEffectiveSendMode(task),
+    ...(task.gateScript === undefined ? {} : { gateScript: task.gateScript }),
+    ...(task.background === true ? { background: true } : {}),
     schedule: task.schedule,
     nextRunAt: task.nextRunAt,
     lastRunStatus:
@@ -1206,6 +1208,10 @@ function listItemFromShell(
     projectId: shell.projectId,
     title: shell.title,
     notificationsMuted: shell.notificationsMuted === true,
+    ...(shell.background === true ? { background: true } : {}),
+    ...(shell.attentionRequestedAt == null
+      ? {}
+      : { attentionRequestedAt: DateTime.formatIso(shell.attentionRequestedAt) }),
     link: threadLinkFor(scope, shell.id, shell.title),
     createdBy: shell.createdBy,
     creationSource: shell.creationSource,
@@ -1385,6 +1391,10 @@ function threadDetail(
     projectId: projection.thread.projectId,
     title: projection.thread.title,
     notificationsMuted: projection.thread.notificationsMuted === true,
+    ...(projection.thread.background === true ? { background: true } : {}),
+    ...(projection.thread.attentionRequestedAt == null
+      ? {}
+      : { attentionRequestedAt: DateTime.formatIso(projection.thread.attentionRequestedAt) }),
     link: threadLinkFor(scope, projection.thread.id, projection.thread.title),
     createdBy: projection.thread.createdBy,
     creationSource: projection.thread.creationSource,
@@ -3037,6 +3047,8 @@ const make = Effect.gen(function* () {
         runtimeMode: limits.runtimeMode,
         interactionMode: limits.interactionMode,
         ...(input.sendMode === undefined ? {} : { sendMode: input.sendMode }),
+        ...(input.gateScript == null ? {} : { gateScript: input.gateScript }),
+        ...(input.background === undefined ? {} : { background: input.background }),
         createdBy: "agent",
         creationSource: "mcp",
         ...(createdFrom === undefined ? {} : { createdFrom }),
@@ -3155,6 +3167,8 @@ const make = Effect.gen(function* () {
           workspaceStrategy,
           // Omitted keeps the stored mode, which may be one only Settings offers.
           ...(input.sendMode === undefined ? {} : { sendMode: input.sendMode }),
+          ...(input.gateScript === undefined ? {} : { gateScript: input.gateScript }),
+          ...(input.background === undefined ? {} : { background: input.background }),
           modelSelection: existing.modelSelection,
           runtimeMode: existing.runtimeMode,
           interactionMode: existing.interactionMode,

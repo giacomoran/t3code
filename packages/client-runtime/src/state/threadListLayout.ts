@@ -810,6 +810,8 @@ export interface ThreadListLayout {
   readonly snoozedShelfHeaderIndex: number | null;
   readonly settledCount: number;
   readonly settledShelfHeaderIndex: number | null;
+  readonly backgroundCount?: number;
+  readonly backgroundShelfHeaderIndex?: number | null;
   /** Arm a timeout here to repartition at snooze expiry rather than the next minute tick. */
   readonly nextSnoozeWakeAt: string | null;
   /** Threads listed only because their messages match the search. */
@@ -874,6 +876,14 @@ export interface ThreadListSettledShelfListItem {
   readonly disabled: boolean;
 }
 
+export interface ThreadListBackgroundShelfListItem {
+  readonly type: "list-background-shelf";
+  readonly key: "list-background-shelf";
+  readonly count: number;
+  readonly expanded: boolean;
+  readonly disabled: boolean;
+}
+
 export interface ThreadListProjectFolderListItem {
   readonly type: "list-project-folder";
   readonly key: string;
@@ -899,7 +909,8 @@ export type ThreadListRowItem<P extends ThreadListPendingTask = ThreadListPendin
   | ThreadListProjectFolderMoreListItem
   | ThreadListWorkingShelfListItem
   | ThreadListSnoozedShelfListItem
-  | ThreadListSettledShelfListItem;
+  | ThreadListSettledShelfListItem
+  | ThreadListBackgroundShelfListItem;
 
 function spliceProjectFolderListItems<Item>(
   threadItems: ReadonlyArray<Item>,
@@ -1045,6 +1056,13 @@ export function threadListRowsAreEqual<P extends ThreadListPendingTask>(
         previous.expanded === item.expanded &&
         previous.disabled === item.disabled
       );
+    case "list-background-shelf":
+      return (
+        previous.type === "list-background-shelf" &&
+        previous.count === item.count &&
+        previous.expanded === item.expanded &&
+        previous.disabled === item.disabled
+      );
   }
 }
 
@@ -1113,6 +1131,9 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
   readonly settledCount?: number;
   readonly settledShelfExpanded?: boolean;
   readonly settledShelfHeaderIndex?: number | null;
+  readonly backgroundCount?: number;
+  readonly backgroundShelfExpanded?: boolean;
+  readonly backgroundShelfHeaderIndex?: number | null;
   readonly snoozeLabelNow?: string;
   /** Rows report `reorderSupported` only when the app passes these. */
   readonly pinReorderEnvironmentIds?: ReadonlySet<EnvironmentId>;
@@ -1177,7 +1198,10 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
   const snoozedShelfHeaderIndex = input.snoozedShelfHeaderIndex ?? null;
   const settledCount = input.settledCount ?? 0;
   const settledShelfHeaderIndex = input.settledShelfHeaderIndex ?? null;
-  const snoozedEnd = settledShelfHeaderIndex ?? threadItems.length;
+  const backgroundCount = input.backgroundCount ?? 0;
+  const backgroundShelfHeaderIndex = input.backgroundShelfHeaderIndex ?? null;
+  const settledEnd = backgroundShelfHeaderIndex ?? threadItems.length;
+  const snoozedEnd = settledShelfHeaderIndex ?? settledEnd;
   const workingEnd = snoozedShelfHeaderIndex ?? snoozedEnd;
   const activeEnd = workingShelfHeaderIndex ?? workingEnd;
   const shelfDisabled = input.shelfPreferencesLoading === true;
@@ -1234,7 +1258,17 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
       expanded: input.settledShelfExpanded !== false,
       disabled: shelfDisabled,
     });
-    result.push(...section(settledShelfHeaderIndex, threadItems.length, ["settled"]));
+    result.push(...section(settledShelfHeaderIndex, settledEnd, ["settled"]));
+  }
+  if (backgroundShelfHeaderIndex !== null && backgroundCount > 0) {
+    result.push({
+      type: "list-background-shelf",
+      key: "list-background-shelf",
+      count: backgroundCount,
+      expanded: input.backgroundShelfExpanded === true,
+      disabled: shelfDisabled,
+    });
+    result.push(...section(backgroundShelfHeaderIndex, threadItems.length, ["background"]));
   }
   return result.map((entry, index) => {
     if (entry.type !== "list-thread" && entry.type !== "list-pending") return entry;
@@ -1278,6 +1312,7 @@ export function buildThreadListItems(input: {
   readonly inboxReturnAt?: (thread: EnvironmentThreadShell) => number | undefined;
   readonly snoozedShelfExpanded?: boolean;
   readonly settledShelfExpanded?: boolean;
+  readonly backgroundShelfExpanded?: boolean;
   readonly selectedThreadKey?: string | null;
   readonly queuedThreadKeys?: ReadonlySet<string>;
   /** Whether the shelf may list a settled row yet; older settled rows load in pages. */
@@ -1350,7 +1385,11 @@ export function buildThreadListItems(input: {
         threadSearchMatchKey({ environmentId: thread.environmentId, threadId: thread.id }),
       ),
     );
-    const slim = new Set([...partition.snoozedThreads, ...partition.settledThreads]);
+    const slim = new Set([
+      ...partition.snoozedThreads,
+      ...partition.settledThreads,
+      ...partition.backgroundThreads,
+    ]);
     const snoozedThreads = new Set(partition.snoozedThreads);
     const pinnedThreads = new Set(partition.pinnedThreads);
     return {
@@ -1370,6 +1409,8 @@ export function buildThreadListItems(input: {
       snoozedShelfHeaderIndex: null,
       settledCount: 0,
       settledShelfHeaderIndex: null,
+      backgroundCount: 0,
+      backgroundShelfHeaderIndex: null,
       nextSnoozeWakeAt: partition.nextSnoozeWakeAt,
       contentOnlyThreadKeys,
     };
@@ -1391,9 +1432,11 @@ export function buildThreadListItems(input: {
     workingThreads: partition.workingThreads,
     snoozedThreads: partition.snoozedThreads,
     settledThreads: partition.settledThreads,
+    backgroundThreads: partition.backgroundThreads,
     workingShelfExpanded: input.workingShelfExpanded === true,
     snoozedShelfExpanded: input.snoozedShelfExpanded === true,
     settledShelfExpanded: input.settledShelfExpanded !== false,
+    backgroundShelfExpanded: input.backgroundShelfExpanded === true,
     workingRouteThreadKey: selectedThreadKey,
     parkedRouteThreadKey: selectedThreadKey,
     settledLimit: input.settledLimit ?? Number.POSITIVE_INFINITY,
@@ -1473,6 +1516,13 @@ export function buildThreadListItems(input: {
     { variant: "slim", snoozed: false, pinned: false },
     input.settledShelfExpanded !== false ? partition.settledThreads : null,
   );
+  const backgroundShelfHeaderIndex = shelves.backgroundCount > 0 ? items.length : null;
+  push(
+    "background",
+    shelves.visibleBackgroundThreads,
+    { variant: "slim", snoozed: false, pinned: false },
+    input.backgroundShelfExpanded === true ? partition.backgroundThreads : null,
+  );
   const last = items.at(-1);
   if (last) {
     items[items.length - 1] = { ...last, isLast: true };
@@ -1488,6 +1538,8 @@ export function buildThreadListItems(input: {
     snoozedShelfHeaderIndex,
     settledCount: shelves.settledCount,
     settledShelfHeaderIndex,
+    backgroundCount: shelves.backgroundCount,
+    backgroundShelfHeaderIndex,
     nextSnoozeWakeAt: partition.nextSnoozeWakeAt,
     contentOnlyThreadKeys: NO_CONTENT_ONLY_KEYS,
     groupHeadings,

@@ -147,6 +147,9 @@ const thread = {
   title: "Test thread",
   archivedAt: null as string | null,
   notificationsMuted: false,
+  background: false,
+  backgroundHiddenAt: null as string | null,
+  attentionRequestedAt: null as string | null,
   hasPendingApprovals: false,
   hasPendingUserInput: false,
   pendingRequestId: "request-1",
@@ -206,6 +209,13 @@ function toV2ThreadShell(input: typeof thread) {
       : undefined,
     archivedAt: input.archivedAt ? DateTime.makeUnsafe(input.archivedAt) : null,
     notificationsMuted: input.notificationsMuted,
+    ...(input.background ? { background: true } : {}),
+    ...(input.backgroundHiddenAt
+      ? { backgroundHiddenAt: DateTime.makeUnsafe(input.backgroundHiddenAt) }
+      : {}),
+    ...(input.attentionRequestedAt
+      ? { attentionRequestedAt: DateTime.makeUnsafe(input.attentionRequestedAt) }
+      : {}),
     settledOverride: null,
     settledAt: null,
     lastVisitedAt: null,
@@ -456,6 +466,38 @@ it.each([false, true])(
     }
   },
 );
+
+it("suppresses routine completions for background threads and alerts when attention is requested", async () => {
+  await using app = setup();
+  state.mode = "notifications-and-sound";
+  state.inApp = false;
+  focused = false;
+  app.start();
+  const hiddenAt = "2026-09-13T07:00:00.000Z";
+  state.shells.set("one", shell({ background: true, backgroundHiddenAt: hiddenAt }));
+  state.shells.set(
+    "one",
+    shell({
+      background: true,
+      backgroundHiddenAt: hiddenAt,
+      latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:00:01.000Z" },
+    }),
+  );
+  expect(TestNotification.sent).toEqual([]);
+  expect(state.sound).not.toHaveBeenCalled();
+
+  state.shells.set(
+    "one",
+    shell({
+      background: true,
+      backgroundHiddenAt: hiddenAt,
+      attentionRequestedAt: "2026-09-13T07:00:02.000Z",
+      latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:00:01.000Z" },
+    }),
+  );
+  await vi.waitFor(() => expect(state.sound).toHaveBeenCalledTimes(1));
+  expect(TestNotification.sent).toHaveLength(1);
+});
 
 it.each(["hasPendingApprovals", "hasPendingUserInput"] as const)(
   "notifies for offline completion and %s once across reconnects",

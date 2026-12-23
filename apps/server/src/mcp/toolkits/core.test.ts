@@ -635,6 +635,41 @@ it.effect("snoozes a thread indefinitely when an agent gives no wake time", () =
   );
 });
 
+it.effect("dispatches request_attention and return_to_background via t3_thread_organize", () => {
+  const dispatched: Array<unknown> = [];
+  return Effect.gen(function* () {
+    const server = yield* McpServer.McpServer;
+    yield* server
+      .callTool({ name: "t3_thread_organize", arguments: { action: "request_attention" } })
+      .pipe(
+        Effect.provideService(McpInvocationContext.McpInvocationContext, scope),
+        Effect.provideService(McpSchema.McpServerClient, client),
+      );
+    yield* server
+      .callTool({ name: "t3_thread_organize", arguments: { action: "return_to_background" } })
+      .pipe(
+        Effect.provideService(McpInvocationContext.McpInvocationContext, scope),
+        Effect.provideService(McpSchema.McpServerClient, client),
+      );
+    expect(dispatched).toMatchObject([
+      { type: "thread.metadata.update", attentionRequested: true },
+      { type: "thread.metadata.update", background: true, attentionRequested: false },
+    ]);
+  }).pipe(
+    Effect.provide(
+      layerThreadServer({
+        seedThreads: [McpToolAccessTestkit.liveThreadShell(threadId)],
+        wrapThreads: (real) => ({
+          dispatch: (command) =>
+            Effect.sync(() => {
+              dispatched.push(command);
+            }).pipe(Effect.andThen(real.dispatch(command))),
+        }),
+      }),
+    ),
+  );
+});
+
 it.effect("keeps unexpected handler defects private through the production registration", () =>
   Effect.gen(function* () {
     const server = yield* McpServer.McpServer;

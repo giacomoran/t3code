@@ -540,6 +540,19 @@ const SHELF_COPY = {
     collapse: msg("Collapses the settled threads."),
     expand: msg("Expands the settled threads."),
   },
+  background: {
+    label: msg({ context: "thread list section" })`Background`,
+    count: ({ count }: { count: number }) =>
+      msg`${plural(
+        { count },
+        {
+          one: part`${{ count }} background thread`,
+          other: part`${{ count }} background threads`,
+        },
+      )}`,
+    collapse: msg("Collapses the background threads."),
+    expand: msg("Expands the background threads."),
+  },
 } as const;
 
 function ThreadListShelfHeader(
@@ -599,6 +612,12 @@ export const ThreadListSettledShelfHeader = memo(function ThreadListSettledShelf
   props: ThreadListShelfHeaderProps,
 ) {
   return <ThreadListShelfHeader {...props} kind="settled" />;
+});
+
+export const ThreadListBackgroundShelfHeader = memo(function ThreadListBackgroundShelfHeader(
+  props: ThreadListShelfHeaderProps,
+) {
+  return <ThreadListShelfHeader {...props} kind="background" />;
 });
 
 const FOLDER_DOT_CLASS_NAME: Record<ProjectFolderDot, string> = {
@@ -1532,6 +1551,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly onRegenerateThreadTitle: (thread: EnvironmentThreadShell) => void;
   readonly onSetThreadNotificationsMuted: (thread: EnvironmentThreadShell, muted: boolean) => void;
   readonly notificationMutingSupported: boolean;
+  readonly onSetThreadBackground?: (thread: EnvironmentThreadShell, background: boolean) => void;
+  readonly backgroundModeSupported?: boolean;
   readonly onSettleThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
   readonly onSnoozeThread: (
     thread: EnvironmentThreadShell,
@@ -1589,6 +1610,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     onRenameThread,
     onRegenerateThreadTitle,
     onSetThreadNotificationsMuted,
+    onSetThreadBackground,
     onNewThreadOnBranch,
     onSettleThread,
     onSnoozeThread,
@@ -1828,6 +1850,10 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     () => onSetThreadNotificationsMuted(thread, thread.notificationsMuted !== true),
     [onSetThreadNotificationsMuted, thread],
   );
+  const handleToggleBackground = useCallback(
+    () => onSetThreadBackground?.(thread, thread.background !== true),
+    [onSetThreadBackground, thread],
+  );
 
   const canUnsettle = variant === "slim";
   // The gate's only time-dependent edge is the queued-turn grace window, so its
@@ -2010,6 +2036,16 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             } satisfies MenuAction,
           ]
         : []),
+      ...(props.backgroundModeSupported && onSetThreadBackground
+        ? [
+            {
+              id: "toggle-background",
+              title:
+                thread.background === true ? gt`Remove from background` : gt`Move to background`,
+              image: thread.background === true ? "eye" : "eye.slash",
+            } satisfies MenuAction,
+          ]
+        : []),
       ...buildThreadTitleRegenerationMenuItems(
         {
           supported: props.titleRegenerationSupported,
@@ -2022,9 +2058,12 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       canMarkUnread,
       gt,
       m,
+      onSetThreadBackground,
       props.titleRegenerationSupported,
       props.notificationMutingSupported,
+      props.backgroundModeSupported,
       thread.notificationsMuted,
+      thread.background,
       isRegeneratingTitle,
     ],
   );
@@ -2226,6 +2265,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       if (nativeEvent.event === "rename") handleRename();
       if (nativeEvent.event === "regenerate-title") handleRegenerateTitle();
       if (nativeEvent.event === "toggle-notifications") handleToggleNotifications();
+      if (nativeEvent.event === "toggle-background") handleToggleBackground();
       if (nativeEvent.event === "turn-into-project") void turnThreadIntoProject(thread);
       if (nativeEvent.event === "mark-unread") {
         void markThreadUnread({
@@ -2310,6 +2350,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       handleDelete,
       handleRegenerateTitle,
       handleToggleNotifications,
+      handleToggleBackground,
       handleRename,
       handleMoveDown,
       handleMoveUp,

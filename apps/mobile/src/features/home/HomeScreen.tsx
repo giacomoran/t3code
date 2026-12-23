@@ -110,6 +110,7 @@ import {
   ThreadListPendingRow,
   ThreadListRow,
   ThreadListSettledShelfHeader,
+  ThreadListBackgroundShelfHeader,
   ThreadListShowMoreRow,
   ThreadListSnoozedShelfHeader,
   ThreadListWorkingShelfHeader,
@@ -208,6 +209,10 @@ interface HomeScreenProps {
   readonly onSetThreadNotificationsMuted: (
     thread: EnvironmentThreadShell,
     muted: boolean,
+  ) => Promise<boolean>;
+  readonly onSetThreadBackground?: (
+    thread: EnvironmentThreadShell,
+    background: boolean,
   ) => Promise<boolean>;
   readonly onSelectPendingTask: (pendingTask: PendingNewTask) => void;
   readonly onDeletePendingTask: (pendingTask: PendingNewTask) => void;
@@ -492,6 +497,7 @@ export function HomeScreen(props: HomeScreenProps) {
     snoozedShelfExpanded,
     workingShelfEnabled,
     workingShelfExpanded,
+    backgroundShelfExpanded,
     boringSidebarEnabled,
     collapsedProjectFolderKeys,
     toggledGroupKeys,
@@ -499,6 +505,7 @@ export function HomeScreen(props: HomeScreenProps) {
     toggleSettledShelf,
     toggleSnoozedShelf,
     toggleWorkingShelf,
+    toggleBackgroundShelf,
     toggleProjectFolder,
   } = useThreadListShelfPreferences();
   const [readListedThreadGroups] = useState(createListedThreadGroupsCache);
@@ -528,6 +535,7 @@ export function HomeScreen(props: HomeScreenProps) {
     pinningEnvironmentIds,
     autoSettleOptOutEnvironmentIds,
     notificationMutingEnvironmentIds,
+    backgroundModeEnvironmentIds,
     snoozeUntilSettledEnvironmentIds,
     pinReorderEnvironmentIds,
     activeReorderEnvironmentIds,
@@ -590,6 +598,7 @@ export function HomeScreen(props: HomeScreenProps) {
     projectFolders,
     snoozedShelfExpanded,
     settledShelfExpanded,
+    backgroundShelfExpanded,
     selectedThreadKey,
     toggledGroupKeys,
   });
@@ -835,6 +844,17 @@ export function HomeScreen(props: HomeScreenProps) {
         />
       );
     }
+    if (item.type === "list-background-shelf") {
+      return (
+        <ThreadListBackgroundShelfHeader
+          count={item.count}
+          disabled={item.disabled}
+          expanded={item.expanded}
+          onToggle={toggleBackgroundShelf}
+          pane={sidebarSurface ? "sidebar" : "screen"}
+        />
+      );
+    }
     const thread = item.item.thread;
     const threadKey = scopedThreadKey(thread.environmentId, thread.id);
     const searchMatchKey = threadSearchMatchKey({
@@ -904,6 +924,8 @@ export function HomeScreen(props: HomeScreenProps) {
         onRegenerateThreadTitle={handleRegenerateThreadTitle}
         onSetThreadNotificationsMuted={props.onSetThreadNotificationsMuted}
         notificationMutingSupported={notificationMutingEnvironmentIds.has(thread.environmentId)}
+        onSetThreadBackground={props.onSetThreadBackground}
+        backgroundModeSupported={backgroundModeEnvironmentIds.has(thread.environmentId)}
         titleRegenerationSupported={titleRegenerationEnvironmentIds.has(thread.environmentId)}
         canOperateThread={rowPermissions.canOperateThread}
         triageOnly={rowPermissions.triageOnly}

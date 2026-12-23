@@ -214,6 +214,7 @@ export function createSidebarSortingStrategy(input: {
       working: [],
       snoozed: [],
       settled: [],
+      background: [],
     };
     let cardHeight = input.cardHeight;
     let slimHeight = input.slimHeight;

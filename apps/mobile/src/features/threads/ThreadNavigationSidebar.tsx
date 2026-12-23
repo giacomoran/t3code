@@ -102,6 +102,7 @@ import {
   ThreadListPendingRow,
   ThreadListRow,
   ThreadListSettledShelfHeader,
+  ThreadListBackgroundShelfHeader,
   ThreadListShowMoreRow,
   ThreadListSnoozedShelfHeader,
   ThreadListWorkingShelfHeader,
@@ -213,6 +214,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     renameThread,
     regenerateThreadTitle,
     setThreadNotificationsMuted,
+    setThreadBackground,
   } = threadListActions;
   const [selection, setSelection] = useState<ThreadSelectionState>(IDLE_THREAD_SELECTION);
   const pendingTasks = usePendingNewTasks();
@@ -325,6 +327,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     snoozedShelfExpanded,
     workingShelfEnabled,
     workingShelfExpanded,
+    backgroundShelfExpanded,
     boringSidebarEnabled,
     collapsedProjectFolderKeys,
     toggledGroupKeys,
@@ -332,6 +335,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     toggleSettledShelf,
     toggleSnoozedShelf,
     toggleWorkingShelf,
+    toggleBackgroundShelf,
     toggleProjectFolder,
   } = useThreadListShelfPreferences();
   const [readListedThreadGroups] = useState(createListedThreadGroupsCache);
@@ -360,6 +364,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     pinningEnvironmentIds,
     autoSettleOptOutEnvironmentIds,
     notificationMutingEnvironmentIds,
+    backgroundModeEnvironmentIds,
     snoozeUntilSettledEnvironmentIds,
     pinReorderEnvironmentIds,
     activeReorderEnvironmentIds,
@@ -422,6 +427,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     projectFolders,
     snoozedShelfExpanded,
     settledShelfExpanded,
+    backgroundShelfExpanded,
     selectedThreadKey,
     toggledGroupKeys,
   });
@@ -698,6 +704,8 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             onRegenerateThreadTitle={regenerateThreadTitle}
             onSetThreadNotificationsMuted={setThreadNotificationsMuted}
             notificationMutingSupported={notificationMutingEnvironmentIds.has(thread.environmentId)}
+            onSetThreadBackground={setThreadBackground}
+            backgroundModeSupported={backgroundModeEnvironmentIds.has(thread.environmentId)}
             titleRegenerationSupported={titleRegenerationEnvironmentIds.has(thread.environmentId)}
             canOperateThread={rowPermissions.canOperateThread}
             triageOnly={rowPermissions.triageOnly}
@@ -793,6 +801,16 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             disabled={item.disabled}
             expanded={item.expanded}
             onToggle={toggleSettledShelf}
+            pane="sidebar"
+          />
+        );
+      case "list-background-shelf":
+        return (
+          <ThreadListBackgroundShelfHeader
+            count={item.count}
+            disabled={item.disabled}
+            expanded={item.expanded}
+            onToggle={toggleBackgroundShelf}
             pane="sidebar"
           />
         );

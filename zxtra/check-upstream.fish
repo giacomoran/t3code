@@ -100,7 +100,11 @@ for row in \
     "list   :: marker parser the list-start check reuses       :: packages/client-runtime/src/composerEditor/listContinuation.ts :: parseListMarker" \
     "ports  :: system-browser opener the direct path joins     :: apps/web/src/browser/useOpenInSystemBrowser.ts :: forwardPort(environmentId" \
     "ports  :: Servers panel ⌘-click that repeats that decision :: apps/web/src/components/chat/ThreadServersPanel.tsx :: forwardedUrl(forward, server.url)" \
-    "ports  :: saved-environment menu the switch lives in      :: apps/web/src/components/settings/SavedEnvironmentRows.tsx :: More actions for"
+    "ports  :: saved-environment menu the switch lives in      :: apps/web/src/components/settings/SavedEnvironmentRows.tsx :: More actions for" \
+    "bg     :: awareness thread projection fields              :: apps/server/src/orchestration-v2/ProjectionStore.ts :: export type AgentAwarenessThread" \
+    "bg     :: automatic wake check in Orchestrator            :: apps/server/src/orchestration-v2/Orchestrator.ts :: const automaticWake =" \
+    "bg     :: scheduled task gateScript runtime check         :: apps/server/src/scheduledTasks/ScheduledTaskService.ts :: checkGate(" \
+    "copy   :: html_render focus and userActivation guard      :: apps/web/src/components/files/BrowserDocumentFrame.tsx :: readHtmlRenderLinkRequest"
     set --local parts (string split "::" -- $row)
     set --local feature (string trim -- $parts[1])
     set --local why (string trim -- $parts[2])
@@ -122,7 +126,9 @@ echo "a hit means the fork's patch may now be redundant, or may collide in behav
 for row in \
     "chat font size :: fontSizeChat" \
     "model profiles :: modelProfiles" \
-    "externally forwarded ports :: externallyForwardedEnvironmentIds"
+    "externally forwarded ports :: externallyForwardedEnvironmentIds" \
+    "thread background mode :: threadBackgroundMode" \
+    "html_render copy-text :: t3/copy-text"
     set --local parts (string split "::" -- $row)
     set --local label (string trim -- $parts[1])
     set --local pattern (string trim -- $parts[2])

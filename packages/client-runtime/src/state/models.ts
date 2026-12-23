@@ -253,6 +253,9 @@ export interface EnvironmentThreadShell {
   readonly updatedAt: string;
   readonly archivedAt: string | null;
   readonly notificationsMuted?: boolean;
+  readonly background?: boolean;
+  readonly backgroundHiddenAt?: string | null;
+  readonly attentionRequestedAt?: string | null;
   readonly settledOverride: "settled" | "active" | null;
   readonly settledAt: string | null;
   readonly unsettledAt: string | null;
@@ -450,6 +453,13 @@ export function presentThreadShell(
     updatedAt,
     archivedAt: nullableIso(thread.archivedAt),
     notificationsMuted: thread.notificationsMuted === true,
+    ...(thread.background === true ? { background: true } : {}),
+    ...(thread.backgroundHiddenAt == null
+      ? {}
+      : { backgroundHiddenAt: nullableIso(thread.backgroundHiddenAt) }),
+    ...(thread.attentionRequestedAt == null
+      ? {}
+      : { attentionRequestedAt: nullableIso(thread.attentionRequestedAt) }),
     settledOverride: thread.settledOverride,
     settledAt: nullableIso(thread.settledAt),
     unsettledAt: nullableIso(thread.unsettledAt ?? null),

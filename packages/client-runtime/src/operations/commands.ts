@@ -157,6 +157,8 @@ export type MarkThreadUnreadInput = ThreadCommandInput;
 
 export interface UpdateThreadMetadataInput extends ThreadCommandInput {
   readonly notificationsMuted?: boolean;
+  readonly background?: boolean;
+  readonly attentionRequested?: boolean;
   readonly limitRecovery?:
     | import("@t3tools/contracts/orchestrationV2").OrchestrationV2LimitRecoveryUpdate
     | null;
@@ -821,6 +823,8 @@ export const updateThreadMetadata = Effect.fn("EnvironmentCommands.updateThreadM
     if (
       input.title !== undefined ||
       input.notificationsMuted !== undefined ||
+      input.background !== undefined ||
+      input.attentionRequested !== undefined ||
       input.branch !== undefined ||
       input.worktreePath !== undefined ||
       input.regenerateTitle !== undefined ||
@@ -835,6 +839,10 @@ export const updateThreadMetadata = Effect.fn("EnvironmentCommands.updateThreadM
         ...(input.notificationsMuted === undefined
           ? {}
           : { notificationsMuted: input.notificationsMuted }),
+        ...(input.background === undefined ? {} : { background: input.background }),
+        ...(input.attentionRequested === undefined
+          ? {}
+          : { attentionRequested: input.attentionRequested }),
         ...(input.title === undefined ? {} : { title: input.title }),
         ...(input.branch === undefined ? {} : { branch: input.branch }),
         ...(input.worktreePath === undefined ? {} : { worktreePath: input.worktreePath }),

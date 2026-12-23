@@ -779,6 +779,7 @@ function TaskForm({
     draft.task?.schedule.type === "once";
   const offersThreadModes = config?.environment.capabilities.scheduledTaskThreadModes === true;
   const offersGateScripts = config?.environment.capabilities.scheduledTaskGateScripts === true;
+  const offersBackgroundMode = config?.environment.capabilities.threadBackgroundMode === true;
   const save = async () => {
     const current = readEditor();
     if (!current || current.environmentId !== environmentId) return;
@@ -885,6 +886,7 @@ function TaskForm({
         clampManagedRuntimeMode(config?.managedPolicy, draft.runtimeMode) ?? draft.runtimeMode,
       interactionMode: draft.task?.interactionMode ?? "default",
       ...(offersGateScripts ? { gateScript: draft.gateScript.trim() || null } : {}),
+      ...(offersBackgroundMode ? { background: draft.background } : {}),
       creationSource: draft.task?.creationSource ?? "mobile",
     };
     submissionPending.current = true;
@@ -1492,6 +1494,23 @@ function TaskForm({
               onValueChange={(enabled) => setDraft((current) => ({ ...current, enabled }))}
             />
           </View>
+          {offersBackgroundMode ? (
+            <View className="min-h-14 flex-row items-center gap-3 border-t border-border-subtle px-4 py-3">
+              <View className="min-w-0 flex-1">
+                <Text textRole="body" className="text-foreground">
+                  {gt({ context: "switch label, background mode" })`Background`}
+                </Text>
+                <Text className="text-xs text-foreground-muted">
+                  <T>Keep threads hidden and silent until they need attention.</T>
+                </Text>
+              </View>
+              <ThemedSwitch
+                accessibilityLabel={gt`Task background mode`}
+                value={draft.background}
+                onValueChange={(background) => setDraft((current) => ({ ...current, background }))}
+              />
+            </View>
+          ) : null}
         </SettingsSection>
         {draft.schedule.mode === "fixed_time" ? (
           <Text className="px-2 text-sm text-foreground-muted">

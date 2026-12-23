@@ -111,6 +111,13 @@ import {
 } from "./webhookDedupe.ts";
 import { describeFailedWebhookFilter, findFailedWebhookFilter } from "./webhookFilter.ts";
 import { constantTimeEquals, verifyWebhookSignature } from "./webhookVerification.ts";
+import {
+  ensureScheduledTaskBackgroundTable,
+  readScheduledTaskBackground,
+  readScheduledTaskBackgroundMap,
+  withScheduledTaskBackground,
+  writeScheduledTaskBackground,
+} from "./scheduledTaskBackground.ts";
 import { withLocalTracing } from "@t3tools/shared/relayTracing";
 import { routineSpan } from "@t3tools/shared/observability";
 
@@ -550,11 +557,12 @@ export const listDueTasks = Effect.fn("ScheduledTaskService.listDueTasks")(funct
       AND next_run_at <= ${iso(now)} AND last_run_status <> 'running'
     ORDER BY next_run_at ASC, task_id ASC
   `.pipe(NodeSqliteClient.readOnly);
+  const backgroundTaskIds = yield* readScheduledTaskBackgroundMap(sql);
   const tasks: ScheduledTask[] = [];
   for (const row of rows) {
     const decoded = yield* Effect.result(decodeRow(row));
     if (Result.isSuccess(decoded)) {
-      const task = decoded.success;
+      const task = withScheduledTaskBackground(decoded.success, backgroundTaskIds.has(row.task_id));
       if (task.nextRunAt === null) continue;
       const dueAt = DateTime.make(task.nextRunAt);
       if (Option.isNone(dueAt)) {
@@ -579,6 +587,7 @@ export const layer = Layer.effect(
   ScheduledTaskService,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
+    yield* ensureScheduledTaskBackgroundTable(sql);
     const random = yield* SecureRandom.SecureRandom;
     const digest = yield* Digest.Digest;
     const mac = yield* Mac.Mac;
@@ -686,10 +695,16 @@ export const layer = Layer.effect(
 
     const listRows = Effect.fn("ScheduledTaskService.listRows")(function* () {
       const rows = yield* selectAllRows();
+      const backgroundTaskIds = yield* readScheduledTaskBackgroundMap(sql);
       const origin = yield* readWebhookOrigin;
       return yield* Effect.forEach(
         rows,
-        (row) => decodeRow(row, origin).pipe(Effect.map(withPolicy)),
+        (row) =>
+          decodeRow(row, origin).pipe(
+            Effect.map((task) =>
+              withPolicy(withScheduledTaskBackground(task, backgroundTaskIds.has(row.task_id))),
+            ),
+          ),
         { concurrency: 1 },
       );
     });
@@ -740,9 +755,13 @@ export const layer = Layer.effect(
       );
       const row = rows[0];
       if (row === undefined) return null;
+      const background = yield* readScheduledTaskBackground(sql, id);
       return {
         task: withPolicy(
-          yield* decodeRow(row, origin === undefined ? yield* readWebhookOrigin : origin),
+          withScheduledTaskBackground(
+            yield* decodeRow(row, origin === undefined ? yield* readWebhookOrigin : origin),
+            background,
+          ),
         ),
         pendingMessageId: row.pending_outcome_message_id,
       };
@@ -1743,6 +1762,7 @@ export const layer = Layer.effect(
                       runtimeMode: active.runtimeMode,
                       interactionMode: active.interactionMode,
                       workspaceStrategy,
+                      ...(active.background === true ? { background: true } : {}),
                       initialMessage: {
                         messageId,
                         scheduledTaskId: active.id,
@@ -1809,7 +1829,12 @@ export const layer = Layer.effect(
                 AND last_run_webhook_delivery_id = ${webhook.deliveryId}`;
           }
           const [row] = yield* getRows(task.id);
-          const current = row === undefined ? null : yield* decodeRow(row, origin);
+          const currentBackground =
+            row === undefined ? false : yield* readScheduledTaskBackground(sql, task.id);
+          const current =
+            row === undefined
+              ? null
+              : withScheduledTaskBackground(yield* decodeRow(row, origin), currentBackground);
           const scheduleSource = current ?? task;
           // An unscheduled run starts a fresh interval, unless an edit during dispatch saved a new slot.
           const keepIntervalSlot =
@@ -2341,6 +2366,21 @@ export const layer = Layer.effect(
               : taskError("Could not save schedule task.", { taskId: id, cause }),
           ),
         );
+      if (saved.background === true && saved.threadId !== null) {
+        const boundShell = yield* threadManagement
+          .getThreadShell(saved.threadId)
+          .pipe(Effect.orElseSucceed(() => null));
+        if (boundShell !== null && boundShell.background !== true) {
+          yield* threadManagement
+            .dispatch({
+              type: "thread.metadata.update",
+              commandId: CommandId.make(`scheduled-task-background:${saved.id}:${saved.updatedAt}`),
+              threadId: saved.threadId,
+              background: true,
+            })
+            .pipe(Effect.ignore);
+        }
+      }
       yield* notifyChanged;
       return { task: saved };
     });
@@ -2457,6 +2497,8 @@ export const layer = Layer.effect(
       const gateScript =
         input.gateScript === undefined ? existingTask?.gateScript : input.gateScript;
       const { createdFrom } = existingTask ?? initial ?? input;
+      const background =
+        input.background === undefined ? existingTask?.background === true : input.background;
       const task: ScheduledTask = {
         id,
         title: input.title,
@@ -2487,6 +2529,7 @@ export const layer = Layer.effect(
         ...(existingTask?.lastRunInProgress === true ? { lastRunInProgress: true } : {}),
         runCount: existingTask?.runCount ?? 0,
         ...(gateScript == null ? {} : { gateScript }),
+        ...(background ? { background: true } : {}),
       };
       yield* saveTask(
         task,
@@ -2496,6 +2539,7 @@ export const layer = Layer.effect(
         threadId === null && input.unbindThread === true ? (existingTask?.threadId ?? null) : null,
         webhook,
       );
+      yield* writeScheduledTaskBackground(sql, id, background);
       return (yield* findTask(id, origin)) ?? task;
     });
 
@@ -3106,7 +3150,11 @@ export const layer = Layer.effect(
       ) {
         return yield* notFound;
       }
-      const task = yield* decodeRow(row);
+      const decodedTask = yield* decodeRow(row);
+      const task = withScheduledTaskBackground(
+        decodedTask,
+        yield* readScheduledTaskBackground(sql, decodedTask.id),
+      );
       yield* Effect.annotateCurrentSpan({ "scheduled_task.id": task.id });
       const schedule = task.schedule;
       if (schedule.type !== "webhook") return yield* notFound;

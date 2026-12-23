@@ -54,6 +54,7 @@ import {
   readEnvironmentSupportsAutoSettleOptOut,
   readProjects,
   readEnvironmentSupportsNotificationMuting,
+  readEnvironmentSupportsBackgroundMode,
   readEnvironmentSupportsSnoozeUntilSettled,
   readThreadShell,
 } from "../state/entities";
@@ -153,6 +154,7 @@ export function useThreadActionMenu(input: {
       pinning: configLoaded,
       titleRegeneration: configLoaded,
       notificationMuting: readEnvironmentSupportsNotificationMuting(threadRef.environmentId),
+      backgroundMode: readEnvironmentSupportsBackgroundMode(threadRef.environmentId),
       snoozeUntilSettled: readEnvironmentSupportsSnoozeUntilSettled(threadRef.environmentId),
     };
     const isRegeneratingTitle = thread.titleRegeneration != null;
@@ -175,6 +177,7 @@ export function useThreadActionMenu(input: {
         isSettled: supports.settlement && thread.settledOverride === "settled",
         autoSettleEnabled: thread.autoSettleDisabledAt == null,
         notificationsMuted: thread.notificationsMuted === true,
+        isBackground: thread.background === true,
         isSnoozed: supports.snooze && effectiveSnoozed(thread, { now: now.toISOString() }),
         canSnoozeNow: canSnooze(thread, { now: now.toISOString() }),
         isRegeneratingTitle,
@@ -364,6 +367,18 @@ export function useThreadActionMenu(input: {
               input: {
                 threadId: threadRef.threadId,
                 notificationsMuted: action === "mute-notifications",
+              },
+            }),
+          );
+          return;
+        case "enable-background":
+        case "disable-background":
+          await reportFailure(m(msg("Failed to update background mode")), () =>
+            updateThreadMetadata({
+              environmentId: threadRef.environmentId,
+              input: {
+                threadId: threadRef.threadId,
+                background: action === "enable-background",
               },
             }),
           );

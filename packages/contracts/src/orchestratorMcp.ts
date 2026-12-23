@@ -485,6 +485,8 @@ export const OrchestratorMcpThreadListItem = Schema.Struct({
   projectId: ProjectId,
   title: Schema.String,
   notificationsMuted: Schema.optional(Schema.Boolean),
+  background: Schema.optional(Schema.Boolean),
+  attentionRequestedAt: Schema.optional(Schema.NullOr(IsoDateTime)),
   link: Schema.optional(Schema.String),
   createdBy: OrchestrationV2Actor,
   creationSource: OrchestrationV2CreationSource,
@@ -586,6 +588,8 @@ export const OrchestratorMcpThreadDetail = Schema.Struct({
   projectId: ProjectId,
   title: Schema.String,
   notificationsMuted: Schema.optional(Schema.Boolean),
+  background: Schema.optional(Schema.Boolean),
+  attentionRequestedAt: Schema.optional(Schema.NullOr(IsoDateTime)),
   link: Schema.optional(Schema.String),
   createdBy: OrchestrationV2Actor,
   creationSource: OrchestrationV2CreationSource,
@@ -1054,6 +1058,16 @@ export const OrchestratorMcpScheduleTaskInput = Schema.Struct({
       description: "Use `auto` when the bound thread's agent waits in one long turn.",
     }),
   ),
+  gateScript: Schema.optional(
+    Schema.NullOr(TrimmedNonEmptyString).annotate({
+      description: "Shell command run before timed runs; skips if non-zero. Null clears.",
+    }),
+  ),
+  background: Schema.optional(
+    Schema.Boolean.annotate({
+      description: "Hide task threads in background until they need attention.",
+    }),
+  ),
   clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
 });
 export type OrchestratorMcpScheduleTaskInput = typeof OrchestratorMcpScheduleTaskInput.Type;
@@ -1079,6 +1093,8 @@ export const OrchestratorMcpScheduledTask = Schema.Struct({
   boundThreadId: Schema.NullOr(ThreadId),
   freshSession: Schema.Boolean,
   sendMode: ScheduledTask.fields.sendMode,
+  gateScript: Schema.optional(Schema.String),
+  background: Schema.optional(Schema.Boolean),
   schedule: ScheduledTaskSchedule,
   nextRunAt: Schema.NullOr(IsoDateTime),
   lastRunStatus: ScheduledTaskRunStatus,
@@ -1125,6 +1141,8 @@ export const OrchestratorMcpUpdateScheduledTaskInput = Schema.Struct({
   bindToCurrentThread: Schema.optional(Schema.Boolean),
   freshSession: Schema.optional(Schema.Boolean),
   sendMode: OrchestratorMcpScheduleTaskInput.fields.sendMode,
+  gateScript: OrchestratorMcpScheduleTaskInput.fields.gateScript,
+  background: OrchestratorMcpScheduleTaskInput.fields.background,
 });
 export type OrchestratorMcpUpdateScheduledTaskInput =
   typeof OrchestratorMcpUpdateScheduledTaskInput.Type;

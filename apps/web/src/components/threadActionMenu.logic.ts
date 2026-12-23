@@ -30,6 +30,8 @@ export type ThreadActionMenuId =
   | "hand-off"
   | "mute-notifications"
   | "unmute-notifications"
+  | "enable-background"
+  | "disable-background"
   | "share-guest"
   | "move-workspace"
   | "continue-elsewhere"
@@ -123,6 +125,7 @@ export interface ThreadActionMenuState {
   readonly isSettled: boolean;
   readonly autoSettleEnabled: boolean;
   readonly notificationsMuted: boolean;
+  readonly isBackground?: boolean;
   readonly isSnoozed: boolean;
   readonly canSnoozeNow: boolean;
   readonly isRegeneratingTitle: boolean;
@@ -137,6 +140,7 @@ export interface ThreadActionMenuState {
     readonly pinning: boolean;
     readonly titleRegeneration: boolean;
     readonly notificationMuting: boolean;
+    readonly backgroundMode?: boolean;
     readonly snoozeUntilSettled: boolean;
   };
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
@@ -431,6 +435,13 @@ export function buildSidebarThreadMenuItems(
     ...(state.hasCompletedRun && !state.isRunning
       ? [{ id: "mark-unread" as const, label: resolve(msg("Mark unread")) }]
       : []),
+    ...(state.supports.backgroundMode
+      ? [
+          state.isBackground
+            ? { id: "disable-background" as const, label: resolve(msg("Remove from background")) }
+            : { id: "enable-background" as const, label: resolve(msg("Move to background")) },
+        ]
+      : []),
   ];
   const organize: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> = [
     ...(state.grouped !== undefined
@@ -657,6 +668,21 @@ export function buildThreadActionMenuItems(
                 id: "mute-notifications" as const,
                 label: resolve(msg("Mute notifications")),
                 icon: "bell-off",
+              },
+        ]
+      : []),
+    ...(state.supports.backgroundMode
+      ? [
+          state.isBackground
+            ? {
+                id: "disable-background" as const,
+                label: resolve(msg("Remove from background")),
+                icon: "eye",
+              }
+            : {
+                id: "enable-background" as const,
+                label: resolve(msg("Move to background")),
+                icon: "eye-off",
               },
         ]
       : []),

@@ -57,6 +57,10 @@ import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.t
 import { isSnoozed } from "../orchestration-v2/ThreadSettlementService.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import { forkParked } from "../serverActivation.ts";
+import {
+  hasAttentionRequestSinceStart,
+  isAgentAwarenessThreadBackgroundHidden,
+} from "./backgroundSuppression.ts";
 
 export class AgentAwarenessRelay extends Context.Service<
   AgentAwarenessRelay,
@@ -415,8 +419,9 @@ function snoozedCompletion(
 
 function terminalWorkSinceStart(thread: AgentAwarenessThread, startedAt: number): boolean {
   return (
-    thread.latestRunCompletedAt != null &&
-    DateTime.toEpochMillis(thread.latestRunCompletedAt) > startedAt
+    (thread.latestRunCompletedAt != null &&
+      DateTime.toEpochMillis(thread.latestRunCompletedAt) > startedAt) ||
+    hasAttentionRequestSinceStart(thread, startedAt)
   );
 }
 
@@ -440,6 +445,7 @@ export function resolveAgentAwarenessRelayActiveThreadIds(input: {
         project,
         thread,
       });
+      if (isAgentAwarenessThreadBackgroundHidden(thread, null)) return false;
       return (
         state !== null &&
         (state.phase !== "completed" && state.phase !== "failed"
@@ -749,11 +755,12 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
     const project = Option.isSome(thread)
       ? yield* projects.getById(thread.value.projectId)
       : Option.none<Project>();
+    const pendingSubagentRequest = yield* currentSubagentRequestFor(threadId);
     const projectedSnapshot = resolveAgentAwarenessRelayPublishSnapshot({
       environmentId,
       thread,
       project,
-      pendingSubagentRequest: yield* currentSubagentRequestFor(threadId),
+      pendingSubagentRequest,
     });
     if (threadShell?.notificationsMuted === true) {
       mutedRunByThread.set(threadId, threadShell.latestRunId);
@@ -772,14 +779,20 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
       terminal &&
       mutedRunByThread.has(threadId) &&
       mutedRunByThread.get(threadId) === threadShell?.latestRunId;
-    const suppressNotifications = threadShell?.notificationsMuted === true || mutedCompletion;
+    const backgroundHidden =
+      threadShell !== null &&
+      isAgentAwarenessThreadBackgroundHidden(threadShell, pendingSubagentRequest);
+    const suppressNotifications =
+      threadShell?.notificationsMuted === true || mutedCompletion || backgroundHidden;
     const snapshot = suppressNotifications
       ? {
           ...projectedSnapshot,
           state: null,
           subagentWait: null,
           waitRequestId: null,
-          reason: "notifications-muted" as const,
+          reason: backgroundHidden
+            ? ("background-hidden" as const)
+            : ("notifications-muted" as const),
         }
       : projectedSnapshot;
     const publishIdentity = agentAwarenessPublishIdentity(
@@ -831,6 +844,7 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
       thread.value.activeRunId !== null;
     const requiresConfirmation =
       snapshot.reason !== "notifications-muted" &&
+      snapshot.reason !== "background-hidden" &&
       (snapshot.state === null ? !sideChatResumed : snapshot.state.phase === "completed");
     if (isTerminalOrRemoved && relayMayHoldRow) yield* setPendingRemoval(threadId, true);
     if (requiresConfirmation) {

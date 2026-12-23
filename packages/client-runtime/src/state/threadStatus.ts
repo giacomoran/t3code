@@ -33,12 +33,21 @@ export type ThreadListStatusInput = Pick<
 
 export type ThreadUnseenCompletionInput = Pick<EnvironmentThreadShell, "latestRun"> & {
   readonly lastVisitedAt?: string | null | undefined;
+  readonly attentionRequestedAt?: string | null | undefined;
   readonly source?: Pick<EnvironmentThreadShell["source"], "latestRunQuiet"> | undefined;
 };
 
 export type ThreadListRowStatusInput = ThreadListStatusInput & ThreadUnseenCompletionInput;
 
 export function hasUnseenCompletion(thread: ThreadUnseenCompletionInput): boolean {
+  if (thread.attentionRequestedAt != null) {
+    const requestedAtMs = Date.parse(thread.attentionRequestedAt);
+    if (!Number.isNaN(requestedAtMs)) {
+      if (!thread.lastVisitedAt) return true;
+      const lastVisitedAtMs = Date.parse(thread.lastVisitedAt);
+      if (Number.isNaN(lastVisitedAtMs) || requestedAtMs > lastVisitedAtMs) return true;
+    }
+  }
   const completedAt = thread.latestRun?.completedAt;
   if (!completedAt) return false;
   if (thread.latestRun?.status === "interrupted" || thread.latestRun?.status === "cancelled") {

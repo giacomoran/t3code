@@ -659,6 +659,10 @@ export const OrchestrationV2AppThread = Schema.Struct({
   archivedAt: Schema.NullOr(Schema.DateTimeUtc),
   /** Absent on older threads; notifications are enabled unless explicitly muted. */
   notificationsMuted: Schema.optional(Schema.Boolean),
+  /** Hidden in the background shelf until needing human attention. */
+  background: Schema.optional(Schema.Boolean),
+  backgroundHiddenAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
+  attentionRequestedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   settledOverride: Schema.NullOr(Schema.Literals(["settled", "active"])).pipe(
     Schema.withDecodingDefault(Effect.succeed(null)),
   ),
@@ -2891,6 +2895,9 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   updatedAt: Schema.DateTimeUtc,
   archivedAt: Schema.NullOr(Schema.DateTimeUtc),
   notificationsMuted: Schema.optional(Schema.Boolean),
+  background: Schema.optional(Schema.Boolean),
+  backgroundHiddenAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
+  attentionRequestedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   settledOverride: Schema.NullOr(Schema.Literals(["settled", "active"])),
   settledAt: Schema.NullOr(Schema.DateTimeUtc),
   unsettledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
@@ -2994,6 +3001,9 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   snoozeUntilSettledLinkedThreads:
     OrchestrationV2ThreadShell.fields.snoozeUntilSettledLinkedThreads,
   notificationsMuted: OrchestrationV2ThreadShell.fields.notificationsMuted,
+  background: OrchestrationV2ThreadShell.fields.background,
+  backgroundHiddenAt: OrchestrationV2ThreadShell.fields.backgroundHiddenAt,
+  attentionRequestedAt: OrchestrationV2ThreadShell.fields.attentionRequestedAt,
   limitRecovery: OrchestrationV2ThreadShell.fields.limitRecovery,
   pinnedAt: OrchestrationV2ThreadShell.fields.pinnedAt,
   autoSettleDisabledAt: OrchestrationV2ThreadShell.fields.autoSettleDisabledAt,
@@ -3231,6 +3241,8 @@ export const OrchestrationV2AppThreadJson = OrchestrationV2AppThread.mapFields((
   unsettledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
   snoozedUntil: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
   snoozedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
+  backgroundHiddenAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
+  attentionRequestedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
   lastSnoozeWakeAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
   pinnedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
   autoSettleDisabledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
@@ -3462,6 +3474,8 @@ export const OrchestrationV2ThreadShellJson = OrchestrationV2ThreadShell.mapFiel
   unsettledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
   snoozedUntil: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
   snoozedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
+  backgroundHiddenAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
+  attentionRequestedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
   pinnedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
   autoSettleDisabledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
   activeOrderAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
@@ -3694,6 +3708,8 @@ export const OrchestrationV2Command = Schema.Union([
     ),
     /** The group the new thread starts in. Ignored while Thread groups is off. */
     group: Schema.optional(ThreadGroup),
+    /** Start hidden in background mode until needing human attention. */
+    background: Schema.optional(Schema.Boolean),
     /** Only the server sets this; a client's thread.create never carries one. */
     linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),
     /** Only the server sets this, with `linkOrigin`, for a linked environment's delegated task. */
@@ -3882,6 +3898,8 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     notificationsMuted: Schema.optional(Schema.Boolean),
+    background: Schema.optional(Schema.Boolean),
+    attentionRequested: Schema.optional(Schema.Boolean),
     title: Schema.optional(TrimmedNonEmptyString),
     regenerateTitle: Schema.optional(Schema.Boolean),
     branch: Schema.optional(Schema.NullOr(GitRefName)),
@@ -4690,6 +4708,8 @@ export const OrchestrationV2ThreadLaunchInput = Schema.Struct({
   ]),
   /** The group a new thread starts in. Ignored for an existing thread or while Thread groups is off. */
   group: Schema.optional(ThreadGroup),
+  /** Start hidden in background mode until needing human attention. */
+  background: Schema.optional(Schema.Boolean),
   initialMessage: Schema.optional(
     Schema.Struct({
       messageId: Schema.optional(MessageId),

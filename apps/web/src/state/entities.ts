@@ -646,6 +646,13 @@ export function readEnvironmentSupportsNotificationMuting(environmentId: Environ
   );
 }
 
+export function readEnvironmentSupportsBackgroundMode(environmentId: EnvironmentId): boolean {
+  return (
+    appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.environment.capabilities
+      .threadBackgroundMode === true
+  );
+}
+
 export function readEnvironmentSupportsSnoozeUntilSettled(environmentId: EnvironmentId): boolean {
   return (
     appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.environment.capabilities

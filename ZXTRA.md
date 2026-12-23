@@ -182,6 +182,54 @@ In-app preview tabs still go through the preview tunnel, and the Servers panel's
 `externallyForwardedUrl` in `useOpenInSystemBrowser.ts`, which `ThreadServersPanel.tsx` also
 calls because it repeats the open logic for ⌘-click.
 
+### 8. Background (hidden-until-attention) mode for scheduled tasks and threads
+
+Scheduled automations and autonomous background threads can run hidden in a collapsed
+**Background** shelf at the bottom of the sidebar (web, desktop, and mobile) and stay silent
+across desktop notifications, sounds, badges, mobile push, and Live Activities until they
+need human attention.
+
+The fields on thread state and `OrchestrationV2ThreadShell` are `background?: boolean`,
+`backgroundHiddenAt?: DateTimeUtc | null`, and `attentionRequestedAt?: DateTimeUtc | null`
+(with `"keep"` in `THREAD_SHELL_WIRE_POLICY`, included in `OrchestrationV2ThreadShellPatch`,
+carried on `AgentAwarenessThread` in `ProjectionStore.ts`, and advertised via the
+`threadBackgroundMode` capability). A background thread surfaces when `attentionRequestedAt`
+is set, a run fails after `backgroundHiddenAt`, a `user_input` question arrives after
+`backgroundHiddenAt`, or there is a pending approval, subagent request, or guest message.
+Scheduled task sends (`scheduledTaskId !== undefined`) and routine completions keep it
+hidden; a direct user message from web/desktop/mobile surfaces it until settled. Settling a
+surfaced background thread (`thread.settle` / **Settle**) clears `attentionRequestedAt` and
+updates `backgroundHiddenAt = now`, returning it automatically to Background.
+
+- **Scheduled tasks:** `ScheduledTask.background?: boolean` is stored in a fork-local SQLite
+  table (`zxtra_scheduled_task_options` in `apps/server/src/scheduledTasks/scheduledTaskBackground.ts`)
+  so it never touches upstream's numbered migrations or `scheduled_tasks` columns. Editable
+  in Settings (web & mobile) and via `schedule_task` / reported in `list_scheduled_tasks`.
+  When `background: true`, both newly launched and existing bound threads are marked
+  `background: true`.
+- **MCP tools:** `t3_thread_launch` accepts `background?: boolean`; `t3_thread_organize`
+  adds `"request_attention"` (surfaces the thread with unread/alert) and
+  `"return_to_background"` (re-hides it).
+- **Suppression:** Client notifications check `effectiveBackground`
+  (`packages/client-runtime/src/state/threadBackground.ts`) in
+  `ThreadNotificationCoordinator.tsx`; mobile push and Live Activity check
+  `isAgentAwarenessThreadBackgroundHidden` (`apps/server/src/relay/backgroundSuppression.ts`)
+  in `AgentAwarenessRelay.ts`.
+
+### 9. `gateScript` on `schedule_task` MCP tool
+
+Exposes upstream's existing `ScheduledTask.gateScript` on `schedule_task` (create and update,
+accepting `string | null` where `null` clears) and reports it in `list_scheduled_tasks`.
+
+### 10. One-click copy from `html_render` iframes (`t3/copy-text`)
+
+Keeps `sandbox="allow-scripts allow-forms"` (never `allow-same-origin`) and adds a focus +
+user-activation-gated `t3/copy-text` JSON-RPC postMessage method in
+`packages/shared/src/htmlRender/protocol.ts` and `readHtmlRenderCopyTextRequest` in
+`packages/shared/src/htmlRender.ts` (string only, capped to 64 KiB UTF-8). Handled in
+`BrowserDocumentFrame.tsx` via `navigator.clipboard.writeText` (mirroring `ui/open-link`'s
+focus and user-activation guard) and in `HtmlRenderWebView.tsx` via `tryCopyTextWithHaptic`.
+
 ### Dropped: Claude and Codex quota reserves
 
 Until v0.1.8 the fork could stop a provider's turns once its five-hour quota reached a set
@@ -310,6 +358,9 @@ files upstream does not have, which never conflict:
 - `apps/web/src/modelProfiles.ts`
 - `apps/web/src/components/chat/ModelProfilesBar.tsx`
 - `evals/mcp-tool-use/cases/thread-notifications.ndjson`
+- `packages/client-runtime/src/state/threadBackground.ts`
+- `apps/server/src/scheduledTasks/scheduledTaskBackground.ts`
+- `apps/server/src/relay/backgroundSuppression.ts`
 
 Only these upstream files are modified, each in one or two spots:
 

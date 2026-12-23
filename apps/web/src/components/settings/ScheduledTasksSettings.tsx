@@ -252,6 +252,7 @@ const EMPTY_DRAFT: DraftState = {
   runtimeMode: "full-access",
   interactionMode: "default",
   gateScript: "",
+  background: false,
   signatureEnabled: false,
   ...WEBHOOK_SIGNATURE_DEFAULTS,
   signatureSecret: "",
@@ -1715,6 +1716,8 @@ function ScheduledTaskEditorForm({
     environment?.serverConfig?.environment.capabilities.scheduledTaskThreadModes === true;
   const offersGateScripts =
     environment?.serverConfig?.environment.capabilities.scheduledTaskGateScripts === true;
+  const offersBackgroundMode =
+    environment?.serverConfig?.environment.capabilities.threadBackgroundMode === true;
   const connected =
     environment?.connection.phase === "connected" && environment.serverConfig !== null;
   const tasksQuery = useEnvironmentQuery(
@@ -1926,6 +1929,7 @@ function ScheduledTaskEditorForm({
         draft.runtimeMode,
       interactionMode: draft.interactionMode,
       ...(offersGateScripts ? { gateScript: draft.gateScript.trim() || null } : {}),
+      ...(offersBackgroundMode ? { background: draft.background } : {}),
       creationSource: "web",
     };
     // Lock before React renders, and keep successful creates locked until the form closes.
@@ -2651,6 +2655,30 @@ function ScheduledTaskEditorForm({
               onCheckedChange={(enabled) => setDraft((current) => ({ ...current, enabled }))}
             />
           </div>
+
+          {offersBackgroundMode ? (
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0 space-y-1">
+                <Label htmlFor="scheduled-task-background">
+                  <T>Background</T>
+                </Label>
+                <p
+                  id="scheduled-task-background-description"
+                  className="text-sm text-muted-foreground"
+                >
+                  <T>Keep threads hidden and silent until they need attention.</T>
+                </p>
+              </div>
+              <Switch
+                id="scheduled-task-background"
+                aria-describedby="scheduled-task-background-description"
+                checked={draft.background}
+                onCheckedChange={(background) =>
+                  setDraft((current) => ({ ...current, background }))
+                }
+              />
+            </div>
+          ) : null}
         </fieldset>
       </DialogPanel>
 

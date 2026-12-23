@@ -48,7 +48,7 @@ import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
 const ThreadOrganizeTool = Tool.make("t3_thread_organize", {
   description:
-    "Pin, snooze, settle, archive, or mark a thread unread. Omit `threadId` for this thread. `snooze` without `snoozedUntil` never wakes, unless it waits on threads: `untilSettledThreadIds` here, `untilSettledLinkedThreads` in linked environments (see t3_environment_links). Then it wakes once all of them are settled, archived, or deleted, or at `snoozedUntil` (default and at most 30 days out). This thread settles or archives at turn end; a failed turn or queued message cancels it.",
+    "Pin, snooze, settle, archive, mark unread, or manage background attention. Omit `threadId` for this thread. `snooze` without `snoozedUntil` never wakes, unless it waits on threads: `untilSettledThreadIds` here, `untilSettledLinkedThreads` in linked environments (see t3_environment_links). Then it wakes once all of them are settled, archived, or deleted, or at `snoozedUntil` (default and at most 30 days out). `request_attention` surfaces a background thread into Active; `return_to_background` hides it again. This thread settles or archives at turn end; a failed turn or queued message cancels it.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
     threadId: Schema.optional(ThreadId),
@@ -62,6 +62,8 @@ const ThreadOrganizeTool = Tool.make("t3_thread_organize", {
       "archive",
       "unarchive",
       "mark_unread",
+      "request_attention",
+      "return_to_background",
     ]),
     snoozedUntil: Schema.optional(IsoDateTime),
     untilSettledThreadIds: Schema.optional(

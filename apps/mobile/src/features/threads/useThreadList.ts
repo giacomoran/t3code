@@ -185,6 +185,7 @@ export function useThreadList(input: {
   readonly projectFolders?: ThreadListProjectFolders | null;
   readonly snoozedShelfExpanded: boolean;
   readonly settledShelfExpanded: boolean;
+  readonly backgroundShelfExpanded?: boolean;
   readonly selectedThreadKey: string | null;
 }) {
   // Rows hold resolved text, so two builds of an unchanged row compare equal; a language switch rebuilds them.
@@ -309,6 +310,7 @@ export function useThreadList(input: {
         isWorking: inbox.isWorking,
         snoozedShelfExpanded: input.snoozedShelfExpanded,
         settledShelfExpanded: input.settledShelfExpanded,
+        backgroundShelfExpanded: input.backgroundShelfExpanded === true,
         selectedThreadKey: input.selectedThreadKey,
         toggledGroupKeys: input.toggledGroupKeys,
         isListedSettled: isListed,
@@ -343,6 +345,7 @@ export function useThreadList(input: {
       inbox.isWorking,
       input.snoozedShelfExpanded,
       input.settledShelfExpanded,
+      input.backgroundShelfExpanded,
       input.selectedThreadKey,
       input.toggledGroupKeys,
       isListed,
@@ -397,6 +400,9 @@ export function useThreadList(input: {
       settledCount: layout.settledCount,
       settledShelfExpanded: input.settledShelfExpanded,
       settledShelfHeaderIndex: layout.settledShelfHeaderIndex,
+      backgroundCount: layout.backgroundCount,
+      backgroundShelfExpanded: input.backgroundShelfExpanded === true,
+      backgroundShelfHeaderIndex: layout.backgroundShelfHeaderIndex,
       snoozeLabelNow: threadListMinute(input.now),
       pinReorderEnvironmentIds: visibleReorderEnvironmentIds.pinReorderEnvironmentIds,
       activeReorderEnvironmentIds: visibleReorderEnvironmentIds.activeReorderEnvironmentIds,
@@ -413,6 +419,7 @@ export function useThreadList(input: {
     input.workingShelfExpanded,
     input.snoozedShelfExpanded,
     input.settledShelfExpanded,
+    input.backgroundShelfExpanded,
     input.now,
     visibleReorderMask,
     activeReorderDisabled,

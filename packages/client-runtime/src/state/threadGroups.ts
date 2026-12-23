@@ -269,9 +269,9 @@ export function threadGroupPullRequestCount(members: readonly GroupMember[]) {
   return keys.size;
 }
 
-// Snoozed and Settled hold threads set aside, so their groups start collapsed.
+// Snoozed, Settled, and Background hold threads set aside, so their groups start collapsed.
 const threadGroupStartsCollapsed = (section: ThreadListSection) =>
-  section === "snoozed" || section === "settled";
+  section === "snoozed" || section === "settled" || section === "background";
 
 // A saved key is a group toggled away from how its section starts. Pinned and Active cannot
 // list the same group together, so sharing the bare group id preserves the state across

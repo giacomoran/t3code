@@ -283,6 +283,7 @@ export const make = Effect.gen(function* () {
       threadProjectFromScratch: true,
       threadTitleRegeneration: true,
       threadNotificationMuting: true,
+      threadBackgroundMode: true,
       threadSnoozeUntilSettled: true,
       threadSnoozeUntilSettledLinked: true,
       commandOutputStreaming: true,

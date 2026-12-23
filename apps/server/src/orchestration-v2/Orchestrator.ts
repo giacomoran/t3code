@@ -5125,6 +5125,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       createdAt: now,
       updatedAt: now,
       archivedAt: null,
+      ...(command.background === true
+        ? { background: true, backgroundHiddenAt: now, attentionRequestedAt: null }
+        : {}),
       settledOverride: null,
       settledAt: null,
       snoozedUntil: null,
@@ -6318,8 +6321,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return { ...thread, archivedAt: null, updatedAt: now };
         case "thread.settle": {
           const wasPinned = thread.pinnedAt != null;
+          const hadBackgroundAttention =
+            thread.background === true && thread.attentionRequestedAt != null;
           const alreadySettled =
-            thread.settledOverride === "settled" && thread.settledAt !== null && !wasPinned;
+            thread.settledOverride === "settled" &&
+            thread.settledAt !== null &&
+            !wasPinned &&
+            !hadBackgroundAttention;
           return {
             ...thread,
             settledOverride: "settled",
@@ -6340,6 +6348,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             snoozedAt: null,
             snoozeUntilSettledThreadIds: null,
             snoozeUntilSettledLinkedThreads: null,
+            ...(thread.background === true
+              ? { backgroundHiddenAt: now, attentionRequestedAt: null }
+              : {}),
             updatedAt:
               alreadySettled && thread.snoozedUntil == null && thread.snoozedAt == null
                 ? thread.updatedAt
@@ -6519,6 +6530,31 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             ...(command.notificationsMuted === undefined
               ? {}
               : { notificationsMuted: command.notificationsMuted }),
+            ...(command.background === true
+              ? {
+                  background: true,
+                  backgroundHiddenAt: now,
+                  attentionRequestedAt: command.attentionRequested === true ? now : null,
+                }
+              : command.background === false
+                ? {
+                    background: false,
+                    backgroundHiddenAt: null,
+                    attentionRequestedAt: null,
+                  }
+                : command.attentionRequested === true
+                  ? {
+                      attentionRequestedAt: now,
+                      ...(thread.settledOverride === "settled"
+                        ? { settledOverride: null, settledAt: null, unsettledAt: now }
+                        : {}),
+                    }
+                  : command.attentionRequested === false
+                    ? {
+                        attentionRequestedAt: null,
+                        ...(thread.background === true ? { backgroundHiddenAt: now } : {}),
+                      }
+                    : {}),
             ...(command.title === undefined ? {} : { title: command.title, titleRenamed: true }),
             ...(command.limitRecovery === undefined ? {} : { limitRecovery }),
             ...(command.limitRecovery !== undefined &&
@@ -9227,6 +9263,33 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         command,
       )({
         type: "thread.unsnoozed",
+        threadId: command.threadId,
+        providerInstanceId: thread.providerInstanceId,
+        occurredAt: now,
+        payload: thread,
+      });
+      projection = applyToProjection(projection, event);
+    }
+    const directUserMessage =
+      !automaticWake &&
+      command.createdBy === "user" &&
+      (command.creationSource === "web" || command.creationSource === "mobile");
+    if (
+      projection.thread.background === true &&
+      directUserMessage &&
+      projection.thread.attentionRequestedAt == null
+    ) {
+      const now = yield* DateTime.now;
+      const thread: OrchestrationV2AppThread = {
+        ...projection.thread,
+        attentionRequestedAt: now,
+        updatedAt: now,
+      };
+      const event = yield* emit(
+        events,
+        command,
+      )({
+        type: "thread.metadata-updated",
         threadId: command.threadId,
         providerInstanceId: thread.providerInstanceId,
         occurredAt: now,

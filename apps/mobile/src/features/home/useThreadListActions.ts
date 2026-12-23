@@ -283,6 +283,10 @@ export function useThreadListActions(): {
     thread: EnvironmentThreadShell,
     muted: boolean,
   ) => Promise<boolean>;
+  readonly setThreadBackground: (
+    thread: EnvironmentThreadShell,
+    background: boolean,
+  ) => Promise<boolean>;
   readonly archiveThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
   readonly confirmDeleteThread: (thread: EnvironmentThreadShell) => void;
   readonly settleThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
@@ -350,6 +354,36 @@ export function useThreadListActions(): {
   const titleRegenerationInFlightThreadKeys = useRef(new Set<string>());
   const bulkDeleteInFlight = useRef(false);
   const notificationMutingInFlightThreadKeys = useRef(new Set<string>());
+  const backgroundModeInFlightThreadKeys = useRef(new Set<string>());
+
+  const setThreadBackground = async (thread: EnvironmentThreadShell, background: boolean) => {
+    const failureTitle = m(msg("Could not update background mode"));
+    if (!checkThreadOperationPermission(m, thread, failureTitle)) return false;
+    if (
+      appAtomRegistry.get(environmentServerConfigsAtom).get(thread.environmentId)?.environment
+        .capabilities.threadBackgroundMode !== true
+    ) {
+      Dialog.alert(
+        failureTitle,
+        m(msg("Update this environment's server to use background mode.")),
+      );
+      return false;
+    }
+    const key = scopedThreadKey(thread.environmentId, thread.id);
+    if (backgroundModeInFlightThreadKeys.current.has(key)) return false;
+    selectionHaptic();
+    backgroundModeInFlightThreadKeys.current.add(key);
+    const result = await updateThreadMetadata({
+      environmentId: thread.environmentId,
+      input: { threadId: thread.id, background },
+    }).finally(() => backgroundModeInFlightThreadKeys.current.delete(key));
+    if (result._tag === "Failure") {
+      const error = Cause.squash(result.cause);
+      Dialog.alert(failureTitle, error instanceof Error ? error.message : m(msg("Try again.")));
+      return false;
+    }
+    return true;
+  };
 
   const setThreadNotificationsMuted = async (thread: EnvironmentThreadShell, muted: boolean) => {
     const failureTitle = m(msg("Could not change thread notifications"));
@@ -1842,6 +1876,9 @@ export function useThreadListActions(): {
     setThreadNotificationsMuted: useStableCallback(
       (thread: EnvironmentThreadShell, muted: boolean) =>
         setThreadNotificationsMuted(liveThread(thread), muted),
+    ),
+    setThreadBackground: useStableCallback((thread: EnvironmentThreadShell, background: boolean) =>
+      setThreadBackground(liveThread(thread), background),
     ),
     confirmDeleteThread: useStableCallback((thread: EnvironmentThreadShell) =>
       confirmDeleteThread(liveThread(thread)),

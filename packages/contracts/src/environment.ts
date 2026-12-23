@@ -164,6 +164,7 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   threadProjectFromScratch: Schema.optionalKey(Schema.Boolean),
   threadTitleRegeneration: Schema.optionalKey(Schema.Boolean),
   threadNotificationMuting: Schema.optionalKey(Schema.Boolean),
+  threadBackgroundMode: Schema.optionalKey(Schema.Boolean),
   threadSnoozeUntilSettled: Schema.optionalKey(Schema.Boolean),
   /** Accepts `untilSettledLinkedThreads`: a snooze that waits on threads in linked environments. */
   threadSnoozeUntilSettledLinked: Schema.optionalKey(Schema.Boolean),

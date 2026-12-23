@@ -51,6 +51,9 @@ export const settle: ThreadShellUpdate = (thread, now, accepted) =>
         snoozedUntil: null,
         snoozeUntilSettledThreadIds: null,
         snoozeUntilSettledLinkedThreads: null,
+        ...(thread.background === true
+          ? { backgroundHiddenAt: now, attentionRequestedAt: null }
+          : {}),
       };
 
 export const unsettle =
