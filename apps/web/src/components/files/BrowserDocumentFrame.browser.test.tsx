@@ -683,4 +683,42 @@ describe("BrowserDocumentFrame", () => {
       "the next revision was uncovered before it took the reader's position",
     ).toContain(1200);
   });
+
+  it("handles t3/copy-text only when the HTML render frame is focused with user activation", async () => {
+    const html = injectHtmlRenderBootstrap(`<!doctype html><html><body>
+      <button id="copy" type="button">Copy</button>
+      <script>
+        parent.postMessage({ jsonrpc: "2.0", id: "on-load", method: "t3/copy-text", params: { text: "unfocused" } }, "*");
+        document.getElementById("copy").addEventListener("click", () => {
+          parent.postMessage({ jsonrpc: "2.0", id: "on-click", method: "t3/copy-text", params: { text: "copied value" } }, "*");
+        });
+        addEventListener("message", (event) => {
+          if (event.data?.id === "on-click") parent.postMessage("copy-acked", "*");
+        });
+      </script>
+    </body></html>`);
+    const src = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    using _url = { [Symbol.dispose]: () => URL.revokeObjectURL(src) };
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    using _clipboard = vi
+      .spyOn(navigator, "clipboard", "get")
+      .mockReturnValue({ writeText } as unknown as Clipboard);
+    const acked = vi.fn();
+    const onMessage = (event: MessageEvent) => {
+      if (event.data === "copy-acked") acked();
+    };
+    window.addEventListener("message", onMessage);
+    using _listener = { [Symbol.dispose]: () => window.removeEventListener("message", onMessage) };
+
+    await using screen = await render(<HtmlRenderDocument src={src} title="Copy bridge" />);
+    const frameLocator = screen.getByTitle("Copy bridge");
+    const frame = screen.container.querySelector<HTMLIFrameElement>('iframe[title="Copy bridge"]');
+    if (frame === null) throw new Error("expected HTML render iframe");
+    expect(frame.getAttribute("sandbox")).toBe("allow-scripts allow-forms");
+    expect(writeText).not.toHaveBeenCalled();
+
+    await page.frameLocator(frameLocator).getByRole("button", { name: "Copy" }).click();
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith("copied value"));
+    await vi.waitFor(() => expect(acked).toHaveBeenCalledTimes(1));
+  });
 });

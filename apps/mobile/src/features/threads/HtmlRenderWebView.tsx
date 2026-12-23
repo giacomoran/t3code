@@ -12,8 +12,10 @@ import {
   readHtmlRenderSelection,
   htmlRenderFileName,
   htmlRenderFrameHeight,
+  htmlRenderResult,
   htmlRenderThemeFragment,
   htmlRenderThemeMessage,
+  readHtmlRenderCopyTextRequest,
   readHtmlRenderImageRequest,
   type HtmlRenderReference,
   type HtmlRenderTheme,
@@ -38,6 +40,7 @@ import * as Dialog from "../../components/ui/Dialog";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { mobileHtmlRenderTheme } from "../../lib/htmlRenderTheme";
 import { useCutWebViewLoad } from "../../lib/useCutWebViewLoad";
+import { tryCopyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { useOpenPullRequest } from "../../native/useOpenPullRequest";
 import { refreshAssetUrl, useAssetUrlState, useNewSession } from "../../state/assets";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
@@ -218,6 +221,19 @@ export function HtmlRenderWebView(props: {
         }
         onMessage={(event: WebViewMessageEvent) => {
           const message = parseMessage(event.nativeEvent.data);
+          const copyRequest = readHtmlRenderCopyTextRequest(message);
+          if (copyRequest !== undefined) {
+            void tryCopyTextWithHaptic(copyRequest.text, { target: "rendered page text" }).then(
+              (copied) => {
+                if (copied && copyRequest.id !== undefined) {
+                  webView.current?.injectJavaScript(
+                    `window.postMessage(${JSON.stringify(htmlRenderResult(copyRequest.id))}, "*"); true;`,
+                  );
+                }
+              },
+            );
+            return;
+          }
           const image = imagePreviewSource(message);
           if (image !== null) {
             setPreview(image);

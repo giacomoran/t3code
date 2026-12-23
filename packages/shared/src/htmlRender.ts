@@ -8,6 +8,7 @@ import { GENERIC_MIME_TYPES } from "./image.ts";
 import {
   HOST_CONTEXT_CHANGED_METHOD,
   OPEN_LINK_METHOD,
+  COPY_TEXT_METHOD,
   SIZE_CHANGED_METHOD,
   SHORTCUTS_METHOD,
   KEY_DOWN_METHOD,
@@ -37,6 +38,7 @@ export const HTML_RENDER_MAX_HEIGHT = 2000;
 // page that grows with its frame, since vh units are rejected at publish.
 export const HTML_RENDER_MAX_FIT_HEIGHT = 20_000;
 export const HTML_RENDER_MAX_TITLE_LENGTH = 200;
+export const HTML_RENDER_COPY_TEXT_MAX_BYTES = 64 * 1024;
 
 export interface HtmlRenderReference {
   readonly attachmentId: string;
@@ -368,6 +370,26 @@ export function readHtmlRenderLinkRequest(data: unknown):
   return typeof url === "string" && /^https?:\/\//i.test(url)
     ? { id, url, metaKey: metaKey === true, ctrlKey: ctrlKey === true }
     : undefined;
+}
+
+const copyTextEncoder = new TextEncoder();
+
+export function readHtmlRenderCopyTextRequest(data: unknown):
+  | {
+      readonly id?: string | number;
+      readonly text: string;
+    }
+  | undefined {
+  if (typeof data !== "object" || data === null) return undefined;
+  const { jsonrpc, id, method, params } = data as Record<string, unknown>;
+  if (jsonrpc !== "2.0" || method !== COPY_TEXT_METHOD) return undefined;
+  if (id !== undefined && typeof id !== "string" && typeof id !== "number") return undefined;
+  if (typeof params !== "object" || params === null) return undefined;
+  const { text } = params as Record<string, unknown>;
+  if (typeof text !== "string") return undefined;
+  if (text.length > HTML_RENDER_COPY_TEXT_MAX_BYTES) return undefined;
+  if (copyTextEncoder.encode(text).byteLength > HTML_RENDER_COPY_TEXT_MAX_BYTES) return undefined;
+  return id === undefined ? { text } : { id, text };
 }
 
 interface HtmlRenderImage {

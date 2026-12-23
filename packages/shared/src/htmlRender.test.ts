@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  HTML_RENDER_COPY_TEXT_MAX_BYTES,
   htmlRenderFrameHeight,
   htmlRenderFitHeight,
   injectHtmlRenderBootstrap,
+  readHtmlRenderCopyTextRequest,
   readHtmlRenderImageRequest,
   readHtmlRenderLinkRequest,
 } from "./htmlRender.ts";
@@ -190,5 +192,61 @@ describe("htmlRenderFromToolItem", () => {
     ] as const) {
       expect(htmlRenderFromToolItem({ toolName, output })).toEqual(reference);
     }
+  });
+});
+
+describe("readHtmlRenderCopyTextRequest", () => {
+  it("accepts string payloads up to 64 KiB with or without an id", () => {
+    expect(
+      readHtmlRenderCopyTextRequest({
+        jsonrpc: "2.0",
+        id: "copy-1",
+        method: "t3/copy-text",
+        params: { text: "hello world" },
+      }),
+    ).toEqual({ id: "copy-1", text: "hello world" });
+
+    expect(
+      readHtmlRenderCopyTextRequest({
+        jsonrpc: "2.0",
+        method: "t3/copy-text",
+        params: { text: "a".repeat(HTML_RENDER_COPY_TEXT_MAX_BYTES) },
+      }),
+    ).toEqual({ text: "a".repeat(HTML_RENDER_COPY_TEXT_MAX_BYTES) });
+  });
+
+  it("rejects non-strings, invalid ids, and payloads over 64 KiB", () => {
+    expect(
+      readHtmlRenderCopyTextRequest({
+        jsonrpc: "2.0",
+        method: "t3/copy-text",
+        params: { text: 123 },
+      }),
+    ).toBeUndefined();
+
+    expect(
+      readHtmlRenderCopyTextRequest({
+        jsonrpc: "2.0",
+        id: {},
+        method: "t3/copy-text",
+        params: { text: "ok" },
+      }),
+    ).toBeUndefined();
+
+    expect(
+      readHtmlRenderCopyTextRequest({
+        jsonrpc: "2.0",
+        method: "t3/copy-text",
+        params: { text: "a".repeat(HTML_RENDER_COPY_TEXT_MAX_BYTES + 1) },
+      }),
+    ).toBeUndefined();
+
+    expect(
+      readHtmlRenderCopyTextRequest({
+        jsonrpc: "2.0",
+        method: "t3/copy-text",
+        params: { text: "é".repeat(HTML_RENDER_COPY_TEXT_MAX_BYTES / 2 + 1) },
+      }),
+    ).toBeUndefined();
   });
 });

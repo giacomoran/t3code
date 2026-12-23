@@ -1,5 +1,6 @@
 export const HOST_CONTEXT_CHANGED_METHOD = "ui/notifications/host-context-changed";
 export const OPEN_LINK_METHOD = "ui/open-link";
+export const COPY_TEXT_METHOD = "t3/copy-text";
 export const SIZE_CHANGED_METHOD = "ui/notifications/size-changed";
 // Custom bridge forwards app shortcuts because focused frames otherwise capture them.
 export const SHORTCUTS_METHOD = "t3/notifications/shortcuts";

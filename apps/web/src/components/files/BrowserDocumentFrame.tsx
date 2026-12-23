@@ -1,3 +1,4 @@
+import { readHtmlRenderCopyTextRequest } from "@t3tools/contracts";
 import { ASSISTANT_CITATION_MAX_TEXT_LENGTH } from "@t3tools/contracts/assistantCitations";
 import { AssistantSelectionMenu } from "../chat/AssistantSelectionMenu";
 import {
@@ -548,6 +549,18 @@ export function HtmlRenderDocument(props: {
     if (linkRequest !== undefined) {
       open(linkRequest.url, linkRequest);
       frame.contentWindow?.postMessage(htmlRenderResult(linkRequest.id), "*");
+      return;
+    }
+    const copyRequest = readHtmlRenderCopyTextRequest(event.data);
+    if (copyRequest !== undefined) {
+      void view.navigator.clipboard
+        ?.writeText(copyRequest.text)
+        .then(() => {
+          if (copyRequest.id !== undefined) {
+            frame.contentWindow?.postMessage(htmlRenderResult(copyRequest.id), "*");
+          }
+        })
+        .catch((cause: unknown) => console.error(cause));
       return;
     }
     if (key !== undefined) {
