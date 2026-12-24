@@ -220,6 +220,8 @@ const THREAD_PULL_REQUEST_PREVIEW_LIMIT = 5;
 // Claude Code saves MCP results over ~25k tokens to a file instead of showing them. Bytes, not
 // chars: CJK text runs near one token per char, which a char budget lets through at 30k tokens.
 const THREAD_RESULT_MAX_BYTES = 30_000;
+// A 30 KB page typically holds ~24 rows; batching avoids building 100 shells only to drop ~75%.
+const THREAD_LIST_SHELL_BATCH_SIZE = 25;
 
 function promptTitle(prompt: string): string {
   return graphemePrefix(firstLineTitle(prompt) ?? "", 80);
@@ -4299,6 +4301,7 @@ const make = Effect.gen(function* () {
               threadId,
               projectId: projectId ?? undefined,
               includeSubagents: input.includeSubagents !== false,
+              includeDelegated: input.includeDelegated === true,
               archived,
               // The index can rule out inactive threads. Shells still determine the exact status.
               liveCandidatesOnly:
@@ -4325,14 +4328,40 @@ const make = Effect.gen(function* () {
                 }),
                 Effect.mapError(listFailure),
               );
+      const currentThreadId = parent?.thread.id ?? null;
+      const rowOf = (shell: OrchestrationV2ThreadShell) =>
+        threadListRowFor(scope, projectId, listItemFromShell(scope, shell, nowMs));
+      // Builds shells a batch at a time and stops once the rows fill the result budget.
+      const shellsWithinBudget = Effect.fnUntraced(function* (
+        threads: ReadonlyArray<{ readonly id: ThreadId }>,
+        total: number,
+      ) {
+        const shells: Array<OrchestrationV2ThreadShell> = [];
+        const rows: Array<OrchestratorMcpThreadListRow> = [];
+        for (let offset = 0; offset < threads.length; offset += THREAD_LIST_SHELL_BATCH_SIZE) {
+          for (const shell of yield* shellsOf(
+            threads.slice(offset, offset + THREAD_LIST_SHELL_BATCH_SIZE),
+          )) {
+            shells.push(shell);
+            rows.push(rowOf(shell));
+          }
+          if (
+            threadListRowsWithinBudget({ projectId, currentThreadId, total }, rows) < rows.length
+          ) {
+            break;
+          }
+        }
+        return shells;
+      });
       let page: ReadonlyArray<OrchestrationV2ThreadShell>;
       // What `cursor` counts. A thread with no shell is in here and not in `page`.
       let counted: ReadonlyArray<{ readonly id: ThreadId }>;
+      let rows: ReadonlyArray<OrchestratorMcpThreadListItem>;
       let total: number;
       if ("total" in listing) {
         total = listing.total;
         counted = listing.threads;
-        page = yield* shellsOf(counted);
+        page = yield* shellsWithinBudget(counted, total);
       } else {
         const titleContains =
           input.titleContains === undefined ? undefined : foldSearchText(input.titleContains);
@@ -4354,7 +4383,7 @@ const make = Effect.gen(function* () {
         if (statuses === null && input.snoozed === undefined) {
           total = candidates.length;
           counted = candidates.slice(cursor, cursor + limit);
-          page = yield* shellsOf(counted);
+          page = yield* shellsWithinBudget(counted, total);
         } else {
           // Status and snooze state are derived from the shell.
           const filtered = (yield* shellsOf(candidates))
@@ -4367,10 +4396,7 @@ const make = Effect.gen(function* () {
           counted = page;
         }
       }
-      const currentThreadId = parent?.thread.id ?? null;
-      const rows = page.map((shell) =>
-        threadListRowFor(scope, projectId, listItemFromShell(scope, shell, nowMs)),
-      );
+      const rows = page.map(rowOf);
       const kept = threadListRowsWithinBudget({ projectId, currentThreadId, total }, rows);
       // A page cut short for size resumes at the first thread left out.
       const leftOut = page.at(kept);

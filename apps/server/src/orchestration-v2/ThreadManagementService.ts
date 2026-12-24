@@ -578,6 +578,7 @@ export interface ThreadManagementServiceShape {
     readonly threadId?: ThreadId | undefined;
     readonly projectId?: ProjectId | undefined;
     readonly includeSubagents: boolean;
+    readonly includeDelegated?: boolean;
     readonly liveCandidatesOnly?: boolean;
     /** Lists archived threads instead of active ones. */
     readonly archived?: boolean;
@@ -1018,7 +1019,13 @@ const make = Effect.gen(function* () {
 
   const listProjectThreads: ThreadManagementServiceShape["listProjectThreads"] = (input) =>
     orchestrator
-      .listActiveThreads(input.projectId, input.liveCandidatesOnly, input.threadId, input.archived)
+      .listActiveThreads(
+        input.projectId,
+        input.liveCandidatesOnly,
+        input.threadId,
+        input.archived,
+        !input.includeSubagents,
+      )
       .pipe(
         Effect.mapError(
           (cause) =>
@@ -1032,7 +1039,8 @@ const make = Effect.gen(function* () {
             .filter((thread) =>
               input.includeSubagents
                 ? thread.lineage.sideChat !== true && thread.lineage.workflowStep !== true
-                : isListedThreadLineage(thread.lineage) && !isDelegatedAppThread(thread),
+                : isListedThreadLineage(thread.lineage) &&
+                  (input.includeDelegated === true || !isDelegatedAppThread(thread)),
             )
             .toSorted(
               (left, right) =>

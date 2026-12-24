@@ -1038,6 +1038,7 @@ export interface ProjectionStoreV2Shape {
     liveCandidatesOnly?: boolean,
     threadId?: ThreadId,
     archived?: boolean,
+    excludeSubagents?: boolean,
   ) => Effect.Effect<ReadonlyArray<ActiveThreadListEntry>, ProjectionStoreV2Error>;
   readonly listActiveThreadPage: (
     query: ActiveThreadPageQuery,
@@ -14884,11 +14885,12 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       liveCandidatesOnly?: boolean,
       threadId?: ThreadId,
       archived?: boolean,
+      excludeSubagents?: boolean,
     ) {
       // After ANALYZE SQLite can scan the table and parse every payload for PR links.
-      // The active shell index stores whether a thread has links.
+      // The active shell index stores lineage, sideChat, and whether a thread has links.
       const index =
-        liveCandidatesOnly && threadId === undefined
+        (liveCandidatesOnly || (excludeSubagents && !archived)) && threadId === undefined
           ? sql`INDEXED BY orchestration_v2_projection_threads_active_shell_idx`
           : sql``;
       const rows = yield* sql<{
@@ -14913,22 +14915,23 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           t.project_id,
           t.title,
           t.updated_at,
-          json_extract(t.payload_json, '$.lineage.relationshipToParent') AS relationship_to_parent,
-          json_extract(t.payload_json, '$.lineage.parentThreadId') AS parent_thread_id,
-          json_extract(t.payload_json, '$.lineage.rootThreadId') AS root_thread_id,
-          json_extract(t.payload_json, '$.lineage.sideChat') AS side_chat,
+          ${indexedField("$.lineage.relationshipToParent")} AS relationship_to_parent,
+          ${indexedField("$.lineage.parentThreadId")} AS parent_thread_id,
+          ${indexedField("$.lineage.rootThreadId")} AS root_thread_id,
+          ${indexedField("$.lineage.sideChat")} AS side_chat,
           json_extract(t.payload_json, '$.lineage.workflowStep') AS workflow_step,
-          json_extract(t.payload_json, '$.delegatedFrom.environmentId') AS delegated_from_environment_id,
-          json_extract(t.payload_json, '$.delegatedFrom.threadId') AS delegated_from_thread_id,
-          json_extract(t.payload_json, '$.delegatedFrom.title') AS delegated_from_title,
-          json_extract(t.payload_json, '$.settledOverride') AS settled_override,
-          json_extract(t.payload_json, '$.settledAt') AS settled_at,
-          json_extract(t.payload_json, '$.snoozedUntil') AS snoozed_until
+          ${indexedField("$.delegatedFrom.environmentId")} AS delegated_from_environment_id,
+          ${indexedField("$.delegatedFrom.threadId")} AS delegated_from_thread_id,
+          ${indexedField("$.delegatedFrom.title")} AS delegated_from_title,
+          ${indexedField("$.settledOverride")} AS settled_override,
+          ${indexedField("$.settledAt")} AS settled_at,
+          ${indexedField("$.snoozedUntil")} AS snoozed_until
         FROM orchestration_v2_projection_threads t ${index}
         WHERE t.deleted_at IS NULL
           ${archived ? sql`AND t.archived_at IS NOT NULL` : sql`AND t.archived_at IS NULL`}
           ${projectId === undefined ? sql`` : sql`AND t.project_id = ${projectId}`}
           ${threadId === undefined ? sql`` : sql`AND t.thread_id = ${threadId}`}
+          ${excludeSubagents ? sql`AND ${activeListedShellSql}` : sql``}
           ${liveCandidatesOnly ? sql`AND (${mayBeLiveSql})` : sql``}
       `;
       return rows.map((row): ActiveThreadListEntry => ({

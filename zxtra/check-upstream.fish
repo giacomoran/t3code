@@ -104,7 +104,8 @@ for row in \
     "bg     :: awareness thread projection fields              :: apps/server/src/orchestration-v2/ProjectionStore.ts :: export type AgentAwarenessThread" \
     "bg     :: automatic wake check in Orchestrator            :: apps/server/src/orchestration-v2/Orchestrator.ts :: const automaticWake =" \
     "bg     :: scheduled task gateScript runtime check         :: apps/server/src/scheduledTasks/ScheduledTaskService.ts :: checkGate(" \
-    "copy   :: html_render focus and userActivation guard      :: apps/web/src/components/files/BrowserDocumentFrame.tsx :: readHtmlRenderLinkRequest"
+    "copy   :: html_render focus and userActivation guard      :: apps/web/src/components/files/BrowserDocumentFrame.tsx :: readHtmlRenderLinkRequest" \
+    "list   :: active shell index used to skip subagents       :: apps/server/src/orchestration-v2/ProjectionStore.ts :: activeListedShellSql"
     set --local parts (string split "::" -- $row)
     set --local feature (string trim -- $parts[1])
     set --local why (string trim -- $parts[2])

@@ -101,7 +101,13 @@ it.effect("list includes delegated threads across pages and still leaves out sub
             },
           });
         if (tool === "t3_thread_list") {
-          const all = args.includeSubagents ? [root, subagent, delegated] : [root];
+          assert.strictEqual(args.includeSubagents, false);
+          assert.strictEqual(args.includeDelegated, true);
+          const all = args.includeSubagents
+            ? [root, subagent, delegated]
+            : args.includeDelegated
+              ? [root, delegated]
+              : [root];
           const cursor = Number(args.cursor);
           return Effect.succeed({
             structuredContent: {

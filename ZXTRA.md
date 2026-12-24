@@ -230,6 +230,18 @@ user-activation-gated `t3/copy-text` JSON-RPC postMessage method in
 `BrowserDocumentFrame.tsx` via `navigator.clipboard.writeText` (mirroring `ui/open-link`'s
 focus and user-activation guard) and in `HtmlRenderWebView.tsx` via `tryCopyTextWithHaptic`.
 
+### 11. Fast `t3 thread list` without subagent fan-out
+
+Upstream's `t3 thread list` passes `includeSubagents: true` to `t3_thread_list` so
+remote-delegated threads (`delegatedFrom`) appear, then discards `relationshipToParent === "subagent"`
+rows client-side. On projects with thousands of accumulated subagent threads, `t3_thread_list`'s
+30 KB result budget forces hundreds of serial pages, each rescanning all project threads and
+building 100 shells only to drop ~75% of them. The fork adds `includeDelegated?: boolean` on
+`OrchestratorMcpThreadListInput` (and `listProjectThreads`), filters subagents in SQL via
+`orchestration_v2_projection_threads_active_shell_idx` inside `ProjectionStore.listActiveThreads`,
+loads shells in 25-row batches until the 30 KB budget fills inside `OrchestratorMcpService.listThreads`,
+and runs `withAllPullRequests` in `apps/server/src/cli/thread.ts` with concurrency 8.
+
 ### Dropped: Claude and Codex quota reserves
 
 Until v0.1.8 the fork could stop a provider's turns once its five-hour quota reached a set

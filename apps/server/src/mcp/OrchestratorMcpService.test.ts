@@ -4953,6 +4953,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService thread list", (it) => {
     );
     // The first thread has no shell, so the cursor runs one ahead of the rows listed.
     const withShells = threads.slice(1);
+    const requestedShellCounts: Array<number> = [];
     const paged = layerOrchestratorMcp({
       wrapThreads: (real) =>
         ThreadManagementService.ThreadManagementService.of({
@@ -4960,6 +4961,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService thread list", (it) => {
           listActiveThreadPage: activePage(threads),
           getShellSnapshot: (options) => {
             const threadIds = options?.threadIds ?? [];
+            requestedShellCounts.push(threadIds.length);
             return Effect.succeed(
               makeShellSnapshot(withShells.filter((thread) => threadIds.includes(thread.id))),
             );
@@ -4984,6 +4986,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService thread list", (it) => {
         cursor = page.nextCursor;
       }
       assert.isAbove(pages, 1);
+      assert.isAtMost(Math.max(...requestedShellCounts), 25);
       assert.deepStrictEqual(
         listed,
         withShells.map((thread) => thread.id),

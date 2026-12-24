@@ -1116,7 +1116,13 @@ const threadListCommand = Command.make("list", {
         while (cursor !== null) {
           const page: OrchestratorMcpThreadListResult = yield* tools.call(
             "t3_thread_list",
-            { projectId: project.id, includeSubagents: true, limit: 100, cursor },
+            {
+              projectId: project.id,
+              includeSubagents: false,
+              includeDelegated: true,
+              limit: 100,
+              cursor,
+            },
             OrchestratorMcpThreadListResult,
           );
           threads.push(
@@ -1126,7 +1132,9 @@ const threadListCommand = Command.make("list", {
         }
         if (flags.json) {
           return yield* printJson(
-            yield* Effect.forEach(threads, (thread) => withAllPullRequests(tools, thread)),
+            yield* Effect.forEach(threads, (thread) => withAllPullRequests(tools, thread), {
+              concurrency: 8,
+            }),
           );
         }
         for (const thread of threads) {
