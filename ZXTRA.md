@@ -64,7 +64,12 @@ stops on a modify/delete conflict: keep it deleted. Upstream tests of the button
 (in `MessagesTimeline.browser.test.tsx`) are deleted with it.
 
 `MessagesTimeline` still declares `onCiteAssistantText` and `onAskAssistantTextInSideChat`
-so its callers upstream keep compiling unchanged. Neither is read.
+so its callers upstream keep compiling unchanged. Neither is read: the row context gets
+`undefined` for both.
+
+Since v0.1.18 upstream shows the same popup on a selection inside an HTML preview in the chat
+(#64466), fed from `MessagesTimeline`'s cite and side-chat callbacks through the row context;
+the fork passes neither there, so previews get no popup either (the Files viewer keeps its own).
 
 Since v0.1.15 upstream's popup also offers **Ask in side chat** and, with read aloud on,
 **Read from here**. The fork deletes the popup with those actions too, so nothing appears on
@@ -240,7 +245,10 @@ building 100 shells only to drop ~75% of them. The fork adds `includeDelegated?:
 `OrchestratorMcpThreadListInput` (and `listProjectThreads`), filters subagents in SQL via
 `orchestration_v2_projection_threads_active_shell_idx` inside `ProjectionStore.listActiveThreads`,
 loads shells in 25-row batches until the 30 KB budget fills inside `OrchestratorMcpService.listThreads`,
-and runs `withAllPullRequests` in `apps/server/src/cli/thread.ts` with concurrency 8.
+and runs `withAllPullRequests` in `apps/server/src/cli/thread.ts` with concurrency 8. Since
+v0.1.18 upstream pages an unfiltered list in SQL (`listActiveThreadPage`, #64640), but the CLI's
+list (subagents out, delegated threads in) is filtered, so it takes the `listProjectThreads` path
+where the fork's SQL filter and batching apply; the batching covers both paths.
 
 ### Dropped: Claude and Codex quota reserves
 
@@ -412,6 +420,13 @@ entry in `THREAD_SHELL_WIRE_POLICY` (`orchestrationV2ShellWire.ts`, `"keep"`) an
 `OrchestrationV2ThreadShellPatch`, which the typecheck enforces.
 `git show <muting commit> --stat` lists them.
 
+Since v0.1.18 the mobile thread list's logic lives in `client-runtime`'s `threadListLayout.ts`
+(shared with `apps/mobile-nitro`), so the woke reason (`wokeLabel`), the waiting-thread count and
+the Background shelf rows are there, optional so the Nitro client compiles without them; the
+row's snooze submenu is built inline in `thread-list-items.tsx`. The web sidebar's
+`serverConfigs` is a set of environment ids since v0.1.18, so the sidebar reads the fork's
+capabilities through `readEnvironmentSupports…` in `entities.ts`.
+
 Snooze until threads settle keeps its logic in new files
 (`apps/server/src/orchestration-v2/SnoozeUntilSettledWorker.ts`, `snoozeUntilSettled.ts`,
 `packages/client-runtime/src/state/threadSnoozeUntilSettled.ts`,
@@ -452,6 +467,11 @@ that way fails the typecheck rather than misrendering. After adding or
 changing copy, run `vp run i18n:generate` in `apps/web` and `apps/mobile`, then
 `node scripts/i18n-check.ts`. The fork's keys are left English in every locale; untranslated
 keys render in English.
+
+Since v0.1.18 `@t3tools/contracts` has no barrel (#64051): import each contract from its module
+(`@t3tools/contracts/settings`, `/orchestrationV2`, …). A rebase that brings back a fork import
+from `"@t3tools/contracts"` fails the typecheck; the module that exports a name is in
+`packages/contracts/package.json`'s `exports`.
 
 Upstream's lint and Effect diagnostics also tighten between releases (comment length,
 arbitrary Tailwind values, em dashes in copy, `Effect.fn` over `Effect.gen` wrappers),
@@ -558,7 +578,7 @@ the Linux CLI archive:
    the binary reports, so the fork needs a version of its own.
 2. Builds the web client and server bundle, the Rust resource monitor, and the single
    executable. The executable step runs on `engines.node` from the root `package.json`
-   (26.14.0 at v0.1.16, installed through mise), because `vp pack` needs a Node 25.7+ host
+   (26.15.1 at v0.1.18, installed through mise), because `vp pack` needs a Node 25.7+ host
    and `apps/server/vite.config.ts` refuses any other version.
 3. Packs the CLI archive, then refuses to install it if it lacks the fork's markers or
    reports the wrong version.
@@ -596,12 +616,13 @@ Checks:
 
 ```fish
 pnpm check                                  # format, lint and typecheck (whole repo)
-cd apps/web; and pnpm test; and cd -
-cd packages/contracts; and pnpm test; and cd -
-cd packages/client-runtime; and pnpm test; and cd -
-cd apps/mobile; and pnpm test; and cd -
-cd apps/server; and pnpm test; and cd -
+for p in apps/web packages/contracts packages/client-runtime apps/mobile apps/server
+    cd $p; and pnpm exec vp test run; cd -
+end
 ```
+
+Since v0.1.18 only `apps/server` keeps a `test` script, so the suites run through `vp test run`
+in each package.
 
 On the pinned Node 24, some server tests fail upstream too, because they call APIs only
 Node 25+ has (`StatementSync.stat`, `Uint8Array.fromBase64`): at v0.1.15, the turn-item
