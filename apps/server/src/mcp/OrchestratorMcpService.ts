@@ -4356,7 +4356,6 @@ const make = Effect.gen(function* () {
       let page: ReadonlyArray<OrchestrationV2ThreadShell>;
       // What `cursor` counts. A thread with no shell is in here and not in `page`.
       let counted: ReadonlyArray<{ readonly id: ThreadId }>;
-      let rows: ReadonlyArray<OrchestratorMcpThreadListItem>;
       let total: number;
       if ("total" in listing) {
         total = listing.total;
