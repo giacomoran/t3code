@@ -1,4 +1,3 @@
-import type { MenuAction } from "@react-native-menu/menu";
 import {
   THREAD_LIST_SETTLED_PAGE_COUNT,
   type ThreadListRowItem as SharedThreadListRowItem,

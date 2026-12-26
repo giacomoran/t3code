@@ -28,7 +28,7 @@ import {
 import { useConnectedEnvironmentIds, useEnvironmentIdentities } from "../state/environments";
 import { useLinkedEnvironments } from "../state/peerLinks";
 import { useThreadSearch } from "../state/queries";
-import { formatRelativeTimeLabel } from "../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { resolveThreadListRowStatus } from "@t3tools/client-runtime/state/thread-status";
 import {
   moveHighlightedThreadKey,
@@ -487,7 +487,7 @@ export function SnoozeUntilSettledDialog(props: SnoozeUntilSettledInput) {
                           <>
                             <span aria-hidden>·</span>
                             <span className="shrink-0 tabular-nums">
-                              {formatRelativeTimeLabel(activityAt, nowMs)}
+                              {formatRelativeTimeLabel(activityAt, messages, nowMs)}
                             </span>
                           </>
                         )}

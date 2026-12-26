@@ -12,7 +12,7 @@ import {
   threadGroupPinTargets,
 } from "./threadGroups.ts";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { ScopedProjectRef } from "@t3tools/contracts/environment";
+import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   type ThreadGroup,
   sameThreadGroup,
@@ -48,6 +48,11 @@ import {
   type ThreadMoveAvailability,
 } from "./threadOrder.ts";
 import type { ThreadListProvider } from "./threadListEnvironments.ts";
+import {
+  presentThreadSnoozeUntilSettled,
+  snoozeDependencyLookup,
+  type SnoozeDependency,
+} from "./threadSnoozeUntilSettled.ts";
 import { filterSearchableThreads, threadSearchMatchKey } from "./threadSearch.ts";
 import {
   canSnooze,
@@ -795,6 +800,8 @@ export interface ThreadListItem {
   readonly snoozed: boolean;
   readonly pinned: boolean;
   readonly wokeAt: string | null;
+  /** Why the thread woke, shown instead of "Woke": "Threads settled". */
+  readonly wokeLabel?: string | null;
   readonly isLast: boolean;
 }
 
@@ -832,6 +839,8 @@ export interface ThreadListThreadRow {
   readonly key: string;
   readonly item: ThreadListItem;
   readonly snoozeWakeLabelText: string | undefined;
+  /** Set instead of the wake label while the snooze waits on threads to settle. */
+  readonly snoozeWaitingThreadCount?: number | undefined;
   readonly timeLabel: string;
   readonly showTrailingDivider: boolean;
   /** Include queued state in item equality; outbox writes do not update thread shells. */
@@ -1010,7 +1019,9 @@ export function threadListRowsAreEqual<P extends ThreadListPendingTask>(
         previous.item.snoozed === item.item.snoozed &&
         previous.item.pinned === item.item.pinned &&
         previous.item.wokeAt === item.item.wokeAt &&
+        previous.item.wokeLabel === item.item.wokeLabel &&
         previous.snoozeWakeLabelText === item.snoozeWakeLabelText &&
+        previous.snoozeWaitingThreadCount === item.snoozeWaitingThreadCount &&
         previous.timeLabel === item.timeLabel &&
         previous.showTrailingDivider === item.showTrailingDivider &&
         previous.hasQueuedMessages === item.hasQueuedMessages &&
@@ -1154,8 +1165,15 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
   );
   const timeLabel = createThreadListTimeLabelResolver(resolve);
   const threadItems = input.items.map((item): ThreadListRowItem<P> => {
+    // A snooze waiting on threads shows their count; its wake time is only the 30-day cap.
+    const waitingThreadCount =
+      (item.thread.snoozeUntilSettledThreadIds?.length ?? 0) +
+      (item.thread.snoozeUntilSettledLinkedThreads?.length ?? 0);
+    const snoozeWaitingThreadCount =
+      item.snoozed && waitingThreadCount > 0 ? waitingThreadCount : undefined;
     const snoozeWakeLabelText =
       item.snoozed &&
+      snoozeWaitingThreadCount === undefined &&
       item.thread.snoozedUntil != null &&
       input.snoozeLabelNow !== undefined &&
       !(item.thread.group && sharedWakeGroups.has(item.thread.group.id))
@@ -1176,7 +1194,11 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
       key: `list-thread:${item.thread.environmentId}:${item.thread.id}`,
       item,
       snoozeWakeLabelText,
-      timeLabel: timeLabel(item, snoozeWakeLabelText !== undefined),
+      snoozeWaitingThreadCount,
+      timeLabel: timeLabel(
+        item,
+        snoozeWakeLabelText !== undefined || snoozeWaitingThreadCount !== undefined,
+      ),
       showTrailingDivider: false,
       hasQueuedMessages:
         queuedThreadKeys?.has(`${item.thread.environmentId}:${item.thread.id}`) === true,
@@ -1323,6 +1345,29 @@ export function buildThreadListItems(input: {
   readonly toggledGroupKeys?: ReadonlySet<string>;
 }): ThreadListLayout {
   const now = input.now;
+  // Built on the first woke thread that waited on others, which most layouts never see.
+  let dependencyOf: ((ref: ScopedThreadRef) => SnoozeDependency) | null = null;
+  const woke = (thread: EnvironmentThreadShell) => {
+    const wokeAt = resolveThreadListWokeAt(thread, { now });
+    if (
+      wokeAt === null ||
+      ((thread.snoozeUntilSettledThreadIds?.length ?? 0) === 0 &&
+        (thread.snoozeUntilSettledLinkedThreads?.length ?? 0) === 0)
+    ) {
+      return { wokeAt, wokeLabel: null };
+    }
+    // An environment with no threads listed here is one this device cannot see.
+    dependencyOf ??= snoozeDependencyLookup(
+      input.threads,
+      new Set(input.threads.map((candidate) => candidate.environmentId)),
+    );
+    const { wokeLabel } = presentThreadSnoozeUntilSettled(thread, {
+      now,
+      dependencyOf,
+      resolve: mSource,
+    });
+    return { wokeAt, wokeLabel };
+  };
   const pending =
     input.pendingOrder == null
       ? null
@@ -1398,7 +1443,7 @@ export function buildThreadListItems(input: {
         variant: slim.has(thread) ? "slim" : "card",
         snoozed: snoozedThreads.has(thread),
         pinned: pinnedThreads.has(thread),
-        wokeAt: slim.has(thread) ? null : resolveThreadListWokeAt(thread, { now }),
+        ...(slim.has(thread) ? { wokeAt: null, wokeLabel: null } : woke(thread)),
         isLast: index === results.length - 1,
       })),
       hiddenSettledCount: 0,
@@ -1476,7 +1521,7 @@ export function buildThreadListItems(input: {
         ...shape,
         // A pinned group brings its unpinned members into Pinned.
         pinned: shape.pinned && thread.pinnedAt != null,
-        wokeAt: shape.variant !== "slim" ? resolveThreadListWokeAt(thread, { now }) : null,
+        ...(shape.variant !== "slim" ? woke(thread) : { wokeAt: null, wokeLabel: null }),
         isLast: false,
       });
     }

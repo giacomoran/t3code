@@ -5,7 +5,7 @@ import {
   type SnoozeDependency,
 } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { environmentThreadShells, threadEnvironment } from "./threads";
 

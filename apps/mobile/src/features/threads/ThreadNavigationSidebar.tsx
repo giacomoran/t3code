@@ -670,7 +670,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             snoozed={item.item.snoozed}
             pinned={item.item.pinned}
             wokeAt={item.item.wokeAt}
-            wokeLabel={item.item.wokeLabel}
+            wokeLabel={item.item.wokeLabel ?? null}
             snoozePresetMinute={snoozePresetMinute}
             resolvedSnoozePresets={resolvedSnoozePresets.get(thread.environmentId)}
             snoozeWakeLabelText={item.snoozeWakeLabelText}

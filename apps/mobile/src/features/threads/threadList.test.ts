@@ -1,5 +1,3 @@
-import { mSource } from "gt-react-native";
-import { resolveSnoozePresets } from "@t3tools/client-runtime/state/thread-settled";
 import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-search";
 import {
   areAllVisibleThreadsSelected,
@@ -49,8 +47,6 @@ import {
   buildThreadListRowItems,
   getThreadListOrderedSection,
   layoutThreadListRowMenuActions,
-  resolveThreadListSnoozeMenuActions,
-  resolveThreadListSnoozeMenuSelection,
   resolveThreadListRowStatus,
   resolveThreadListStatus,
   resolveThreadListWokeAt,
@@ -71,45 +67,6 @@ function makeThread(
 }
 
 const NOW = "2026-06-02T00:00:00.000Z";
-
-describe("resolveThreadListSnoozeMenuSelection", () => {
-  it("routes Custom and Until threads settle to their pickers", () => {
-    const select = (event: string) =>
-      resolveThreadListSnoozeMenuSelection(
-        {
-          event,
-          displayedPresets: [],
-          now: new Date(2026, 4, 8, 10),
-          presets: undefined,
-        },
-        mSource,
-      )._tag;
-
-    expect(select("snooze:custom")).toBe("custom");
-    expect(select("snooze:until-settled")).toBe("until-settled");
-    expect(select("archive")).toBe("not-snooze");
-  });
-});
-
-describe("resolveThreadListSnoozeMenuActions", () => {
-  it("offers Until threads settle after Custom only where the server supports it", () => {
-    const presets = resolveSnoozePresets(new Date(2026, 4, 8, 10), {
-      presets: [{ kind: "after", minutes: 60 }],
-    });
-    const ids = (untilSettledSupported: boolean) =>
-      resolveThreadListSnoozeMenuActions({ presets, untilSettledSupported }, mSource).map(
-        (action) => action.id,
-      );
-
-    expect(ids(true)).toEqual([
-      "snooze:after:60",
-      "snooze:indefinite",
-      "snooze:custom",
-      "snooze:until-settled",
-    ]);
-    expect(ids(false)).toEqual(["snooze:after:60", "snooze:indefinite", "snooze:custom"]);
-  });
-});
 
 describe("layoutThreadListRowMenuActions", () => {
   const actions = (...ids: string[]): MenuAction[] => ids.map((id) => ({ id, title: id }));

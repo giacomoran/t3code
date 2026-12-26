@@ -17,8 +17,8 @@ import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/envir
 import { mSource, msg, type Msg } from "gt-react-native";
 
 import type { MessageResolver } from "../../i18n/messages";
-import { relativeTime } from "../../lib/time";
-import { resolveThreadListRowStatus } from "./threadList";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
+import { resolveThreadListRowStatus } from "@t3tools/client-runtime/state/thread-status";
 
 export const SNOOZE_UNTIL_SETTLED_STATUS_FILTERS = [
   { value: "all", label: msg({ context: "thread status filter" })`All` },
@@ -151,10 +151,10 @@ export function resolveSnoozeUntilSettledPicker(input: {
       resolve(STATUS_LABEL[snoozeUntilSettledCandidateStatus(thread)]),
       resolve(
         msg`${{
-          elapsed: relativeTime(
+          elapsed: formatCompactRelativeTime(
             resolveThreadActivityTimestamp(thread) ?? thread.createdAt,
-            input.nowMs,
             resolve,
+            input.nowMs,
           ),
         }} ago`,
       ),
