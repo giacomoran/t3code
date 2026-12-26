@@ -225,16 +225,9 @@ export function startThreadNotifications(
     closeThreadNotifications(environmentId, threadId);
     closePanelThreadNotifications();
   };
-  const closeThreadNotifications = (environmentId: EnvironmentId, threadId: ThreadId) => {
-    const muted = threadKey({ environmentId, threadId });
-    closeToasts((key) => key === muted);
-    const count = pending.size;
-    for (const [tag, entry] of pending) {
-      if (entry.environmentId !== environmentId || entry.threadId !== threadId) continue;
-      entry.notification.close();
-      pending.delete(tag);
-    }
-    if (count !== pending.size) setNotificationBadge(pending.size);
+  const closeSilencedThreadNotifications = (environmentId: EnvironmentId, threadId: ThreadId) => {
+    const silenced = threadKey({ environmentId, threadId });
+    closeMatchingNotifications((key) => key === silenced);
   };
   // A notification shown before the tag filter turned on must not stay on screen. While hiding,
   // one whose thread left the live list (archived) cannot be judged, so it closes too.
@@ -485,7 +478,7 @@ export function startThreadNotifications(
     for (const [prior, state] of changed) {
       const backgroundHidden = effectiveBackground(state.thread);
       if (state.thread.notificationsMuted === true || backgroundHidden) {
-        closeThreadNotifications(environmentId, state.thread.id);
+        closeSilencedThreadNotifications(environmentId, state.thread.id);
       }
       entry.gate.observe(state.thread.id, prior, state, {
         archived: state.thread.archivedAt !== null,

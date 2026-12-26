@@ -169,6 +169,9 @@ import {
   useServerConfigEnvironmentIds,
   useQuietThreadShells,
   readEnvironmentThreadGroupsEnabled,
+  readEnvironmentSupportsBackgroundMode,
+  readEnvironmentSupportsNotificationMuting,
+  readEnvironmentSupportsSnoozeUntilSettled,
 } from "../state/entities";
 import { usePagePanelRef } from "../state/pagePanel";
 import { environmentPresentations } from "../state/presentation";
@@ -3081,10 +3084,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       const settlingThreads = selectedThreads.filter(
         (thread) => thread.settledOverride !== "settled",
       );
-      const notificationThreads = selectedThreads.filter(
-        (thread) =>
-          serverConfigs.get(thread.environmentId)?.environment.capabilities
-            .threadNotificationMuting === true,
+      const notificationThreads = selectedThreads.filter((thread) =>
+        readEnvironmentSupportsNotificationMuting(thread.environmentId),
       );
       const unmutedThreads = notificationThreads.filter(
         (thread) => thread.notificationsMuted !== true,
@@ -3101,8 +3102,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       const selectionEnvironmentId = selectedThreads[0]!.environmentId;
       const canSnoozeSelectionUntilSettled =
         selectedThreads.every((thread) => thread.environmentId === selectionEnvironmentId) &&
-        serverConfigs.get(selectionEnvironmentId)?.environment.capabilities
-          .threadSnoozeUntilSettled === true;
+        readEnvironmentSupportsSnoozeUntilSettled(selectionEnvironmentId);
       const titleRegenerationThreads = selectedThreads.filter((thread) =>
         serverConfigs.has(thread.environmentId),
       );
@@ -3576,15 +3576,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   snooze: configLoaded,
                   pinning: configLoaded,
                   titleRegeneration: configLoaded,
-                  notificationMuting:
-                    serverConfigs.get(thread.environmentId)?.environment.capabilities
-                      .threadNotificationMuting === true,
-                  backgroundMode:
-                    serverConfigs.get(thread.environmentId)?.environment.capabilities
-                      .threadBackgroundMode === true,
-                  snoozeUntilSettled:
-                    serverConfigs.get(thread.environmentId)?.environment.capabilities
-                      .threadSnoozeUntilSettled === true,
+                  notificationMuting: readEnvironmentSupportsNotificationMuting(
+                    thread.environmentId,
+                  ),
+                  backgroundMode: readEnvironmentSupportsBackgroundMode(thread.environmentId),
+                  snoozeUntilSettled: readEnvironmentSupportsSnoozeUntilSettled(
+                    thread.environmentId,
+                  ),
                 },
                 snoozePresets,
                 confirmsDelete: confirmThreadDelete,
