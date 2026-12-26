@@ -114,7 +114,8 @@ it.effect(
       expect(surfacedShell?.background).toBe(true);
       expect(surfacedShell?.attentionRequestedAt).not.toBeNull();
 
-      yield* threads.settleThread({
+      yield* threads.closeThread({
+        action: "settle",
         commandId: CommandId.make("cmd-settle-bg"),
         threadId,
         byOwnAgent: false,
