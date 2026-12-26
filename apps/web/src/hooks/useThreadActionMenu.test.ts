@@ -64,6 +64,7 @@ vi.mock("../state/session", () => ({
 vi.mock("../state/entities", () => ({
   readEnvironmentServerConfigLoaded: () => true,
   readEnvironmentSupportsAutoSettleOptOut: () => true,
+  readEnvironmentSupportsBackgroundMode: () => true,
   readEnvironmentSupportsNotificationMuting: () => true,
   readEnvironmentSupportsSnoozeUntilSettled: () => true,
   readThreadShell: () => ({
