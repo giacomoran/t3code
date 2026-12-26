@@ -3,17 +3,20 @@ import {
   CommandId,
   EnvironmentId,
   MessageId,
+  ProjectId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import {
   OrchestratorMcpFailure,
   type OrchestratorMcpThreadReadResult,
-  type PeerLink,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ScopedThreadRef,
+} from "@t3tools/contracts/orchestratorMcp";
+import type { PeerLink } from "@t3tools/contracts/peerLink";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import {
   THREAD_SNOOZE_UNTIL_SETTLED_CAP_MS,
-  ThreadId,
   type OrchestrationV2Command,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

@@ -1,4 +1,4 @@
-import { type ModelProfile, MAX_MODEL_PROFILES } from "@t3tools/contracts";
+import { type ModelProfile, MAX_MODEL_PROFILES } from "@t3tools/contracts/settings";
 import { BookmarkPlusIcon, CheckIcon, Trash2Icon } from "lucide-react";
 import { T, useGT } from "gt-react";
 import { memo, useState } from "react";

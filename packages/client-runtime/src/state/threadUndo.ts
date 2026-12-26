@@ -1,8 +1,8 @@
 import * as Cause from "effect/Cause";
 import type * as AsyncResult from "effect/reactivity/AsyncResult";
-import type { ThreadId } from "@t3tools/contracts";
 
-import type { ScopedThreadRef, ThreadId } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { effectiveSnoozed, type ThreadSnoozeShell } from "./threadSettled.ts";
 
 // Shared across hook instances so sidebar, header and menu actions invalidate each other.

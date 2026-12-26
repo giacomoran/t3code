@@ -1,9 +1,5 @@
-import {
-  EnvironmentId,
-  ProjectId,
-  THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS } from "@t3tools/contracts/orchestrationV2";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

@@ -7,12 +7,9 @@ import {
   snoozedUntilSettledLabel,
   snoozeUntilSettledLists,
 } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
-import {
-  THREAD_SNOOZE_UNTIL_SETTLED_CAP_MS,
-  type EnvironmentId,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { THREAD_SNOOZE_UNTIL_SETTLED_CAP_MS } from "@t3tools/contracts/orchestrationV2";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
 import { mSource, msg, part, plural } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";

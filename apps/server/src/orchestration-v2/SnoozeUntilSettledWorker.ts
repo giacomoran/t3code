@@ -1,11 +1,7 @@
-import {
-  CommandId,
-  type EnvironmentId,
-  type OrchestratorMcpFailure,
-  type OrchestrationV2DomainEvent,
-  type ScopedThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+import { CommandId, type EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";

@@ -6,7 +6,11 @@
  * list agree on what "the active profile" means without either owning it.
  */
 
-import { MAX_MODEL_PROFILES, MODEL_PROFILE_NAME_MAX_LENGTH, type ModelProfile } from "@t3tools/contracts/settings";
+import {
+  MAX_MODEL_PROFILES,
+  MODEL_PROFILE_NAME_MAX_LENGTH,
+  type ModelProfile,
+} from "@t3tools/contracts/settings";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ProviderOptionSelection } from "@t3tools/contracts/model";
 import { randomUUID } from "./lib/utils";

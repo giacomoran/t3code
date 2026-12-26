@@ -7,12 +7,9 @@ import {
   type SnoozeCandidateStatusFilter,
 } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import {
-  THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS,
-  type EnvironmentId,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS } from "@t3tools/contracts/orchestrationV2";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
 import * as Haptics from "expo-haptics";
 import { useGT, useMessages } from "gt-react-native";
 import { useRef, useState } from "react";

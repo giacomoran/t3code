@@ -1,4 +1,4 @@
-import { ScopedThreadRef } from "@t3tools/contracts";
+import { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   backgroundWorkHoldsCompletion,
   backgroundWorkNeedsUserAction,

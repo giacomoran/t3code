@@ -10,13 +10,9 @@ import {
   type SnoozeCandidateStatusFilter,
 } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
 import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
-import {
-  isListedThreadLineage,
-  type EnvironmentId,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import { mSource, msg, type Msg } from "gt-react-native";
 

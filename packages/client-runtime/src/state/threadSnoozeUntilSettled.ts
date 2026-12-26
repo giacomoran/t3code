@@ -1,10 +1,6 @@
-import {
-  THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS,
-  type EnvironmentId,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS } from "@t3tools/contracts/orchestrationV2";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
 import { foldSearchQuery, scoreThreadSearch } from "@t3tools/shared/paletteSearch";
 import { mSource, msg, part, plural, type M } from "gt-i18n";
 

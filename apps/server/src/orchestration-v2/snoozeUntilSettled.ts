@@ -1,11 +1,10 @@
 import {
   THREAD_SNOOZE_UNTIL_SETTLED_CAP_MS,
   THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS,
-  type EnvironmentId,
   type OrchestrationV2AppThread,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

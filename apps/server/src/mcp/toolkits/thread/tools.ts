@@ -15,6 +15,7 @@ import {
   OrchestrationV2ContextTransfer,
   OrchestrationV2DispatchCommandResult,
   ThreadGroup,
+  THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS,
 } from "@t3tools/contracts/orchestrationV2";
 import {
   OrchestratorMcpEnvironmentTarget,
@@ -32,7 +33,7 @@ import {
   OrchestrationSearchThreadsInput,
   OrchestrationThreadSearchMatch,
 } from "@t3tools/contracts/threadSearch";
-import { ScopedThreadRef, THREAD_SNOOZE_UNTIL_SETTLED_MAX_THREADS } from "@t3tools/contracts";
+import { ScopedThreadRef } from "@t3tools/contracts/environment";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
 import * as McpSchema from "effect/ai/McpSchema";

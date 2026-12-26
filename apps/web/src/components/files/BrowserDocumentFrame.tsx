@@ -1,4 +1,4 @@
-import { readHtmlRenderCopyTextRequest } from "@t3tools/contracts";
+import { readHtmlRenderCopyTextRequest } from "@t3tools/shared/htmlRender";
 import { ASSISTANT_CITATION_MAX_TEXT_LENGTH } from "@t3tools/contracts/assistantCitations";
 import { AssistantSelectionMenu } from "../chat/AssistantSelectionMenu";
 import {

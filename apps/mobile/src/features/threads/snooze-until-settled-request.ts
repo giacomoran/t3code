@@ -2,12 +2,9 @@ import {
   snoozeUntilSettledLists,
   type SnoozeUntilSettledLists,
 } from "@t3tools/client-runtime/state/thread-snooze-until-settled";
-import {
-  THREAD_SNOOZE_UNTIL_SETTLED_CAP_MS,
-  type EnvironmentId,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { THREAD_SNOOZE_UNTIL_SETTLED_CAP_MS } from "@t3tools/contracts/orchestrationV2";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { Atom } from "effect/reactivity";
 
 import { appAtomRegistry } from "../../state/atom-registry";
