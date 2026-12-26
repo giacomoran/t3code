@@ -647,6 +647,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   }
 
   const preferredToolCallVisibility = useClientSettings((settings) => settings.toolCallVisibility);
+  const readAloudSettings = useClientSettings((settings) => settings.readAloud);
   const screenReaderAnnouncements = useClientSettings(
     (settings) => settings.screenReaderAnnouncements,
   );
@@ -1457,8 +1458,9 @@ const ConversationTimeline = memo(function ConversationTimeline({
     respondingRequestIds,
     canOperateThread,
     onRespondToApproval,
-    onCiteAssistantText,
-    onAskAssistantTextInSideChat,
+    // The fork drops the selection popup on replies, so HTML previews in the chat get none either.
+    onCiteAssistantText: undefined,
+    onAskAssistantTextInSideChat: undefined,
     citationRequest: readyCitationRequest,
     onReplyToResponse,
     listRef,
