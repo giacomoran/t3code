@@ -45,42 +45,9 @@ no traits resets to provider defaults instead of inheriting whatever was set bef
 
 Profiles are client-local (stored in client settings, not on the server), capped at 24.
 
-### 3. No cite button on selected text
+### 3. (Dropped) No cite button on selected text
 
-Removed. Selecting text in an assistant message popped up a floating **Cite** button
-that attached the selection to the composer as a quoted citation — an affordance that
-appears on every selection, including the ones made to copy a line or just to read.
-
-Only the button is gone: its mount point in `MessagesTimeline` and its component,
-`AssistantSelectionToolbar.tsx`. Its selection helpers in `selectionActions.ts` stay, since
-upstream's Files viewer toolbar (quote selected lines, v0.1.16) uses them too; if a later
-release leaves one of them used only by the deleted toolbar, knip fails the pre-commit hook
-until it goes. The rest of upstream's citation machinery — the composer
-chip, the citation node, the anchors that mark assistant text as citable — is left
-untouched and simply has nothing left to trigger it. Removing that too would mean
-editing the composer, the prompt editor, and the timeline plumbing, which is a large
-fork surface for no visible gain. If upstream edits the deleted component, the rebase
-stops on a modify/delete conflict: keep it deleted. Upstream tests of the button or its helpers
-(in `MessagesTimeline.browser.test.tsx`) are deleted with it.
-
-`MessagesTimeline` still declares `onCiteAssistantText` and `onAskAssistantTextInSideChat`
-so its callers upstream keep compiling unchanged. Neither is read: the row context gets
-`undefined` for both.
-
-Since v0.1.18 upstream shows the same popup on a selection inside an HTML preview in the chat
-(#64466), fed from `MessagesTimeline`'s cite and side-chat callbacks through the row context;
-the fork passes neither there, so previews get no popup either (the Files viewer keeps its own).
-
-Since v0.1.15 upstream's popup also offers **Ask in side chat** and, with read aloud on,
-**Read from here**. The fork deletes the popup with those actions too, so nothing appears on
-a selection; `/side` and each reply's read-aloud button still reach both. The popup's
-read-from-here plumbing in `MessagesTimeline` goes with it. Since v0.1.16 upstream also has
-a **Chat: Cite Selection** keybinding command (unbound by default), which presses the popup's
-Cite button; with the popup gone it does nothing, though Settings → Keybindings still lists it.
-
-Web and desktop only. Since v0.1.11 the mobile app can cite selected assistant text too
-(upstream #35306), from the native selection menu rather than a button that appears on
-every selection, so the fork leaves it in.
+See [Dropped: no cite button](#dropped-no-cite-button-on-selected-text).
 
 ### 4. An empty list marker that starts a list stays
 
@@ -250,6 +217,14 @@ v0.1.18 upstream pages an unfiltered list in SQL (`listActiveThreadPage`, #64640
 list (subagents out, delegated threads in) is filtered, so it takes the `listProjectThreads` path
 where the fork's SQL filter and batching apply; the batching covers both paths.
 
+### Dropped: no cite button on selected text
+
+Until v0.1.17 the fork removed the popup that selecting text in an assistant reply shows
+(**Cite**, **Ask in side chat**, **Read from here**). Since v0.1.18 upstream shows it in HTML
+previews in the chat too (#64466), and the popup turned out to be worth having, so the v0.1.18
+rebase brought upstream's `AssistantSelectionToolbar.tsx` and `MessagesTimeline.tsx` back
+unchanged. The removal's commits stay on `zxtra-pre-v0.1.18`.
+
 ### Dropped: Claude and Codex quota reserves
 
 Until v0.1.8 the fork could stop a provider's turns once its five-hour quota reached a set
@@ -399,8 +374,6 @@ Only these upstream files are modified, each in one or two spots:
 | `apps/web/src/components/chat/ComposerControlsBar.tsx`           | renders the profiles dropdown        |
 | `apps/web/src/components/chat/useComposerSelection.ts`           | applies a profile                    |
 | `apps/web/src/components/ChatView.tsx`                           | wires the apply callback             |
-| `apps/web/src/components/chat/MessagesTimeline.tsx`              | drops the cite-selection button      |
-| `apps/web/src/components/chat/AssistantSelectionToolbar.tsx`     | deleted with the cite button         |
 | `packages/client-runtime/src/composerEditor/listContinuation.ts` | keeps a list-starting empty marker   |
 | `apps/web/src/browser/useOpenInSystemBrowser.ts`                 | opens forwarded ports as is          |
 | `apps/web/src/components/chat/ThreadServersPanel.tsx`            | same, for ⌘-click on a server        |
